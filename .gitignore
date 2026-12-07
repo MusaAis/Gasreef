@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# private working files
+RULES.md
+PRIVATE_PLAN.md
+builder-log.md
+private/
+
+# build and tooling
+node_modules/
+dist/
+build/
+coverage/
+.venv/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
