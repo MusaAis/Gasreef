@@ -1,0 +1,48 @@
+== Gasreef recon round 3 (read-only) ==
+
+--- willPay dry-run on the FaucetSponsor (warmup), self-send context, gas 100000, 1 gwei
+  already-seen sponsored sender      OK  return words=1 ['1']
+  fresh unused address               OK  return words=1 ['1']
+
+--- willPay dry-run on the TargetedSponsor (core), same context
+  already-seen sponsored sender      OK  return words=1 ['0']
+  fresh unused address               OK  return words=1 ['0']
+
+--- allowanceOf on the FaucetSponsor
+  already-seen sender    [10000000000000000, 20796]
+  fresh address          [10000000000000000, 20796]
+
+--- registry state
+  cfg()                ['3100000000000000000000000000000000000000']
+  paused()             ['0']
+  getImplAddress()     ['9a68e7edab08168e5f9cdd943d4290b1ad4af21a']
+  lockedBalanceOf(warmup sponsor      ) [999997114813000000000]
+  lockedBalanceOf(core sponsor        ) [999999963950000000000]
+  lockedBalanceOf(locker contract     ) [0]
+  lockedBalanceOf(already-seen sender ) [0]
+
+--- locker contract used for lock / unlock / claim
+  code bytes: 5228  balance(wei): 0
+  0x01ffc9a7  supportsInterface(bytes4)
+  0x047dbeb8  gasCap()
+  0x06040618  currentPeriod()
+  0x06433b1b  REGISTRY()
+  0x08ccb016  allowed(address,bytes4)
+  0x1797f7ab  (unknown)
+  0x1e0cf379  (unknown)
+  0x4e71d92d  claim()
+  0x5e5c06e2  accounts(address)
+  0x624c078c  (unknown)
+  0x745400c9  requestWithdraw(uint256)
+  0x7aa2749e  allowedCount(address)
+  0x8da5cb5b  owner()
+  0xa48ae969  (unknown)
+  0xb399b0bc  remaining(address)
+  0xd2fa635e  setMaxGasPrice(uint256)
+  0xe9f9a257  (unknown)
+  0xf4514fa3  periodSeconds()
+  0xf83d08ba  lock()
+  owner()      0x000000000000000000000000ddb104e537a4a5ed29d302e55a3abe7f9ff8f479
+  registry()   {'code': 3, 'data': '0x', 'message': 'execution reverted: '}
+
+requests made this round: 21
