@@ -1,0 +1,101 @@
+{
+  "selectors": [
+    "0x06040618",
+    "0x08e46a69",
+    "0x1e0cf379",
+    "0x3a4c651f",
+    "0x485cc955",
+    "0x4f1ef286",
+    "0x516c49d9",
+    "0x52d1902d",
+    "0x5d583631",
+    "0x6ea056a9",
+    "0x715018a6",
+    "0x7b103999",
+    "0x7b80889b",
+    "0x84425102",
+    "0x89a005be",
+    "0x8da5cb5b",
+    "0xa467db7a",
+    "0xad3cb1cc",
+    "0xb3423eec",
+    "0xbfc28e79",
+    "0xbfd2385e",
+    "0xcc17faa0",
+    "0xdf1ad131",
+    "0xe2d3274b",
+    "0xe80a1b3f",
+    "0xf2fde38b",
+    "0xf4514fa3",
+    "0xffffffff"
+  ],
+  "names": {
+    "0x485cc955": [
+      "initialize(address,address)",
+      "watch_tg_invmru_7bd442a(uint256,address,uint256)",
+      "watch_tg_invmru_10757d42(bool,bool)"
+    ],
+    "0x4f1ef286": [
+      "upgradeToAndCall(address,bytes)",
+      "upgradeToAndCall_23573451()"
+    ],
+    "0x08e46a69": [
+      "setPeriodSeconds(uint32)"
+    ],
+    "0x52d1902d": [
+      "proxiableUUID()"
+    ],
+    "0x516c49d9": [
+      "claimWithdraw(address)"
+    ],
+    "0x6ea056a9": [
+      "sweep(address,uint256)"
+    ],
+    "0x06040618": [
+      "currentPeriod()"
+    ],
+    "0x715018a6": [
+      "renounceOwnership()"
+    ],
+    "0x7b103999": [
+      "registry()"
+    ],
+    "0x8da5cb5b": [
+      "owner()"
+    ],
+    "0xad3cb1cc": [
+      "UPGRADE_INTERFACE_VERSION()"
+    ],
+    "0x7b80889b": [
+      "lockedBalance()"
+    ],
+    "0xbfd2385e": [
+      "allowanceOf(address)"
+    ],
+    "0xa467db7a": [
+      "sweepStale(address[])"
+    ],
+    "0xb3423eec": [
+      "requestWithdraw()"
+    ],
+    "0xf2fde38b": [
+      "transferOwnership(address)",
+      "_SIMONdotBLACK_(int8[],uint256,address,bytes8,int96)"
+    ],
+    "0xffffffff": [
+      "LOCK8605463013()",
+      "test266151307()",
+      "selfCallSimulateExecute565348489()",
+      "uWjK9(uint256)"
+    ],
+    "0xf4514fa3": [
+      "periodSeconds()"
+    ],
+    "0xe2d3274b": [
+      "fundAndLock()"
+    ],
+    "0xdf1ad131": [
+      "setLimit(uint96)"
+    ]
+  }
+}

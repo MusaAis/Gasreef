@@ -1,0 +1,87 @@
+== Gasreef recon (read-only) ==
+public rpc: atlantic.dplabs-internal.com
+env rpc configured: True (pharos-atlantic.g.alchemy.com)
+[public] chainId=0xa8231 (688689) block=34134414 client=portal/1.0.0
+[env] chainId=0xa8231 (688689) block=34134416 client=portal/1.0.0
+
+--- sponsor 'warmup' 0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356
+code bytes: 268   balance(wei): 0
+proxy: EIP-1967 proxy slot -> 0x26851c8d750ba93156cde8c84c5aabe46e45f585 (13952 bytes)
+selectors found: 28
+  0x06040618  currentPeriod()
+  0x08e46a69  setPeriodSeconds(uint32)
+  0x1e0cf379  (unknown)
+  0x3a4c651f  (unknown)
+  0x485cc955  initialize(address,address), watch_tg_invmru_7bd442a(uint256,address,uint256), watch_tg_invmru_10757d42(bool,bool)
+  0x4f1ef286  upgradeToAndCall(address,bytes), upgradeToAndCall_23573451()
+  0x516c49d9  claimWithdraw(address)
+  0x52d1902d  proxiableUUID()
+  0x5d583631  (unknown)
+  0x6ea056a9  sweep(address,uint256)
+  0x715018a6  renounceOwnership()
+  0x7b103999  registry()
+  0x7b80889b  lockedBalance()
+  0x84425102  (unknown)
+  0x89a005be  (unknown)
+  0x8da5cb5b  owner()
+  0xa467db7a  sweepStale(address[])
+  0xad3cb1cc  UPGRADE_INTERFACE_VERSION()
+  0xb3423eec  requestWithdraw()
+  0xbfc28e79  (unknown)
+  0xbfd2385e  allowanceOf(address)
+  0xcc17faa0  (unknown)
+  0xdf1ad131  setLimit(uint96)
+  0xe2d3274b  fundAndLock()
+  0xe80a1b3f  (unknown)
+  0xf2fde38b  transferOwnership(address), _SIMONdotBLACK_(int8[],uint256,address,bytes8,int96)
+  0xf4514fa3  periodSeconds()
+  0xffffffff  LOCK8605463013(), test266151307(), selfCallSimulateExecute565348489(), uWjK9(uint256)
+explorer contract: HTTP 404
+explorer address: HTTP 404
+explorer txs: HTTP 404
+explorer getabi: HTTP 404
+
+--- sponsor 'core' 0x78e4F60a08118F57b63f063bAC296cC38a4adA66
+code bytes: 268   balance(wei): 0
+proxy: EIP-1967 proxy slot -> 0x1c3eefb9ee179c385995600a75c0c33ed50ffdc7 (10850 bytes)
+selectors found: 19
+  0x1e0cf379  (unknown)
+  0x2819f26b  sponsoredTarget(address)
+  0x3a4c651f  (unknown)
+  0x485cc955  initialize(address,address), watch_tg_invmru_7bd442a(uint256,address,uint256), watch_tg_invmru_10757d42(bool,bool)
+  0x4f1ef286  upgradeToAndCall(address,bytes), upgradeToAndCall_23573451()
+  0x516c49d9  claimWithdraw(address)
+  0x52d1902d  proxiableUUID()
+  0x6ea056a9  sweep(address,uint256)
+  0x715018a6  renounceOwnership()
+  0x7b103999  registry()
+  0x7b80889b  lockedBalance()
+  0x89a005be  (unknown)
+  0x8da5cb5b  owner()
+  0xad3cb1cc  UPGRADE_INTERFACE_VERSION()
+  0xb3423eec  requestWithdraw()
+  0xcc17faa0  (unknown)
+  0xccaeb30b  (unknown)
+  0xe2d3274b  fundAndLock()
+  0xe80a1b3f  (unknown)
+explorer contract: HTTP 404
+explorer address: HTTP 404
+explorer txs: HTTP 404
+explorer getabi: HTTP 404
+
+--- logs from sponsors (public rpc)
+[warmup] getLogs span 5000 failed: {'code': -32602, 'message': 'param error; The block range is too large. Consider narrowing it down to within 1,000 block
+[warmup] getLogs span 2000 failed: {'code': -32602, 'message': 'param error; The block range is too large. Consider narrowing it down to within 1,000 block
+[warmup] logs in last 500 blocks: 0
+[core] getLogs span 5000 failed: {'code': -32602, 'message': 'param error; The block range is too large. Consider narrowing it down to within 1,000 block
+[core] getLogs span 2000 failed: {'code': -32602, 'message': 'param error; The block range is too large. Consider narrowing it down to within 1,000 block
+[core] logs in last 500 blocks: 0
+
+--- recent blocks scan (public rpc)
+tx types seen in last 25 blocks: {'0x2': 4}
+non-standard or sponsor-related txs in recent blocks: 0
+
+--- raw sponsored-looking transactions (first 8)
+
+requests made: 56
+raw files: /home/ubuntu/Gasreef/private/recon-out

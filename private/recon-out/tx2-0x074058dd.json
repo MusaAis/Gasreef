@@ -1,0 +1,57 @@
+{
+  "tx": {
+    "accessList": [],
+    "blockHash": "0x0613017a16afe5947c95ddffabfa52b0bdbb3e839eb201c46f1c2604d5f669de",
+    "blockNumber": "0x20997ec",
+    "blockTimestamp": "0x6b17dcb6",
+    "chainId": "0xa8231",
+    "from": "0xddb104e537a4a5ed29d302e55a3abe7f9ff8f479",
+    "gas": "0x79ef1",
+    "gasPrice": "0x3b9aca00",
+    "hash": "0x074058dd5764f92e0ed7bc91c8133f64afff2530e07d82a255152c4b8bb5f268",
+    "input": "0x745400c900000000000000000000000000000000000000000000000000038d7ea4c68000",
+    "maxFeePerGas": "0x77359400",
+    "maxPriorityFeePerGas": "0x0",
+    "nonce": "0xf",
+    "r": "0xfc325c0b05abbbaf9cd454cefb4a5313f1a5c9a78e2fcc593dacb4685abdfd89",
+    "s": "0x213c11cfecac0b5caeab8065b000dc45201af551efd151c9330d5d7b0d981d00",
+    "to": "0x0a6baec9cadb840b58b7ec71a69ca757ce9e161c",
+    "transactionIndex": "0x0",
+    "type": "0x2",
+    "v": "0x1",
+    "value": "0x0",
+    "yParity": "0x1"
+  },
+  "receipt": {
+    "blockHash": "0x0613017a16afe5947c95ddffabfa52b0bdbb3e839eb201c46f1c2604d5f669de",
+    "blockNumber": "0x20997ec",
+    "contractAddress": null,
+    "cumulativeGasUsed": "0x4dcc7",
+    "effectiveGasPrice": "0x3b9aca00",
+    "from": "0xddb104e537a4a5ed29d302e55a3abe7f9ff8f479",
+    "gasUsed": "0x4dcc7",
+    "logs": [
+      {
+        "address": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+        "blockHash": "0x0613017a16afe5947c95ddffabfa52b0bdbb3e839eb201c46f1c2604d5f669de",
+        "blockNumber": "0x20997ec",
+        "blockTimestamp": "0x6b17dcb6",
+        "data": "0x00000000000000000000000000000000000000000000000000038d7ea4c68000",
+        "logIndex": "0x0",
+        "removed": false,
+        "topics": [
+          "0xf7774b688d56120b783560a913ee60792a73dfd511812b7be5eccf10d08c6689",
+          "0x0000000000000000000000000a6baec9cadb840b58b7ec71a69ca757ce9e161c"
+        ],
+        "transactionHash": "0x074058dd5764f92e0ed7bc91c8133f64afff2530e07d82a255152c4b8bb5f268",
+        "transactionIndex": "0x0"
+      }
+    ],
+    "logsBloom": "0x00000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000400000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000001000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "status": "0x1",
+    "to": "0x0a6baec9cadb840b58b7ec71a69ca757ce9e161c",
+    "transactionHash": "0x074058dd5764f92e0ed7bc91c8133f64afff2530e07d82a255152c4b8bb5f268",
+    "transactionIndex": "0x0",
+    "type": "0x2"
+  }
+}

@@ -1,0 +1,120 @@
+== Gasreef recon round 2 (read-only) ==
+latest block 34196013; 1000 blocks span 1283s (~1.28s per block)
+
+--- warmup sponsor getters (0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356)
+  owner()                          -> 0x014de0228fbc3373add6c0d1c195a0e22495f4d5
+  registry()                       -> 0x6971878d08a820dcd2ac83a879752788ade4f6c5
+  periodSeconds()                  -> 86400
+  currentPeriod()                  -> 20795
+  lockedBalance()                  -> 0x00000000000000000000003635c27ce0db346e00
+  UPGRADE_INTERFACE_VERSION()      -> '5.0.0'
+  allowanceOf(0x00000000..)      -> 0x000000000000000000000000000000000000000000000000002386f26fc10000000000000000000000000000000000000000000000000000000000000000513b
+
+--- core sponsor getters (0x78e4F60a08118F57b63f063bAC296cC38a4adA66)
+  owner()                          -> 0x014de0228fbc3373add6c0d1c195a0e22495f4d5
+  registry()                       -> 0x6971878d08a820dcd2ac83a879752788ade4f6c5
+  periodSeconds()                  -> ERROR {'code': 3, 'data': '0x', 'message': 'execution reverted: '}
+  currentPeriod()                  -> ERROR {'code': 3, 'data': '0x', 'message': 'execution reverted: '}
+  lockedBalance()                  -> 0x00000000000000000000003635c98cfc532e4c00
+  UPGRADE_INTERFACE_VERSION()      -> '5.0.0'
+  allowanceOf(0x00000000..)      -> ERROR {'code': 3, 'data': '0x', 'message': 'execution reverted: '}
+  sponsoredTarget(0x00000000..)  -> 0
+
+--- warmup implementation: 13952 bytes, 28 PUSH32 constants
+  event topic 0x5af8184bef8e..  Funded(address,uint256)
+  event topic 0x8be0079c5316..  OwnershipTransferred(address,address)
+  event topic 0xbc7cd75a20ee..  Upgraded(address)
+  event topic 0xc7f505b2f371..  Initialized(uint64)
+  unresolved 32-byte constants: 24 (saved)
+  string: FaucetSponsor: period cannot be _
+  string: n chain age
+  string: FaucetSponsor: period longer tha_
+  string: V[PPPPP_
+  string: V[PPPP`
+  string: Registry cannot be zero
+  string: Recipient cannot be zero
+  string: Nothing claimed
+  string: Transfer failed
+  string: Insufficient balance
+  string: FaucetSponsor: ownership is requ_
+  string: Nothing to deposit
+  string: dipfsX"
+  string: fdsolcC
+
+--- core implementation: 10850 bytes, 23 PUSH32 constants
+  event topic 0x8be0079c5316..  OwnershipTransferred(address,address)
+  event topic 0x5af8184bef8e..  Funded(address,uint256)
+  event topic 0xbc7cd75a20ee..  Upgraded(address)
+  event topic 0xc5db0feb2f12..  SponsoredTargetSet(address,bool)
+  event topic 0xc7f505b2f371..  Initialized(uint64)
+  unresolved 32-byte constants: 18 (saved)
+  string: Registry cannot be zero
+  string: Recipient cannot be zero
+  string: Nothing claimed
+  string: Transfer failed
+  string: Insufficient balance
+  string: quired
+  string: TargetedSponsor: ownership is re_
+  string: Zero target not allowlistable
+  string: PPPPV[
+  string: Nothing to deposit
+  string: dipfsX"
+  string: /FdsolcC
+
+--- registry address(es): ['0x6971878d08a820dcd2ac83a879752788ade4f6c5']
+registry 0x6971878d08a820dcd2ac83a879752788ade4f6c5: code 268 bytes, balance(wei) 2004820162931000000000
+  proxy (EIP-1967 proxy slot) -> 0x9a68e7edab08168e5f9cdd943d4290b1ad4af21a (13689 bytes)
+  0x01ffc9a7  supportsInterface(bytes4)
+  0x0457dad2  cfg()
+  0x14bf9d2b  withdrawalOf(address)
+  0x248a9ca3  getRoleAdmin(bytes32)
+  0x2e1a7d4d  withdraw(uint256), OwnerTransferV7b711143(uint256)
+  0x2f2ff15d  grantRole(bytes32,address)
+  0x36568abe  renounceRole(bytes32,address)
+  0x3f4ba83a  unpause()
+  0x485cc955  initialize(address,address), watch_tg_invmru_7bd442a(uint256,address,uint256)
+  0x4e71d92d  claim()
+  0x4f1ef286  upgradeToAndCall(address,bytes), upgradeToAndCall_23573451()
+  0x52d1902d  proxiableUUID()
+  0x59355736  lockedBalanceOf(address)
+  0x5c975abb  paused()
+  0x7311ad81  getImplAddress()
+  0x7ba04992  (unknown)
+  0x8456cb59  pause()
+  0x91d14854  hasRole(bytes32,address)
+  0xa217fddf  DEFAULT_ADMIN_ROLE()
+  0xa292acb5  (unknown)
+  0xad3cb1cc  UPGRADE_INTERFACE_VERSION()
+  0xd547741f  revokeRole(bytes32,address)
+  0xe6b512d4  lockFor(address)
+  0xefce3ca7  (unknown)
+  0xf83d08ba  lock()
+
+--- paging logs: up to 120 windows of 1000 blocks, newest first
+logs found: 13; distinct txs: 13; windows scanned: 36
+  topic0 0x7aeb3a6fc5527c1e9210b99d13a68b8456610b8d2d24aa64cf8ae060a911f372  x7
+  topic0 0xd4665e3049283582ba6f9eba07a5b3e12dab49e02da99e8927a47af5d134bea5  x2
+  topic0 0xd8138f8a3f377c5259ca548e70e4c2de94f129f5a11036a15b69513cba2b426a  x2
+  topic0 0xf7774b688d56120b783560a913ee60792a73dfd511812b7be5eccf10d08c6689  x1
+  topic0 0xb8d20798969e4b3f7be30645700e82de207fc6062355ecf09ee9904fabf10718  x1
+
+--- raw transactions that emitted those logs (first 8)
+0x80afe95811db142d76035318406ef190a281d78d3199a862b338071b256795bd  type=0x53  keys=['accessList', 'blockHash', 'blockNumber', 'blockTimestamp', 'chainId', 'from', 'gas', 'gasPrice', 'hash', 'input', 'maxFeePerGas', 'maxPriorityFeePerGas', 'nonce', 'payer', 'payerData', 'r', 's', 'to', 'transactionIndex', 'type', 'v', 'value']
+    receipt keys=['blockHash', 'blockNumber', 'contractAddress', 'cumulativeGasUsed', 'effectiveGasPrice', 'from', 'gasUsed', 'logs', 'logsBloom', 'payer', 'status', 'to', 'transactionHash', 'transactionIndex', 'type'] status=0x1
+0x00c363bafe0fec329f0fec4ca2e9b040af55e39251a97278c690bfc0f9fd0824  type=0x53  keys=['accessList', 'blockHash', 'blockNumber', 'blockTimestamp', 'chainId', 'from', 'gas', 'gasPrice', 'hash', 'input', 'maxFeePerGas', 'maxPriorityFeePerGas', 'nonce', 'payer', 'payerData', 'r', 's', 'to', 'transactionIndex', 'type', 'v', 'value']
+    receipt keys=['blockHash', 'blockNumber', 'contractAddress', 'cumulativeGasUsed', 'effectiveGasPrice', 'from', 'gasUsed', 'logs', 'logsBloom', 'payer', 'status', 'to', 'transactionHash', 'transactionIndex', 'type'] status=0x1
+0xd0277526f9b504007839d4ffe487696adf3ffc4a9fef6389f3a8893bc9e61d2e  type=0x53  keys=['accessList', 'blockHash', 'blockNumber', 'blockTimestamp', 'chainId', 'from', 'gas', 'gasPrice', 'hash', 'input', 'maxFeePerGas', 'maxPriorityFeePerGas', 'nonce', 'payer', 'payerData', 'r', 's', 'to', 'transactionIndex', 'type', 'v', 'value']
+    receipt keys=['blockHash', 'blockNumber', 'contractAddress', 'cumulativeGasUsed', 'effectiveGasPrice', 'from', 'gasUsed', 'logs', 'logsBloom', 'payer', 'status', 'to', 'transactionHash', 'transactionIndex', 'type'] status=0x1
+0x2da43e4df11386eeff447908bdb2b1d1a108117b47b926c99ac6ea7837965a9f  type=0x2  keys=['accessList', 'blockHash', 'blockNumber', 'blockTimestamp', 'chainId', 'from', 'gas', 'gasPrice', 'hash', 'input', 'maxFeePerGas', 'maxPriorityFeePerGas', 'nonce', 'r', 's', 'to', 'transactionIndex', 'type', 'v', 'value', 'yParity']
+    receipt keys=['blockHash', 'blockNumber', 'contractAddress', 'cumulativeGasUsed', 'effectiveGasPrice', 'from', 'gasUsed', 'logs', 'logsBloom', 'status', 'to', 'transactionHash', 'transactionIndex', 'type'] status=0x1
+0x1368177f7b7190a650d2b15ae220491bc7dfaa43a84c5ef8702dff14a8fdb761  type=0x2  keys=['accessList', 'blockHash', 'blockNumber', 'blockTimestamp', 'chainId', 'from', 'gas', 'gasPrice', 'hash', 'input', 'maxFeePerGas', 'maxPriorityFeePerGas', 'nonce', 'r', 's', 'to', 'transactionIndex', 'type', 'v', 'value', 'yParity']
+    receipt keys=['blockHash', 'blockNumber', 'contractAddress', 'cumulativeGasUsed', 'effectiveGasPrice', 'from', 'gasUsed', 'logs', 'logsBloom', 'status', 'to', 'transactionHash', 'transactionIndex', 'type'] status=0x1
+0xaf4e102661dafddb7a81c860bafb54c35290ba8c279b177bbdc9152fd20265e0  type=0x2  keys=['accessList', 'blockHash', 'blockNumber', 'blockTimestamp', 'chainId', 'from', 'gas', 'gasPrice', 'hash', 'input', 'maxFeePerGas', 'maxPriorityFeePerGas', 'nonce', 'r', 's', 'to', 'transactionIndex', 'type', 'v', 'value', 'yParity']
+    receipt keys=['blockHash', 'blockNumber', 'contractAddress', 'cumulativeGasUsed', 'effectiveGasPrice', 'from', 'gasUsed', 'logs', 'logsBloom', 'status', 'to', 'transactionHash', 'transactionIndex', 'type'] status=0x1
+0x074058dd5764f92e0ed7bc91c8133f64afff2530e07d82a255152c4b8bb5f268  type=0x2  keys=['accessList', 'blockHash', 'blockNumber', 'blockTimestamp', 'chainId', 'from', 'gas', 'gasPrice', 'hash', 'input', 'maxFeePerGas', 'maxPriorityFeePerGas', 'nonce', 'r', 's', 'to', 'transactionIndex', 'type', 'v', 'value', 'yParity']
+    receipt keys=['blockHash', 'blockNumber', 'contractAddress', 'cumulativeGasUsed', 'effectiveGasPrice', 'from', 'gasUsed', 'logs', 'logsBloom', 'status', 'to', 'transactionHash', 'transactionIndex', 'type'] status=0x1
+0x3404d45a492ed577865e18b16cfb389e7b1b1e36f00a01d2b86900fb9cd57cc5  type=0x2  keys=['accessList', 'blockHash', 'blockNumber', 'blockTimestamp', 'chainId', 'from', 'gas', 'gasPrice', 'hash', 'input', 'maxFeePerGas', 'maxPriorityFeePerGas', 'nonce', 'r', 's', 'to', 'transactionIndex', 'type', 'v', 'value', 'yParity']
+    receipt keys=['blockHash', 'blockNumber', 'contractAddress', 'cumulativeGasUsed', 'effectiveGasPrice', 'from', 'gasUsed', 'logs', 'logsBloom', 'status', 'to', 'transactionHash', 'transactionIndex', 'type'] status=0x1
+
+requests made this round: 79
+raw files: /home/ubuntu/Gasreef/private/recon-out
