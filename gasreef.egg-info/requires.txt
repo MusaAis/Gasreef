@@ -1,0 +1,6 @@
+rlp>=4.0
+eth-keys>=0.5
+pycryptodome>=3.20
+
+[dev]
+pytest>=7
