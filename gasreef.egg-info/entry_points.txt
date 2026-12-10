@@ -1,2 +1,0 @@
-[console_scripts]
-gasreef = gasreef.cli:main
