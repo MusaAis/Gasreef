@@ -13,8 +13,18 @@ from .decide import Outcome, matches
 from .explain import explain
 from .networks import APP_RUN_SELECTOR, CHAIN_ID, PUBLIC_RPC, REFERENCE_APP, SPONSORS
 from .preflight import build_context, preflight
+from .probe import find_gas_cap, probe_policy, run_data, summarize
 from .rpc import Rpc, RpcError
 from .tx import SponsoredTx, sign
+from .challenge import policy_config, remaining_budget
+from .networks import CHALLENGE_SPONSOR
+from .runner import address_of, send_sponsored, snapshot
+from .verify import default_scenarios, evaluate
+from . import proof as proofmod
+from .events import approval_events
+from .scan import scan
+from .decide import classify
+import datetime
 
 
 def load_env(path=".env") -> dict:
@@ -42,7 +52,7 @@ def make_rpc(args, env) -> Rpc:
 
 
 def phrs(wei) -> str:
-    return "n/a" if wei is None else f"{wei / 1e18:.9f} PHRS"
+    return "n/a" if wei is None else f"{wei / 1e18:.9f} PROS"
 
 
 def hexint(v):
@@ -115,6 +125,158 @@ def cmd_preflight(args, env):
     return 0
 
 
+def cmd_probe(args, env):
+    rpc = make_rpc(args, env)
+    accounts = {}
+    for label in ("A", "B", "C", "DEV"):
+        _, addr = wallet(env, label)
+        if addr:
+            accounts[label] = addr
+    if args.key not in accounts:
+        print(f"GASREEF_KEY_{args.key} is not set in .env")
+        return 1
+    sponsor = SPONSORS[args.sponsor]
+    nonce = hexint(rpc.call("eth_getTransactionCount", [accounts[args.key], "latest"])) or 0
+    print(f"probing {args.sponsor} sponsor {sponsor} with willPay (eth_call only, nothing sent)")
+    rows = probe_policy(rpc, sponsor, args.key, accounts, nonce)
+    for name, v, _ in rows:
+        print(f"  {'APPROVE' if v == 1 else 'REJECT ' if v == 0 else 'ERROR  '}  {name}")
+    lo, hi = find_gas_cap(rpc, sponsor, accounts[args.key], nonce, [Call(REFERENCE_APP, 0, run_data(1))], 10**9)
+    if lo is None:
+        print("gas cap search: even 100000 gas is rejected for the baseline call")
+    elif hi is None:
+        print(f"gas cap search: accepted up to at least {lo} gas")
+    else:
+        print(f"gas cap search: largest accepted ~{lo}, smallest rejected ~{hi}")
+    print("findings:")
+    for line in summarize(rows, (lo, hi)):
+        print(f"  - {line}")
+    return 0
+
+
+def _accounts(env):
+    acc = {}
+    for label in ("A", "B", "C"):
+        k, addr = wallet(env, label)
+        if addr:
+            acc[label] = addr
+    return acc
+
+
+def cmd_budget(args, env):
+    rpc = make_rpc(args, env)
+    acc = _accounts(env)
+    cfg = policy_config(rpc, CHALLENGE_SPONSOR)
+    print(f"ChallengeSponsor {CHALLENGE_SPONSOR}")
+    print(f"  paused={cfg['paused']}  allowed target={cfg['allowed_target']}  selector={cfg['allowed_selector']}  max gas limit={cfg['max_gas_limit']}")
+    print(f"  vault locked={phrs(cfg['vault_locked_wei'])}  gas-price cap={cfg['vault_max_gas_price_wei']} wei  pending exit={phrs(cfg['vault_pending_exit_wei'])}")
+    for label, addr in acc.items():
+        b = remaining_budget(rpc, CHALLENGE_SPONSOR, addr)
+        per = 150_000 * 10**9
+        print(f"  {label} {addr}  budget {phrs(b)}  = {('%d' % (b // per)) if b is not None else 'n/a'} calls at gas 150000 / 1 gwei")
+    return 0
+
+
+def cmd_verify(args, env):
+    rpc = make_rpc(args, env)
+    keysmap = {l: wallet(env, l)[0] for l in ("A", "B", "C")}
+    acc = _accounts(env)
+    if len(acc) < 3:
+        print("GASREEF_KEY_A, GASREEF_KEY_B and GASREEF_KEY_C must be set in .env")
+        return 1
+    sponsor = CHALLENGE_SPONSOR
+    cfg = policy_config(rpc, sponsor)
+    max_fee = args.max_fee
+    scenarios = [s for s in default_scenarios(args.gas) if not args.only or s.id in args.only.split(",")]
+    initial = snapshot(rpc, sponsor, acc)
+    print(f"ChallengeSponsor {sponsor}: paused={cfg['paused']}, max gas limit {cfg['max_gas_limit']}")
+    print("initial budgets:", {l: phrs(v) for l, v in initial["budgets"].items()})
+    results = []
+    for sc in scenarios:
+        sender = acc[sc.label]
+        pre = snapshot(rpc, sponsor, acc)
+        call = sc.call(acc)
+        payer_data = sc.payer_data(acc)
+        nonce = hexint(rpc.call("eth_getTransactionCount", [sender, "latest"])) or 0
+        ctx = build_context(sender, nonce, sc.gas, max_fee, [call], 0, payer_data)
+        pf = preflight(rpc, ctx, sponsor)
+        v = pf["verdict"]
+        want = {"decline": (Outcome.REJECTED_BY_SPONSOR, Outcome.REJECTED_PRE_INCLUSION),
+                "revert_burn": (Outcome.APP_REVERT_QUOTA_BURNED,), "control": (Outcome.SPONSORED_OK,)}[sc.expect]
+        plausible = v.outcome in want
+        print(f"- {sc.id}: {sc.title}\n    predicted {v.outcome.value} ({'as expected' if plausible else 'NOT the expected class'}): {'; '.join(v.reasons)[:150]}")
+        rec = {"id": sc.id, "title": sc.title, "boundary": sc.boundary, "label": sc.label, "sender": sender, "expect": sc.expect,
+               "gas": sc.gas, "max_fee": max_fee, "reservation_wei": sc.gas * max_fee, "payer_data": "0x" + payer_data.hex(),
+               "call": {"to": call.to, "value": call.value, "data": "0x" + call.data.hex()},
+               "predicted": v.outcome.value, "reasons": list(v.reasons), "pre": pre, "tx": {}}
+        results.append((sc, rec, plausible))
+        if not args.broadcast:
+            continue
+        if not plausible and not args.force:
+            print("    skipped: the prediction does not match the scenario's intent (use --force to send anyway)")
+            rec["skipped"] = True
+            continue
+        out = send_sponsored(rpc, keysmap[sc.label], sponsor, call, sc.gas, max_fee, payer_data)
+        rec["tx"] = {"hash": out["hash"], "nonce": out["nonce"], "send_error": out["send_error"], "timeout": out["timeout"]}
+        if out["send_error"]:
+            e = out["send_error"]
+            ver = classify({"send_error": e})
+            exp = {"outcome": ver.outcome.value, "reasons": ver.reasons}
+            approvals = []
+            sender_delta = 0
+            fee = None
+        elif out["receipt"]:
+            x = explain(rpc, out["hash"], sponsor)
+            ver = x["verdict"]
+            exp = {k: v2 for k, v2 in x.items() if k != "verdict"}
+            exp["outcome"], exp["reasons"] = ver.outcome.value, ver.reasons
+            approvals = approval_events(out["receipt"])
+            sender_delta = x.get("sender_delta_wei")
+            fee = x.get("fee_wei")
+        else:
+            ver = None
+            exp, approvals, sender_delta, fee = {"outcome": "INCONCLUSIVE_TIMEOUT"}, [], None, None
+        post = snapshot(rpc, sponsor, acc)
+        observed = exp["outcome"]
+        rec.update(post=post, explain=exp, observed=observed, approvals=approvals, sender_delta_wei=sender_delta,
+                   reasons=list(exp.get("reasons", [])))
+        rec["prediction_matched"] = ver is not None and matches(v.outcome, ver.outcome)
+        rec["checks"] = evaluate(sc.expect, sc.label, sc.gas, max_fee, pre, post, observed, approvals, sender_delta, fee)
+        rec["passed"] = bool(rec["checks"]) and all(rec["checks"].values())
+        print(f"    observed {observed}; prediction {'matched' if rec['prediction_matched'] else 'DID NOT MATCH'}; checks {'all passed' if rec['passed'] else 'FAILED ' + str([k for k, c in rec['checks'].items() if not c])}")
+        if not rec["passed"] and not args.force:
+            print("    stopping: a check failed. Review the output before sending more.")
+            break
+    if not args.broadcast:
+        print("dry run only. Add --broadcast to send the scenarios and write the evidence.")
+        return 0
+    done = [r for _, r, _ in results if r.get("observed")]
+    if not done:
+        return 1
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    import pathlib
+    outdir = pathlib.Path(args.out)
+    outdir.mkdir(parents=True, exist_ok=True)
+    evfile = outdir / f"run-{stamp}.json"
+    evidence = {"generated_at": stamp, "chain_id": CHAIN_ID, "sponsor": sponsor, "config": cfg, "accounts": acc,
+                "initial": initial, "scenarios": done, "evidence_file": str(evfile)}
+    evfile.write_text(json.dumps(evidence, indent=2, default=str))
+    pathlib.Path(args.proof_md).write_text(proofmod.render(evidence))
+    print(f"wrote {evfile} and {args.proof_md}")
+    return 0 if all(r["passed"] for r in done) else 2
+
+
+def cmd_scan(args, env):
+    secrets = [v for k, v in env.items() if k.startswith("GASREEF_KEY_") and v]
+    n, hits = scan(".", secrets)
+    if hits:
+        for path, why in hits:
+            print(f"FOUND  {path}: {why}")
+        return 2
+    print(f"no secrets found in {n} files (checked for {len(secrets)} configured keys and key-like assignments)")
+    return 0
+
+
 def cmd_explain(args, env):
     rpc = make_rpc(args, env)
     sponsor = SPONSORS.get(args.sponsor) if args.sponsor else None
@@ -132,7 +294,7 @@ def cmd_explain(args, env):
         print(f"gas limit {out['gas_limit']}   gas used {out['gas_used']}   fee by gas used x price: {phrs(out['fee_wei'])}")
         q = out.get("quota")
         if q:
-            print(f"sponsor quota: charged {phrs(q['charged'])}, remaining {phrs(q['remaining'])} (period {q['period']})")
+            print(f"sponsor quota: charged {phrs(q['charged'])}, remaining {phrs(q['remaining'])}" + (f" (period {q['period']})" if "period" in q else ""))
             print(f"charge equals gas limit x maxFeePerGas: {out.get('charge_equals_gas_limit_x_max_fee')}")
         print(f"sender balance before/after: {phrs(out.get('sender_balance_before'))} -> {phrs(out.get('sender_balance_after'))}")
     _print_verdict(out["verdict"])
@@ -203,6 +365,19 @@ def main(argv=None):
     sp = sub.add_parser("preflight", help="predict the outcome without sending")
     tx_args(sp)
     sp.add_argument("--json", action="store_true")
+    spr = sub.add_parser("probe", help="ask a sponsor's willPay about many request variants (no quota used)")
+    spr.add_argument("--key", choices=["DEV", "A", "B", "C"], default="A")
+    spr.add_argument("--sponsor", choices=list(SPONSORS), default="core")
+    sub.add_parser("scan", help="check that no private key is in the repository files")
+    sub.add_parser("budget", help="read ChallengeSponsor policy and the A/B/C budgets")
+    sv = sub.add_parser("verify", help="run the boundary scenarios against the ChallengeSponsor (dry run unless --broadcast)")
+    sv.add_argument("--broadcast", action="store_true")
+    sv.add_argument("--only", help="comma-separated scenario ids")
+    sv.add_argument("--gas", type=int, default=150000)
+    sv.add_argument("--max-fee", type=int, default=10**9)
+    sv.add_argument("--force", action="store_true")
+    sv.add_argument("--out", default="proof")
+    sv.add_argument("--proof-md", default="SUBMISSION_PROOF.md")
     se = sub.add_parser("explain", help="explain a transaction: who paid and what quota was charged")
     se.add_argument("hash")
     se.add_argument("--sponsor", choices=list(SPONSORS))
@@ -215,7 +390,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     env = load_env()
     try:
-        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
+        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
     except RpcError as e:
         print(f"RPC error: {e}")
         return 1

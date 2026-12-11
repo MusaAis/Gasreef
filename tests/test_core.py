@@ -122,3 +122,32 @@ def test_rpc_raises_real_errors():
     with pytest.raises(RpcError) as e:
         Rpc("http://x", transport=transport, sleep=lambda s: None).call("eth_sendRawTransaction", ["0x"])
     assert e.value.errcode == 80004
+
+
+def test_gas_cap_search_finds_boundary():
+    from gasreef.probe import find_gas_cap
+
+    cap = 700_000
+
+    def transport(url, body, timeout):
+        data = json.loads(body)["params"][0]["data"]
+        gas = int(data[10 + 64 * 4 : 10 + 64 * 5], 16)  # selector, offset word, chainId, sender, nonce, then gas
+        return 200, json.dumps({"result": "0x" + format(1 if gas <= cap else 0, "064x")})
+
+    rpc = Rpc("http://x", transport=transport, sleep=lambda s: None)
+    lo, hi = find_gas_cap(rpc, "0x" + "22" * 20, "0x" + "11" * 20, 0, [Call("0x" + "33" * 20, 0, b"x")], 10**9)
+    assert lo <= cap < hi and hi - lo <= 1000
+
+
+def test_probe_summary_statements():
+    from gasreef.probe import summarize
+
+    rows = [
+        ("a", 1, "baseline"), ("b", 1, "other_sender"), ("c", 1, "claim"), ("d", 1, "unknown_selector"),
+        ("e", 1, "ping"), ("f", 1, "value"), ("g", 1, "gas_high"), ("h", 0, "other_target"), ("i", 1, "app_revert"),
+    ]
+    text = " ".join(summarize(rows, (100_000_000, None)))
+    for needle in ("does not check the sender", "ignores payerData", "any function selector", "nonzero value", "No per-call gas cap", "not allowlisted", "will revert"):
+        assert needle in text
+    capped = " ".join(summarize([("x", 0, "gas_high")], (500_000, 600_000)))
+    assert "Gas cap: about 500000" in capped and "No per-call gas cap" not in capped

@@ -1,0 +1,633 @@
+{
+  "generated_at": "20261211T174630Z",
+  "chain_id": 688689,
+  "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+  "config": {
+    "paused": false,
+    "allowed_target": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+    "allowed_selector": "0xa444f5e9",
+    "max_gas_limit": 300000,
+    "vault_locked_wei": 409995101580000000000,
+    "vault_max_gas_price_wei": 20000000000,
+    "vault_pending_exit_wei": 0
+  },
+  "accounts": {
+    "A": "0xa948284A74a00613aa3cF1F33FEE3b359047f61C",
+    "B": "0xBB0e65541B385ca89021E6986842c45f82e576db",
+    "C": "0xa078CA5B2ceC8249d9f58662ed7673906a75bc4a"
+  },
+  "initial": {
+    "block": 34433825,
+    "balances": {
+      "A": 19979000000000000,
+      "B": 19979000000000000,
+      "C": 19979000000000000
+    },
+    "nonces": {
+      "A": 1,
+      "B": 2,
+      "C": 2
+    },
+    "budgets": {
+      "A": 20000000000000000,
+      "B": 10000000000000000,
+      "C": 0
+    }
+  },
+  "scenarios": [
+    {
+      "id": "c-spoof",
+      "title": "Account C claims Account A's identity in payerData",
+      "boundary": "Identity isolation",
+      "label": "C",
+      "sender": "0xa078CA5B2ceC8249d9f58662ed7673906a75bc4a",
+      "expect": "decline",
+      "gas": 150000,
+      "max_fee": 1000000000,
+      "reservation_wei": 150000000000000,
+      "payer_data": "0x000000000000000000000000a948284a74a00613aa3cf1f33fee3b359047f61c0000000000000000000000000000000000000000000000000000000000000001",
+      "call": {
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": 0,
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "predicted": "REJECTED_BY_SPONSOR",
+      "reasons": [
+        "included with no sponsor approval log: the sponsor declined and the sender pays gas"
+      ],
+      "pre": {
+        "block": 34433828,
+        "balances": {
+          "A": 19979000000000000,
+          "B": 19979000000000000,
+          "C": 19979000000000000
+        },
+        "nonces": {
+          "A": 1,
+          "B": 2,
+          "C": 2
+        },
+        "budgets": {
+          "A": 20000000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "tx": {
+        "hash": "0xb83a91a72a48bb56fa7460ffedd0a1e6804beb36c3add2d54dcf28db3b2694ce",
+        "nonce": 2,
+        "send_error": null,
+        "timeout": false
+      },
+      "post": {
+        "block": 34433836,
+        "balances": {
+          "A": 19979000000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 1,
+          "B": 2,
+          "C": 3
+        },
+        "budgets": {
+          "A": 20000000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "explain": {
+        "hash": "0xb83a91a72a48bb56fa7460ffedd0a1e6804beb36c3add2d54dcf28db3b2694ce",
+        "type": "0x53",
+        "from": "0xa078ca5b2cec8249d9f58662ed7673906a75bc4a",
+        "status": "0x0",
+        "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "gas_limit": 150000,
+        "gas_used": 29120,
+        "effective_gas_price": 1000000000,
+        "fee_wei": 29120000000000,
+        "quota": null,
+        "sender_balance_before": 19979000000000000,
+        "sender_balance_after": 19949880000000000,
+        "sender_delta_wei": -29120000000000,
+        "outcome": "REJECTED_INCLUDED",
+        "reasons": [
+          "included with no sponsor approval log: the sponsor declined and the sender pays gas"
+        ]
+      },
+      "observed": "REJECTED_INCLUDED",
+      "approvals": [],
+      "sender_delta_wei": -29120000000000,
+      "prediction_matched": true,
+      "checks": {
+        "declined": true,
+        "sender_budget_unchanged": true,
+        "other_budgets_unchanged": true,
+        "no_approval_log": true
+      },
+      "passed": true
+    },
+    {
+      "id": "a-value",
+      "title": "Account A attaches 1 wei of value to the allowed call",
+      "boundary": "Call isolation: value",
+      "label": "A",
+      "sender": "0xa948284A74a00613aa3cF1F33FEE3b359047f61C",
+      "expect": "decline",
+      "gas": 150000,
+      "max_fee": 1000000000,
+      "reservation_wei": 150000000000000,
+      "payer_data": "0x",
+      "call": {
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": 1,
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "predicted": "REJECTED_BY_SPONSOR",
+      "reasons": [
+        "included with no sponsor approval log: the sponsor declined and the sender pays gas"
+      ],
+      "pre": {
+        "block": 34433839,
+        "balances": {
+          "A": 19979000000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 1,
+          "B": 2,
+          "C": 3
+        },
+        "budgets": {
+          "A": 20000000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "tx": {
+        "hash": "0x09eb62c42258bbc41fbc99d1dc85252eb37ea28d767b54a2789485eb1fb1d26f",
+        "nonce": 1,
+        "send_error": null,
+        "timeout": false
+      },
+      "post": {
+        "block": 34433850,
+        "balances": {
+          "A": 19951601000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 2,
+          "B": 2,
+          "C": 3
+        },
+        "budgets": {
+          "A": 20000000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "explain": {
+        "hash": "0x09eb62c42258bbc41fbc99d1dc85252eb37ea28d767b54a2789485eb1fb1d26f",
+        "type": "0x53",
+        "from": "0xa948284a74a00613aa3cf1f33fee3b359047f61c",
+        "status": "0x0",
+        "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "gas_limit": 150000,
+        "gas_used": 27399,
+        "effective_gas_price": 1000000000,
+        "fee_wei": 27399000000000,
+        "quota": null,
+        "sender_balance_before": 19979000000000000,
+        "sender_balance_after": 19951601000000000,
+        "sender_delta_wei": -27399000000000,
+        "outcome": "REJECTED_INCLUDED",
+        "reasons": [
+          "included with no sponsor approval log: the sponsor declined and the sender pays gas"
+        ]
+      },
+      "observed": "REJECTED_INCLUDED",
+      "approvals": [],
+      "sender_delta_wei": -27399000000000,
+      "prediction_matched": true,
+      "checks": {
+        "declined": true,
+        "sender_budget_unchanged": true,
+        "other_budgets_unchanged": true,
+        "no_approval_log": true
+      },
+      "passed": true
+    },
+    {
+      "id": "a-gascap",
+      "title": "Account A sets a gas limit above the sponsor's cap",
+      "boundary": "Call isolation: gas limit cap",
+      "label": "A",
+      "sender": "0xa948284A74a00613aa3cF1F33FEE3b359047f61C",
+      "expect": "decline",
+      "gas": 350000,
+      "max_fee": 1000000000,
+      "reservation_wei": 350000000000000,
+      "payer_data": "0x",
+      "call": {
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": 0,
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "predicted": "REJECTED_BY_SPONSOR",
+      "reasons": [
+        "included with no sponsor approval log: the sponsor declined and the sender pays gas"
+      ],
+      "pre": {
+        "block": 34433853,
+        "balances": {
+          "A": 19951601000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 2,
+          "B": 2,
+          "C": 3
+        },
+        "budgets": {
+          "A": 20000000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "tx": {
+        "hash": "0x12128b13e70151f6d589910cf4baaca0630f1d5b2cb98c3115db1b5195a7806b",
+        "nonce": 2,
+        "send_error": null,
+        "timeout": false
+      },
+      "post": {
+        "block": 34433865,
+        "balances": {
+          "A": 19923283000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 3,
+          "B": 2,
+          "C": 3
+        },
+        "budgets": {
+          "A": 20000000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "explain": {
+        "hash": "0x12128b13e70151f6d589910cf4baaca0630f1d5b2cb98c3115db1b5195a7806b",
+        "type": "0x53",
+        "from": "0xa948284a74a00613aa3cf1f33fee3b359047f61c",
+        "status": "0x0",
+        "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "gas_limit": 350000,
+        "gas_used": 28318,
+        "effective_gas_price": 1000000000,
+        "fee_wei": 28318000000000,
+        "quota": null,
+        "sender_balance_before": 19951601000000000,
+        "sender_balance_after": 19923283000000000,
+        "sender_delta_wei": -28318000000000,
+        "outcome": "REJECTED_INCLUDED",
+        "reasons": [
+          "included with no sponsor approval log: the sponsor declined and the sender pays gas"
+        ]
+      },
+      "observed": "REJECTED_INCLUDED",
+      "approvals": [],
+      "sender_delta_wei": -28318000000000,
+      "prediction_matched": true,
+      "checks": {
+        "declined": true,
+        "sender_budget_unchanged": true,
+        "other_budgets_unchanged": true,
+        "no_approval_log": true
+      },
+      "passed": true
+    },
+    {
+      "id": "a-selector",
+      "title": "Account A calls a different function on the allowed target",
+      "boundary": "Call isolation: selector",
+      "label": "A",
+      "sender": "0xa948284A74a00613aa3cF1F33FEE3b359047f61C",
+      "expect": "decline",
+      "gas": 150000,
+      "max_fee": 1000000000,
+      "reservation_wei": 150000000000000,
+      "payer_data": "0x",
+      "call": {
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": 0,
+        "data": "0x5c36b186"
+      },
+      "predicted": "REJECTED_BY_SPONSOR",
+      "reasons": [
+        "included with no sponsor approval log: the sponsor declined and the sender pays gas"
+      ],
+      "pre": {
+        "block": 34433869,
+        "balances": {
+          "A": 19923283000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 3,
+          "B": 2,
+          "C": 3
+        },
+        "budgets": {
+          "A": 20000000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "tx": {
+        "hash": "0x16f09c7acfd35abcc859ee55172641540da530848071e733408b9d7d237d8de3",
+        "nonce": 3,
+        "send_error": null,
+        "timeout": false
+      },
+      "post": {
+        "block": 34433877,
+        "balances": {
+          "A": 19895300000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 4,
+          "B": 2,
+          "C": 3
+        },
+        "budgets": {
+          "A": 20000000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "explain": {
+        "hash": "0x16f09c7acfd35abcc859ee55172641540da530848071e733408b9d7d237d8de3",
+        "type": "0x53",
+        "from": "0xa948284a74a00613aa3cf1f33fee3b359047f61c",
+        "status": "0x0",
+        "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "gas_limit": 150000,
+        "gas_used": 27983,
+        "effective_gas_price": 1000000000,
+        "fee_wei": 27983000000000,
+        "quota": null,
+        "sender_balance_before": 19923283000000000,
+        "sender_balance_after": 19895300000000000,
+        "sender_delta_wei": -27983000000000,
+        "outcome": "REJECTED_INCLUDED",
+        "reasons": [
+          "included with no sponsor approval log: the sponsor declined and the sender pays gas"
+        ]
+      },
+      "observed": "REJECTED_INCLUDED",
+      "approvals": [],
+      "sender_delta_wei": -27983000000000,
+      "prediction_matched": true,
+      "checks": {
+        "declined": true,
+        "sender_budget_unchanged": true,
+        "other_budgets_unchanged": true,
+        "no_approval_log": true
+      },
+      "passed": true
+    },
+    {
+      "id": "a-revert",
+      "title": "Account A sends an approved call that reverts (run(0))",
+      "boundary": "Fee attribution: approved call that reverts",
+      "label": "A",
+      "sender": "0xa948284A74a00613aa3cF1F33FEE3b359047f61C",
+      "expect": "revert_burn",
+      "gas": 150000,
+      "max_fee": 1000000000,
+      "reservation_wei": 150000000000000,
+      "payer_data": "0x",
+      "call": {
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": 0,
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "predicted": "APP_REVERT_QUOTA_BURNED",
+      "reasons": [
+        "the sponsor logged an approval, then the call failed; the quota reservation stays consumed and the sponsor pays gas"
+      ],
+      "pre": {
+        "block": 34433880,
+        "balances": {
+          "A": 19895300000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 4,
+          "B": 2,
+          "C": 3
+        },
+        "budgets": {
+          "A": 20000000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "tx": {
+        "hash": "0x15143c4bce7b569e83bd0bf05329555e3d49f72ebffe5bb96424a41a698319ff",
+        "nonce": 4,
+        "send_error": null,
+        "timeout": false
+      },
+      "post": {
+        "block": 34433894,
+        "balances": {
+          "A": 19895300000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 5,
+          "B": 2,
+          "C": 3
+        },
+        "budgets": {
+          "A": 19850000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "explain": {
+        "hash": "0x15143c4bce7b569e83bd0bf05329555e3d49f72ebffe5bb96424a41a698319ff",
+        "type": "0x53",
+        "from": "0xa948284a74a00613aa3cf1f33fee3b359047f61c",
+        "status": "0x0",
+        "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "gas_limit": 150000,
+        "gas_used": 34233,
+        "effective_gas_price": 1000000000,
+        "fee_wei": 34233000000000,
+        "quota": {
+          "kind": "QuotaReserved",
+          "sponsor": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+          "account": "0xa948284a74a00613aa3cf1f33fee3b359047f61c",
+          "nonce": 4,
+          "charged": 150000000000000,
+          "remaining": 19850000000000000
+        },
+        "charge_equals_gas_limit_x_max_fee": true,
+        "sender_balance_before": 19895300000000000,
+        "sender_balance_after": 19895300000000000,
+        "sender_delta_wei": 0,
+        "outcome": "APP_REVERT_QUOTA_BURNED",
+        "reasons": [
+          "the sponsor logged an approval, then the call failed; the quota reservation stays consumed and the sponsor pays gas"
+        ]
+      },
+      "observed": "APP_REVERT_QUOTA_BURNED",
+      "approvals": [
+        {
+          "kind": "QuotaReserved",
+          "sponsor": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+          "account": "0xa948284a74a00613aa3cf1f33fee3b359047f61c",
+          "nonce": 4,
+          "charged": 150000000000000,
+          "remaining": 19850000000000000
+        }
+      ],
+      "sender_delta_wei": 0,
+      "prediction_matched": true,
+      "checks": {
+        "approved_then_reverted": true,
+        "budget_spent_equals_reservation": true,
+        "sender_balance_unchanged": true,
+        "payer_paid_gas": true,
+        "other_budgets_unchanged": true
+      },
+      "passed": true
+    },
+    {
+      "id": "b-control",
+      "title": "Account B sends a clean successful call (control)",
+      "boundary": "Control",
+      "label": "B",
+      "sender": "0xBB0e65541B385ca89021E6986842c45f82e576db",
+      "expect": "control",
+      "gas": 150000,
+      "max_fee": 1000000000,
+      "reservation_wei": 150000000000000,
+      "payer_data": "0x",
+      "call": {
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": 0,
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "predicted": "SPONSORED_OK",
+      "reasons": [
+        "the sponsor logged an approval and the call succeeded; the sponsor paid the gas"
+      ],
+      "pre": {
+        "block": 34433898,
+        "balances": {
+          "A": 19895300000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 5,
+          "B": 2,
+          "C": 3
+        },
+        "budgets": {
+          "A": 19850000000000000,
+          "B": 10000000000000000,
+          "C": 0
+        }
+      },
+      "tx": {
+        "hash": "0x58702c67f84cc78e14590c79c788cefc0acf2e5956a5f4b6337217fa545ac06d",
+        "nonce": 2,
+        "send_error": null,
+        "timeout": false
+      },
+      "post": {
+        "block": 34433911,
+        "balances": {
+          "A": 19895300000000000,
+          "B": 19979000000000000,
+          "C": 19949880000000000
+        },
+        "nonces": {
+          "A": 5,
+          "B": 3,
+          "C": 3
+        },
+        "budgets": {
+          "A": 19850000000000000,
+          "B": 9850000000000000,
+          "C": 0
+        }
+      },
+      "explain": {
+        "hash": "0x58702c67f84cc78e14590c79c788cefc0acf2e5956a5f4b6337217fa545ac06d",
+        "type": "0x53",
+        "from": "0xbb0e65541b385ca89021e6986842c45f82e576db",
+        "status": "0x1",
+        "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "gas_limit": 150000,
+        "gas_used": 34266,
+        "effective_gas_price": 1000000000,
+        "fee_wei": 34266000000000,
+        "quota": {
+          "kind": "QuotaReserved",
+          "sponsor": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+          "account": "0xbb0e65541b385ca89021e6986842c45f82e576db",
+          "nonce": 2,
+          "charged": 150000000000000,
+          "remaining": 9850000000000000
+        },
+        "charge_equals_gas_limit_x_max_fee": true,
+        "sender_balance_before": 19979000000000000,
+        "sender_balance_after": 19979000000000000,
+        "sender_delta_wei": 0,
+        "outcome": "SPONSORED_OK",
+        "reasons": [
+          "the sponsor logged an approval and the call succeeded; the sponsor paid the gas"
+        ]
+      },
+      "observed": "SPONSORED_OK",
+      "approvals": [
+        {
+          "kind": "QuotaReserved",
+          "sponsor": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+          "account": "0xbb0e65541b385ca89021e6986842c45f82e576db",
+          "nonce": 2,
+          "charged": 150000000000000,
+          "remaining": 9850000000000000
+        }
+      ],
+      "sender_delta_wei": 0,
+      "prediction_matched": true,
+      "checks": {
+        "sponsored_ok": true,
+        "budget_spent_equals_reservation": true,
+        "sender_balance_unchanged": true,
+        "other_budgets_unchanged": true
+      },
+      "passed": true
+    }
+  ],
+  "evidence_file": "proof/run-20261211T174630Z.json"
+}

@@ -25,6 +25,11 @@ class Facts:
     charge: int  # gas limit x maxFeePerGas, in wei
     allowance_remaining: Optional[int] = None
     app_call_reverts: Optional[bool] = None
+    decision: Optional[str] = None  # ChallengeSponsor.checkPayment decision name
+    max_fee: Optional[int] = None
+    vault_cap: Optional[int] = None  # registry gas-price cap of the payer
+    gas_limit: Optional[int] = None
+    estimated_gas: Optional[int] = None
 
 
 @dataclass
@@ -33,6 +38,9 @@ class Verdict:
     reasons: List[str] = field(default_factory=list)
     quota_charge: int = 0  # wei of sponsor quota consumed (or expected to be)
 
+
+# Highest gas used by a sponsored self-send measured on Atlantic (first send in a period: 58,730).
+SPONSORED_GAS_FLOOR = 60_000
 
 CHARGE_NOTE = "quota is charged on the gas limit x maxFeePerGas ({wei} wei), not on gas used"
 
@@ -43,9 +51,17 @@ def predict(f: Facts) -> Verdict:
             Outcome.REJECTED_PRE_INCLUSION,
             ["sender account does not exist on-chain; the node refuses it before inclusion (errcode 80004 INVALID_ACCOUNT_ADDRESS)"],
         )
-    if f.willpay is None:
+    if f.vault_cap is not None and f.max_fee is not None and f.max_fee > f.vault_cap:
+        return Verdict(
+            Outcome.REJECTED_PRE_INCLUSION,
+            [f"maxFeePerGas {f.max_fee} exceeds the payer's registry gas-price cap {f.vault_cap}; the node refuses it before inclusion (TX_SPONSOR_GASPRICE_TOO_HIGH)"],
+        )
+    if f.decision is not None:
+        if f.decision != "Approved":
+            return Verdict(Outcome.REJECTED_BY_SPONSOR, [f"the sponsor's checkPayment decision is {f.decision}"])
+    elif f.willpay is None:
         return Verdict(Outcome.UNKNOWN, ["the sponsor's willPay could not be evaluated"])
-    if f.willpay == 0:
+    elif f.willpay == 0:
         return Verdict(Outcome.REJECTED_BY_SPONSOR, ["the sponsor's willPay returned reject"])
     if f.allowance_remaining is not None and f.allowance_remaining < f.charge:
         return Verdict(
@@ -53,6 +69,22 @@ def predict(f: Facts) -> Verdict:
             [f"remaining allowance {f.allowance_remaining} wei is below the charge {f.charge} wei"],
         )
     reasons = [CHARGE_NOTE.format(wei=f.charge)]
+    if f.estimated_gas and f.gas_limit:
+        needed = max(f.estimated_gas, SPONSORED_GAS_FLOOR)
+        ratio = f.gas_limit / needed
+        if f.gas_limit < f.estimated_gas:
+            return Verdict(
+                Outcome.APP_REVERT_QUOTA_BURNED,
+                [f"gas limit {f.gas_limit} is below the estimate {f.estimated_gas}: the call would run out of gas and the reservation would still be consumed"] + reasons,
+                f.charge,
+            )
+        if ratio > 2.0:
+            unused = int(100 * (1 - 1 / ratio))
+            suggested = max(int(f.estimated_gas * 1.2) + 1, SPONSORED_GAS_FLOOR)
+            reasons.append(
+                f"gas limit is {ratio:.1f}x the expected need (estimate {f.estimated_gas}, sponsored sends have used up to {SPONSORED_GAS_FLOOR - 1270} gas); "
+                f"up to about {unused}% of the reservation is likely unused. A limit near {suggested} would suffice"
+            )
     if f.app_call_reverts:
         reasons.insert(0, "the sponsor approves, but the call reverts: the quota charge is still consumed and the payer pays gas")
         return Verdict(Outcome.APP_REVERT_QUOTA_BURNED, reasons, f.charge)
@@ -70,9 +102,21 @@ def classify(obs: dict, sponsor: Optional[str] = None) -> Verdict:
         return Verdict(Outcome.UNKNOWN, ["no receipt yet"])
     if rc.get("type") != "0x53":
         return Verdict(Outcome.NOT_SPONSORED, ["ordinary transaction: the sender pays its own gas"])
+    events = obs.get("approval_events") or []
+    ok = rc.get("status") in ("0x1", 1)
+    if events or obs.get("event_based"):
+        if events:
+            charged = events[0].get("charged", 0)
+            if ok:
+                return Verdict(Outcome.SPONSORED_OK, ["the sponsor logged an approval and the call succeeded; the sponsor paid the gas"], charged)
+            return Verdict(
+                Outcome.APP_REVERT_QUOTA_BURNED,
+                ["the sponsor logged an approval, then the call failed; the quota reservation stays consumed and the sponsor pays gas"],
+                charged,
+            )
+        return Verdict(Outcome.REJECTED_INCLUDED, ["included with no sponsor approval log: the sponsor declined and the sender pays gas"])
     payer = (rc.get("payer") or "").lower()
     sender = (rc.get("from") or "").lower()
-    ok = rc.get("status") in ("0x1", 1)
     charged = obs.get("quota_charged", 0)
     if payer and payer != sender and (not sponsor or payer == sponsor.lower()):
         if ok:

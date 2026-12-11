@@ -4,7 +4,7 @@ Know who pays before you send a Pharos sponsored transaction, and prove who paid
 
 Gasreef is a Python toolkit and command line tool for native sponsored transactions (type `0x53`) on Pharos Atlantic Testnet. It predicts whether a sponsor will pay, explains what actually happened, and sends one transaction with a prediction check.
 
-- Network: Pharos Atlantic Testnet, chain ID 688689, gas token PHRS
+- Network: Pharos Atlantic Testnet, chain ID 688689, native token PROS
 - Explorer: https://atlantic.pharosscan.xyz
 
 ## Install
@@ -21,12 +21,39 @@ Create a `.env` file (see `.env.example`). It is never committed. Private keys s
 
 ```
 gasreef doctor                          RPC check, wallet existence, balance, faucet allowance
-gasreef preflight --key A --sponsor core --app-run 1
+gasreef budget                          ChallengeSponsor policy and the A/B/C budgets
+gasreef preflight --key A --sponsor challenge --app-run 1
+gasreef probe --key A --sponsor core    ask willPay about many variants (gas cap, value, target, selector, identity claims)
+gasreef verify                          dry run of the boundary scenarios (predictions only)
+gasreef verify --broadcast              send them, check the invariants, write proof/ and SUBMISSION_PROOF.md
 gasreef explain 0xTRANSACTION_HASH --sponsor warmup
 gasreef send --key C --sponsor warmup   dry run; add --yes to broadcast ONE transaction
 ```
 
 `--rpc env` uses `GASREEF_RPC_URL` from `.env` instead of the public RPC. The client rate-limits itself and retries on rate-limit errors.
+
+## Sponsors
+
+| Sponsor | Policy |
+|---|---|
+| FaucetSponsor | Any activated sender, a small daily allowance per address |
+| ChallengeSponsor | One call to the reference app's `run(uint256)`, zero value, gas limit at most `maxGasLimitPerTx`, a separate budget per sender; `checkPayment` previews the decision |
+| TargetedSponsor | Any sender that calls an allowlisted contract; no per-sender quota |
+
+`preflight` reads the sponsor's own preview (`checkPayment` for the ChallengeSponsor, `willPay` otherwise), the sender's account state, the registry gas-price cap, a simulation of the call, and `eth_estimateGas`, then reports the outcome class and why. It warns when the gas limit is far above the estimate, because the reservation is `gas limit x maxFeePerGas`.
+
+## Verification scenarios
+
+`gasreef verify` predicts each scenario with `checkPayment`, optionally sends it, classifies the receipt, and checks an invariant against the sponsor's own `remainingBudgetWei` readings taken before and after:
+
+| Scenario | Invariant |
+|---|---|
+| Account C claims Account A in `payerData` | declined; every budget unchanged; no approval log |
+| Account A attaches value | declined; every budget unchanged |
+| Account A exceeds the gas cap | declined; every budget unchanged |
+| Account A calls another selector | declined; every budget unchanged |
+| Account A sends `run(0)` | approved, target reverts; budget falls by exactly the reservation; sender balance unchanged; sponsor pays gas |
+| Account B control | succeeds; budget falls by the reservation; sender balance unchanged |
 
 ## Outcome classes
 
@@ -53,7 +80,8 @@ The fixtures in `tests/fixtures/` are real Atlantic Testnet transactions.
 
 | Case | Evidence |
 |---|---|
-| Sponsored send from a wallet with 0.019979 PHRS through the FaucetSponsor | tx `0xc6468be6db73b359786de9a11a3c879127bb4c69739dd06dc5e7d65098d8ffff`: status 1, `receipt.payer` = the sponsor, sender balance unchanged, allowance 0.01 -> 0.0099 PHRS |
+| Sponsored send from a wallet with 0.019979 PROS through the FaucetSponsor | tx `0xc6468be6db73b359786de9a11a3c879127bb4c69739dd06dc5e7d65098d8ffff`: status 1, `receipt.payer` = the sponsor, sender balance unchanged, allowance 0.01 -> 0.0099 PROS |
+| Sponsored send through the TargetedSponsor (reference app `run(1)`) from Account B | tx `0x3cebffcb1df0f09f2f558236f5a5b92282c7347d072c98e69098778cd2b92855`: status 1, gas used 36575, payer = the sponsor, sender balance unchanged; prediction matched |
 | Sponsored send from an account that does not exist yet | Refused by the node before inclusion: `errcode 80004 INVALID_ACCOUNT_ADDRESS`; allowance unchanged |
 
 ## Project layout
@@ -64,6 +92,10 @@ gasreef/tx.py         type 0x53 build, sign, verify
 gasreef/events.py     Sponsored event decoding
 gasreef/decide.py     predict() and classify()
 gasreef/preflight.py  read-only fact gathering
+gasreef/challenge.py  ChallengeSponsor budgets, policy and checkPayment
+gasreef/verify.py     boundary scenarios and invariants
+gasreef/proof.py      SUBMISSION_PROOF.md renderer
+gasreef/runner.py     send, wait, snapshot
 gasreef/explain.py    transaction explanation
 gasreef/rpc.py        rate-limited JSON-RPC client
 gasreef/cli.py        command line

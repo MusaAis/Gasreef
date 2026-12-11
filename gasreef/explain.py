@@ -2,7 +2,8 @@
 from typing import Optional
 
 from .decide import classify
-from .events import sponsored_events
+from .events import approval_events
+from .networks import CHALLENGE_SPONSOR
 from .rpc import Rpc, RpcError
 
 
@@ -22,9 +23,11 @@ def explain(rpc: Rpc, tx_hash: str, sponsor: Optional[str] = None) -> dict:
     if not tx:
         return {"hash": tx_hash, "error": "transaction not found"}
     rc = rpc.call("eth_getTransactionReceipt", [tx_hash])
-    events = sponsored_events(rc) if rc else []
+    events = approval_events(rc) if rc else []
     quota = events[0] if events else None
-    verdict = classify({"receipt": rc, "quota_charged": quota["charged"] if quota else 0}, sponsor)
+    event_based = bool(sponsor and sponsor.lower() == CHALLENGE_SPONSOR.lower())
+    verdict = classify({"receipt": rc, "approval_events": events, "event_based": event_based,
+                        "quota_charged": quota["charged"] if quota else 0}, sponsor)
     out = {"hash": tx_hash, "type": tx.get("type"), "from": tx.get("from"), "verdict": verdict}
     if not rc:
         return out
@@ -44,4 +47,5 @@ def explain(rpc: Rpc, tx_hash: str, sponsor: Optional[str] = None) -> dict:
     if block:
         before, after = _balance_at(rpc, tx["from"], block - 1), _balance_at(rpc, tx["from"], block)
         out["sender_balance_before"], out["sender_balance_after"] = before, after
+        out["sender_delta_wei"] = None if before is None or after is None else after - before
     return out

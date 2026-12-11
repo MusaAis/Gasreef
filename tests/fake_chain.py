@@ -1,0 +1,156 @@
+"""A small in-memory model of the ChallengeSponsor and node, for testing the verify flow offline."""
+import json
+
+import rlp
+from eth_keys import keys
+
+from gasreef.abi import keccak256
+from gasreef.challenge import (ALLOWED_SELECTOR, ALLOWED_TARGET, CHECK_PAYMENT, DECISIONS, MAX_GAS_LIMIT, PAUSED,
+                               QUOTA_RESERVED_TOPIC, REMAINING_BUDGET, VAULT_STATUS)
+from gasreef.networks import APP_RUN_SELECTOR, CHAIN_ID, CHALLENGE_SPONSOR, REFERENCE_APP
+
+W = lambda v: format(v, "064x")
+
+
+def words(data_hex):
+    h = data_hex[2:]
+    return [int(h[i : i + 64], 16) for i in range(0, len(h), 64)]
+
+
+class FakeChain:
+    def __init__(self, accounts, budgets):
+        self.block = 1000
+        self.bal = {a.lower(): 2 * 10**16 for a in accounts}
+        self.hist = {1000: dict(self.bal)}
+        self.budget = {a.lower(): b for a, b in budgets.items()}
+        self.nonce = {a.lower(): 1 for a in accounts}
+        self.txs, self.receipts = {}, {}
+
+    # ---- policy mirror of ChallengeSponsor._evaluate
+    def decide(self, chain_id, sender, gas, max_fee, calls):
+        avail = self.budget.get(sender.lower(), 0)
+        if chain_id != CHAIN_ID:
+            return 2, 0, avail
+        if len(calls) != 1:
+            return 4, 0, avail
+        to, value, data = calls[0]
+        if to.lower() != REFERENCE_APP.lower():
+            return 5, 0, avail
+        if value != 0:
+            return 6, 0, avail
+        if data[:4].hex() != APP_RUN_SELECTOR[2:]:
+            return 7, 0, avail
+        if gas > 300000:
+            return 8, 0, avail
+        reserve = gas * max_fee
+        if avail == 0 or avail < reserve:
+            return 9, reserve, avail
+        return 0, reserve, avail
+
+    def parse_ctx(self, data_hex):
+        b = bytes.fromhex(data_hex[10:])
+        w = lambda i: int.from_bytes(b[32 * i : 32 * i + 32], "big")
+        t = 32  # tuple starts after the offset word
+        chain, sender, nonce, gas, fee = w(1), "0x" + b[32 * 2 + 12 : 32 * 3].hex(), w(3), w(4), w(5)
+        calls_at = t + int.from_bytes(b[t + 32 * 6 : t + 32 * 7], "big")
+        n = int.from_bytes(b[calls_at : calls_at + 32], "big")
+        calls = []
+        for i in range(n):
+            off = int.from_bytes(b[calls_at + 32 + 32 * i : calls_at + 64 + 32 * i], "big")
+            e = calls_at + 32 + off
+            to = "0x" + b[e + 12 : e + 32].hex()
+            value = int.from_bytes(b[e + 32 : e + 64], "big")
+            doff = int.from_bytes(b[e + 64 : e + 96], "big")
+            ln = int.from_bytes(b[e + doff : e + doff + 32], "big")
+            calls.append((to, value, b[e + doff + 32 : e + doff + 32 + ln]))
+        return chain, sender, gas, fee, calls
+
+    # ---- node
+    def handle(self, method, params):
+        if method == "eth_chainId":
+            return hex(CHAIN_ID)
+        if method == "eth_blockNumber":
+            return hex(self.block)
+        if method == "eth_getBalance":
+            blk = int(params[1], 16) if params[1] != "latest" else self.block
+            snap = self.hist[max(k for k in self.hist if k <= blk)]
+            return hex(snap.get(params[0].lower(), 0))
+        if method == "eth_getTransactionCount":
+            return hex(self.nonce.get(params[0].lower(), 0))
+        if method == "eth_getProof":
+            return {"isExist": True, "balance": hex(self.bal.get(params[0].lower(), 0)), "nonce": "0x1"}
+        if method == "eth_estimateGas":
+            return hex(36575)
+        if method == "eth_call":
+            c = params[0]
+            to, data = c["to"].lower(), c["data"]
+            if to == REFERENCE_APP.lower():
+                if data == APP_RUN_SELECTOR + W(0):
+                    raise_revert()
+                return "0x"
+            sel = data[:10]
+            if sel == REMAINING_BUDGET:
+                return "0x" + W(self.budget.get("0x" + data[34:74].lower(), 0))
+            if sel == PAUSED:
+                return "0x" + W(0)
+            if sel == ALLOWED_TARGET:
+                return "0x" + W(int(REFERENCE_APP, 16))
+            if sel == ALLOWED_SELECTOR:
+                return "0x" + APP_RUN_SELECTOR[2:] + "00" * 28
+            if sel == MAX_GAS_LIMIT:
+                return "0x" + W(300000)
+            if sel == VAULT_STATUS:
+                return "0x" + W(410 * 10**18) + W(20 * 10**9) + W(0) + W(0)
+            if sel == CHECK_PAYMENT:
+                d, r, a = self.decide(*self.parse_ctx(data)[:2][:1], *self.parse_ctx(data)[1:])
+                return "0x" + W(d) + W(r) + W(a)
+            return "0x"
+        if method == "eth_sendRawTransaction":
+            return self.send(bytes.fromhex(params[0][2:]))
+        if method == "eth_getTransactionByHash":
+            return self.txs.get(params[0])
+        if method == "eth_getTransactionReceipt":
+            return self.receipts.get(params[0])
+        raise KeyError(method)
+
+    def send(self, raw):
+        f = rlp.decode(raw[1:])
+        n = lambda x: int.from_bytes(x, "big")
+        chain, nonce, tip, fee, gas, to, value, data = n(f[0]), n(f[1]), n(f[2]), n(f[3]), n(f[4]), "0x" + f[5].hex(), n(f[6]), f[7]
+        h = "0x" + keccak256(raw).hex()
+        from gasreef.tx import TX_TYPE
+        sig = keys.Signature(vrs=(n(f[11]), n(f[12]), n(f[13])))
+        sender = sig.recover_public_key_from_msg_hash(keccak256(bytes([TX_TYPE]) + rlp.encode(f[:11]))).to_checksum_address().lower()
+        d, reserve, avail = self.decide(chain, sender, gas, fee, [(to, value, data)])
+        approved = d == 0
+        reverts = approved and data == bytes.fromhex(APP_RUN_SELECTOR[2:]) + (0).to_bytes(32, "big")
+        used = 30000 if reverts else (36575 if approved else 25000)
+        self.block += 3
+        logs = []
+        if approved:
+            self.budget[sender] = avail - reserve
+            logs.append({"address": CHALLENGE_SPONSOR, "topics": [QUOTA_RESERVED_TOPIC, "0x" + "00" * 12 + sender[2:], "0x" + W(nonce)], "data": "0x" + W(reserve) + W(avail - reserve)})
+        else:
+            self.bal[sender] -= used * 10**9
+        self.nonce[sender] += 1
+        self.hist[self.block] = dict(self.bal)
+        self.txs[h] = {"hash": h, "type": "0x53", "from": sender, "gas": hex(gas), "maxFeePerGas": hex(fee), "nonce": hex(nonce)}
+        self.receipts[h] = {"status": "0x0" if (reverts or not approved) else "0x1", "gasUsed": hex(used), "effectiveGasPrice": hex(10**9),
+                            "type": "0x53", "from": sender, "to": to, "blockNumber": hex(self.block), "logs": logs,
+                            "payer": CHALLENGE_SPONSOR.lower() if approved else sender}
+        return h
+
+    def transport(self, url, body, timeout):
+        req = json.loads(body)
+        try:
+            return 200, json.dumps({"result": self.handle(req["method"], req.get("params", []))})
+        except RevertError:
+            return 200, json.dumps({"error": {"code": 3, "message": "execution reverted: "}})
+
+
+class RevertError(Exception):
+    pass
+
+
+def raise_revert():
+    raise RevertError()
