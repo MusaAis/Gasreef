@@ -88,3 +88,11 @@ def decode_quota_reserved(log: dict) -> dict:
         "charged": w[0],
         "remaining": w[1],
     }
+
+
+def vault_status(rpc: Rpc, sponsor: str, block="latest") -> Optional[Dict]:
+    """The sponsor's vault at a block: locked balance, gas-price cap, pending exit (wei)."""
+    w = parse_words(_call(rpc, sponsor, VAULT_STATUS, block))
+    if len(w) < 3:
+        return None
+    return {"locked_wei": w[0], "max_gas_price_wei": w[1], "pending_exit_wei": w[2]}

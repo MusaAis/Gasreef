@@ -24,6 +24,7 @@ from .verify import default_scenarios, evaluate
 from . import proof as proofmod
 from .events import approval_events
 from .scan import scan
+from .watch import alerts as watch_alerts, collect as watch_collect, format_report as watch_report
 from .checkproof import check_run, format_report
 from .decide import classify
 import datetime
@@ -291,6 +292,21 @@ def cmd_check_proof(args, env):
     return worst
 
 
+def cmd_watch(args, env):
+    rpc = make_rpc(args, env)
+    acc = _accounts(env)
+    for i, a in enumerate(args.account or [], 1):
+        acc[f"X{i}"] = a
+    gas = args.gas or advise(CHALLENGE_SPONSOR, None)["gas_limit"]
+    rep = watch_collect(rpc, CHALLENGE_SPONSOR, acc, args.window, gas, args.max_fee)
+    rep["alerts"] = watch_alerts(rep, args.min_calls, int(args.min_vault * 10**18), args.alert_empty)
+    print(json.dumps(rep, indent=2) if args.json else watch_report(rep))
+    if not args.json:
+        for line in rep["alerts"]:
+            print(f"ALERT: {line}")
+    return 1 if rep["alerts"] else 0
+
+
 def cmd_gas(args, env):
     rpc = None if args.no_verify else make_rpc(args, env)
     bad = 0
@@ -419,6 +435,15 @@ def main(argv=None):
     sv.add_argument("--force", action="store_true")
     sv.add_argument("--out", default="proof")
     sv.add_argument("--proof-md", default="SUBMISSION_PROOF.md")
+    sw = sub.add_parser("watch", help="pool monitor: vault, budgets, burn rate, time to depletion (exit 1 on an alert)")
+    sw.add_argument("--window", type=int, default=5000, help="blocks to look back")
+    sw.add_argument("--gas", type=int, help="gas limit per call used for 'calls left' (default: the advised limit)")
+    sw.add_argument("--max-fee", type=int, default=10**9)
+    sw.add_argument("--account", action="append", help="extra address to watch (repeatable)")
+    sw.add_argument("--min-calls", type=int, default=10, help="alert when an account has fewer calls left")
+    sw.add_argument("--min-vault", type=float, default=10.0, help="alert when the vault holds fewer PROS")
+    sw.add_argument("--alert-empty", action="store_true", help="also alert on accounts with no budget")
+    sw.add_argument("--json", action="store_true")
     sg = sub.add_parser("gas", help="show the measured gas used per sponsor and the recommended limit; re-reads the receipts")
     sg.add_argument("--margin", type=float, default=1.2)
     sg.add_argument("--no-verify", action="store_true", help="do not re-read the receipts from the chain")
@@ -438,7 +463,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     env = load_env()
     try:
-        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "check-proof": cmd_check_proof, "gas": cmd_gas, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
+        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "check-proof": cmd_check_proof, "gas": cmd_gas, "watch": cmd_watch, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
     except RpcError as e:
         print(f"RPC error: {e}")
         return 1

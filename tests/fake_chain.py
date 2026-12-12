@@ -25,6 +25,9 @@ class FakeChain:
         self.budget = {a.lower(): b for a, b in budgets.items()}
         self.nonce = {a.lower(): 1 for a in accounts}
         self.bhist = {1000: dict(self.budget)}
+        self.vault = 410 * 10**18
+        self.vhist = {1000: self.vault}
+        self.logs = []
         self.txs, self.receipts = {}, {}
 
     # ---- policy mirror of ChallengeSponsor._evaluate
@@ -103,11 +106,20 @@ class FakeChain:
             if sel == MAX_GAS_LIMIT:
                 return "0x" + W(300000)
             if sel == VAULT_STATUS:
-                return "0x" + W(410 * 10**18) + W(20 * 10**9) + W(0) + W(0)
+                blk = self.block if params[1] == "latest" else int(params[1], 16)
+                keys_ = [k for k in self.vhist if k <= blk] or [min(self.vhist)]
+                return "0x" + W(self.vhist[max(keys_)]) + W(20 * 10**9) + W(0) + W(0)
             if sel == CHECK_PAYMENT:
                 d, r, a = self.decide(*self.parse_ctx(data)[:2][:1], *self.parse_ctx(data)[1:])
                 return "0x" + W(d) + W(r) + W(a)
             return "0x"
+        if method == "eth_getBlockByNumber":
+            return {"timestamp": hex(1_000_000 + 2 * int(params[0], 16))}
+        if method == "eth_getLogs":
+            f = params[0]
+            lo, hi = int(f["fromBlock"], 16), int(f["toBlock"], 16)
+            assert hi - lo < 1000
+            return [l for l in self.logs if lo <= int(l["blockNumber"], 16) <= hi]
         if method == "eth_sendRawTransaction":
             return self.send(bytes.fromhex(params[0][2:]))
         if method == "eth_getTransactionByHash":
@@ -136,6 +148,10 @@ class FakeChain:
         else:
             self.bal[sender] -= used * 10**9
         self.bhist[self.block] = dict(self.budget)
+        if approved:
+            self.vault -= used * 10**9
+            self.vhist[self.block] = self.vault
+            self.logs.append(dict(logs[-1], blockNumber=hex(self.block)))
         self.nonce[sender] += 1
         self.hist[self.block] = dict(self.bal)
         self.txs[h] = {"hash": h, "type": "0x53", "from": sender, "gas": hex(gas), "maxFeePerGas": hex(fee), "nonce": hex(nonce),
