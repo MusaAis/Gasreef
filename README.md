@@ -27,6 +27,18 @@ gasreef check-proof proof/run-20261211T174630Z.json
 
 For each of the six transactions it fetches the transaction and receipt, rebuilds the hash from the signed fields, recovers the signer, compares the request with the record, re-classifies the outcome from the approval log, and checks the budget arithmetic of the `QuotaReserved` log. With an RPC that serves past blocks it also re-reads `remainingBudgetWei` at the recorded blocks and the sender balance change. Checks that need past blocks print `SKIP` when the RPC does not serve them. The exit code is 2 if any check prints `FAIL`.
 
+## Gas limit advice
+
+The sponsor reserves `gas limit x maxFeePerGas` of quota whether or not the gas is used. `gasreef gas` lists the gas used by sponsored transactions measured on Atlantic and re-reads each receipt from the chain:
+
+| Sponsor | Highest gas used | Recommended limit (1.2x) | Receipts |
+|---|---|---|---|
+| ChallengeSponsor | 34,266 | 41,120 | `0x58702c67...ac06d`, `0x15143c4b...319ff` |
+| TargetedSponsor | 36,575 | 43,890 | `0x3cebffcb...92855` |
+| FaucetSponsor (self-send) | 58,730 | 70,476 | `0xc6468be6...8ffff` and three more in `gasreef gas` |
+
+`preflight` and `send` accept `--auto-gas`. It sets the limit to 1.2x the larger of the node's `eth_estimateGas` and the highest gas measured for that sponsor, and never above the ChallengeSponsor's own cap. The measured value is the floor because the node estimate can be lower than the gas a sponsored call uses.
+
 ## Commands
 
 ```
@@ -36,6 +48,7 @@ gasreef preflight --key A --sponsor challenge --app-run 1
 gasreef probe --key A --sponsor core    ask willPay about many variants (gas cap, value, target, selector, identity claims)
 gasreef verify                          dry run of the boundary scenarios (predictions only)
 gasreef verify --broadcast              send them, check the invariants, write proof/ and SUBMISSION_PROOF.md
+gasreef gas                             measured gas per sponsor and the recommended limit; re-reads the receipts
 gasreef check-proof proof/run-*.json    re-verify a recorded run from chain data (no keys, sends nothing)
 gasreef explain 0xTRANSACTION_HASH --sponsor warmup
 gasreef send --key C --sponsor warmup   dry run; add --yes to broadcast ONE transaction
@@ -106,6 +119,7 @@ gasreef/preflight.py  read-only fact gathering
 gasreef/challenge.py  ChallengeSponsor budgets, policy and checkPayment
 gasreef/verify.py     boundary scenarios and invariants
 gasreef/checkproof.py re-verification of a recorded run
+gasreef/gas.py        measured gas used and gas-limit advice
 gasreef/proof.py      SUBMISSION_PROOF.md renderer
 gasreef/runner.py     send, wait, snapshot
 gasreef/explain.py    transaction explanation

@@ -12,7 +12,8 @@ from .abi import ALLOWANCE_OF_SELECTOR, Call, addr_word, parse_words
 from .decide import Outcome, matches
 from .explain import explain
 from .networks import APP_RUN_SELECTOR, CHAIN_ID, PUBLIC_RPC, REFERENCE_APP, SPONSORS
-from .preflight import build_context, preflight
+from .preflight import build_context, estimate_gas, preflight
+from .gas import MEASURED, advise, recommend_gas, verify_samples
 from .probe import find_gas_cap, probe_policy, run_data, summarize
 from .rpc import Rpc, RpcError
 from .tx import SponsoredTx, sign
@@ -106,6 +107,13 @@ def _setup_send(args, env, rpc):
     nonce = hexint(rpc.call("eth_getTransactionCount", [sender, "latest"])) or 0
     calls = _calls(args, sender)
     ctx = build_context(sender, nonce, args.gas, args.max_fee, calls)
+    if getattr(args, "auto_gas", False):
+        cap = policy_config(rpc, sponsor).get("max_gas_limit") if sponsor.lower() == CHALLENGE_SPONSOR.lower() else None
+        adv = advise(sponsor, estimate_gas(rpc, ctx, sponsor), args.gas_margin, cap)
+        args.gas = adv["gas_limit"]
+        ctx = build_context(sender, nonce, args.gas, args.max_fee, calls)
+        out = sys.stderr if getattr(args, "json", False) else sys.stdout
+        print(f"auto gas: node estimate {adv['estimate']}, highest measured {adv['measured']} -> gas limit {args.gas} ({args.gas_margin}x), reservation {phrs(args.gas * args.max_fee)}", file=out)
     return key, sender, sponsor, ctx, calls
 
 
@@ -283,6 +291,20 @@ def cmd_check_proof(args, env):
     return worst
 
 
+def cmd_gas(args, env):
+    rpc = None if args.no_verify else make_rpc(args, env)
+    bad = 0
+    for sponsor, (kind, samples) in MEASURED.items():
+        top = max(g for _, g in samples)
+        rec = recommend_gas(top, args.margin)
+        print(f"{kind}  {sponsor}\n  highest measured gas used {top}; {args.margin}x = {rec} gas; reservation at 1 gwei {phrs(rec * 10**9)}")
+        if rpc:
+            for h, want, got, status in verify_samples(rpc, samples):
+                print(f"  {status:4}  {h}  recorded {want}, chain {got}")
+                bad += status == "FAIL"
+    return 2 if bad else 0
+
+
 def cmd_scan(args, env):
     secrets = [v for k, v in env.items() if k.startswith("GASREEF_KEY_") and v]
     n, hits = scan(".", secrets)
@@ -377,6 +399,8 @@ def main(argv=None):
         sp.add_argument("--app-run", type=int, help="call the reference app's run(uint256) with this value")
         sp.add_argument("--gas", type=int, default=100000)
         sp.add_argument("--max-fee", type=int, default=10**9)
+        sp.add_argument("--auto-gas", action="store_true", help="set the gas limit from the node estimate and measured gas for this sponsor")
+        sp.add_argument("--gas-margin", type=float, default=1.2)
 
     sub.add_parser("doctor", help="check the RPC, wallets and activation")
     sp = sub.add_parser("preflight", help="predict the outcome without sending")
@@ -395,6 +419,9 @@ def main(argv=None):
     sv.add_argument("--force", action="store_true")
     sv.add_argument("--out", default="proof")
     sv.add_argument("--proof-md", default="SUBMISSION_PROOF.md")
+    sg = sub.add_parser("gas", help="show the measured gas used per sponsor and the recommended limit; re-reads the receipts")
+    sg.add_argument("--margin", type=float, default=1.2)
+    sg.add_argument("--no-verify", action="store_true", help="do not re-read the receipts from the chain")
     sc = sub.add_parser("check-proof", help="re-verify a recorded run from chain data (no keys, sends nothing)")
     sc.add_argument("files", nargs="*", help="proof/run-*.json (default: the latest)")
     sc.add_argument("--no-history", action="store_true", help="skip checks that need past-block state")
@@ -411,7 +438,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     env = load_env()
     try:
-        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "check-proof": cmd_check_proof, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
+        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "check-proof": cmd_check_proof, "gas": cmd_gas, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
     except RpcError as e:
         print(f"RPC error: {e}")
         return 1

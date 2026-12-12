@@ -2,6 +2,7 @@
 from typing import List
 
 from .abi import ALLOWANCE_OF_SELECTOR, Call, PaymentContext, addr_word, encode_will_pay, parse_words
+from .gas import measured_max
 from .decide import Facts, Verdict, predict
 from .challenge import check_payment, policy_config, remaining_budget
 from .networks import CHAIN_ID, CHALLENGE_SPONSOR, WARMUP_SPONSOR
@@ -66,7 +67,9 @@ def collect_facts(rpc: Rpc, ctx: PaymentContext, sponsor: str) -> Facts:
         if cp:
             facts.decision, facts.willpay = cp[0], 1 if cp[0] == "Approved" else 0
             facts.allowance_remaining = cp[2]
-        facts.vault_cap = policy_config(rpc, sponsor).get("vault_max_gas_price_wei")
+        cfg = policy_config(rpc, sponsor)
+        facts.vault_cap, facts.max_gas_limit = cfg.get("vault_max_gas_price_wei"), cfg.get("max_gas_limit")
+    facts.measured_gas = measured_max(sponsor)
     if facts.decision in (None, "Approved"):
         facts.estimated_gas = estimate_gas(rpc, ctx, sponsor)
     return facts

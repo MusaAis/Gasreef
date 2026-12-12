@@ -30,6 +30,8 @@ class Facts:
     vault_cap: Optional[int] = None  # registry gas-price cap of the payer
     gas_limit: Optional[int] = None
     estimated_gas: Optional[int] = None
+    measured_gas: Optional[int] = None  # highest gas used in measured calls through this sponsor
+    max_gas_limit: Optional[int] = None  # the sponsor's own gas-limit cap, when it has one
 
 
 @dataclass
@@ -38,6 +40,8 @@ class Verdict:
     reasons: List[str] = field(default_factory=list)
     quota_charge: int = 0  # wei of sponsor quota consumed (or expected to be)
 
+
+from .gas import recommend_gas  # noqa: E402
 
 # Highest gas used by a sponsored self-send measured on Atlantic (first send in a period: 58,730).
 SPONSORED_GAS_FLOOR = 60_000
@@ -69,10 +73,10 @@ def predict(f: Facts) -> Verdict:
             [f"remaining allowance {f.allowance_remaining} wei is below the charge {f.charge} wei"],
         )
     reasons = [CHARGE_NOTE.format(wei=f.charge)]
-    if f.estimated_gas and f.gas_limit:
-        needed = max(f.estimated_gas, SPONSORED_GAS_FLOOR)
+    if (f.estimated_gas or f.measured_gas) and f.gas_limit:
+        needed = max(f.estimated_gas or 0, f.measured_gas or SPONSORED_GAS_FLOOR)
         ratio = f.gas_limit / needed
-        if f.gas_limit < f.estimated_gas:
+        if f.estimated_gas and f.gas_limit < f.estimated_gas:
             return Verdict(
                 Outcome.APP_REVERT_QUOTA_BURNED,
                 [f"gas limit {f.gas_limit} is below the estimate {f.estimated_gas}: the call would run out of gas and the reservation would still be consumed"] + reasons,
@@ -80,11 +84,20 @@ def predict(f: Facts) -> Verdict:
             )
         if ratio > 2.0:
             unused = int(100 * (1 - 1 / ratio))
-            suggested = max(int(f.estimated_gas * 1.2) + 1, SPONSORED_GAS_FLOOR)
-            reasons.append(
-                f"gas limit is {ratio:.1f}x the expected need (estimate {f.estimated_gas}, sponsored sends have used up to {SPONSORED_GAS_FLOOR - 1270} gas); "
-                f"up to about {unused}% of the reservation is likely unused. A limit near {suggested} would suffice"
-            )
+            if f.measured_gas:
+                suggested = recommend_gas(needed, cap=f.max_gas_limit)
+                reasons.append(
+                    f"gas limit is {ratio:.1f}x the gas this sponsor has used in measured calls (highest {f.measured_gas}, node estimate {f.estimated_gas}); "
+                    f"up to about {unused}% of the reservation is likely unused. A limit near {suggested} (1.2x) covers the measured use"
+                )
+            else:
+                suggested = max(int(f.estimated_gas * 1.2) + 1, SPONSORED_GAS_FLOOR)
+                reasons.append(
+                    f"gas limit is {ratio:.1f}x the expected need (estimate {f.estimated_gas}, sponsored sends have used up to {SPONSORED_GAS_FLOOR - 1270} gas); "
+                    f"up to about {unused}% of the reservation is likely unused. A limit near {suggested} would suffice"
+                )
+        elif f.measured_gas and f.gas_limit < f.measured_gas:
+            reasons.append(f"gas limit {f.gas_limit} is below the {f.measured_gas} gas used in this sponsor's measured calls; the call may run out of gas")
     if f.app_call_reverts:
         reasons.insert(0, "the sponsor approves, but the call reverts: the quota charge is still consumed and the payer pays gas")
         return Verdict(Outcome.APP_REVERT_QUOTA_BURNED, reasons, f.charge)
