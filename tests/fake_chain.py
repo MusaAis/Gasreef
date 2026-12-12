@@ -24,6 +24,7 @@ class FakeChain:
         self.hist = {1000: dict(self.bal)}
         self.budget = {a.lower(): b for a, b in budgets.items()}
         self.nonce = {a.lower(): 1 for a in accounts}
+        self.bhist = {1000: dict(self.budget)}
         self.txs, self.receipts = {}, {}
 
     # ---- policy mirror of ChallengeSponsor._evaluate
@@ -90,7 +91,9 @@ class FakeChain:
                 return "0x"
             sel = data[:10]
             if sel == REMAINING_BUDGET:
-                return "0x" + W(self.budget.get("0x" + data[34:74].lower(), 0))
+                blk = self.block if params[1] == "latest" else int(params[1], 16)
+                snap = self.bhist[max(k for k in self.bhist if k <= blk)]
+                return "0x" + W(snap.get("0x" + data[34:74].lower(), 0))
             if sel == PAUSED:
                 return "0x" + W(0)
             if sel == ALLOWED_TARGET:
@@ -132,9 +135,12 @@ class FakeChain:
             logs.append({"address": CHALLENGE_SPONSOR, "topics": [QUOTA_RESERVED_TOPIC, "0x" + "00" * 12 + sender[2:], "0x" + W(nonce)], "data": "0x" + W(reserve) + W(avail - reserve)})
         else:
             self.bal[sender] -= used * 10**9
+        self.bhist[self.block] = dict(self.budget)
         self.nonce[sender] += 1
         self.hist[self.block] = dict(self.bal)
-        self.txs[h] = {"hash": h, "type": "0x53", "from": sender, "gas": hex(gas), "maxFeePerGas": hex(fee), "nonce": hex(nonce)}
+        self.txs[h] = {"hash": h, "type": "0x53", "from": sender, "gas": hex(gas), "maxFeePerGas": hex(fee), "nonce": hex(nonce),
+                       "chainId": hex(chain), "maxPriorityFeePerGas": hex(tip), "to": to, "value": hex(value), "input": "0x" + data.hex(),
+                       "payer": "0x" + f[9].hex(), "payerData": "0x" + f[10].hex(), "v": hex(n(f[11])), "r": hex(n(f[12])), "s": hex(n(f[13]))}
         self.receipts[h] = {"status": "0x0" if (reverts or not approved) else "0x1", "gasUsed": hex(used), "effectiveGasPrice": hex(10**9),
                             "type": "0x53", "from": sender, "to": to, "blockNumber": hex(self.block), "logs": logs,
                             "payer": CHALLENGE_SPONSOR.lower() if approved else sender}

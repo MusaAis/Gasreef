@@ -23,6 +23,7 @@ from .verify import default_scenarios, evaluate
 from . import proof as proofmod
 from .events import approval_events
 from .scan import scan
+from .checkproof import check_run, format_report
 from .decide import classify
 import datetime
 
@@ -266,6 +267,22 @@ def cmd_verify(args, env):
     return 0 if all(r["passed"] for r in done) else 2
 
 
+def cmd_check_proof(args, env):
+    import glob
+    paths = args.files or sorted(glob.glob("proof/run-*.json"))[-1:]
+    if not paths:
+        print("no proof file found (expected proof/run-*.json)")
+        return 1
+    rpc = make_rpc(args, env)
+    worst = 0
+    for p in paths:
+        rep = check_run(rpc, json.loads(pathlib.Path(p).read_text()), history=not args.no_history)
+        print(json.dumps(rep, indent=2) if args.json else format_report(rep, p))
+        if rep["failed"]:
+            worst = 2
+    return worst
+
+
 def cmd_scan(args, env):
     secrets = [v for k, v in env.items() if k.startswith("GASREEF_KEY_") and v]
     n, hits = scan(".", secrets)
@@ -378,6 +395,10 @@ def main(argv=None):
     sv.add_argument("--force", action="store_true")
     sv.add_argument("--out", default="proof")
     sv.add_argument("--proof-md", default="SUBMISSION_PROOF.md")
+    sc = sub.add_parser("check-proof", help="re-verify a recorded run from chain data (no keys, sends nothing)")
+    sc.add_argument("files", nargs="*", help="proof/run-*.json (default: the latest)")
+    sc.add_argument("--no-history", action="store_true", help="skip checks that need past-block state")
+    sc.add_argument("--json", action="store_true")
     se = sub.add_parser("explain", help="explain a transaction: who paid and what quota was charged")
     se.add_argument("hash")
     se.add_argument("--sponsor", choices=list(SPONSORS))
@@ -390,7 +411,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     env = load_env()
     try:
-        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
+        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "check-proof": cmd_check_proof, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
     except RpcError as e:
         print(f"RPC error: {e}")
         return 1

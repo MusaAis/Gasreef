@@ -17,6 +17,16 @@ python -m pytest -q
 
 Create a `.env` file (see `.env.example`). It is never committed. Private keys stay in `.env` and are never printed.
 
+## Verify our evidence in 2 minutes
+
+`gasreef check-proof` re-checks a recorded run from chain data. It needs no keys and sends nothing.
+
+```
+gasreef check-proof proof/run-20261211T174630Z.json
+```
+
+For each of the six transactions it fetches the transaction and receipt, rebuilds the hash from the signed fields, recovers the signer, compares the request with the record, re-classifies the outcome from the approval log, and checks the budget arithmetic of the `QuotaReserved` log. With an RPC that serves past blocks it also re-reads `remainingBudgetWei` at the recorded blocks and the sender balance change. Checks that need past blocks print `SKIP` when the RPC does not serve them. The exit code is 2 if any check prints `FAIL`.
+
 ## Commands
 
 ```
@@ -26,6 +36,7 @@ gasreef preflight --key A --sponsor challenge --app-run 1
 gasreef probe --key A --sponsor core    ask willPay about many variants (gas cap, value, target, selector, identity claims)
 gasreef verify                          dry run of the boundary scenarios (predictions only)
 gasreef verify --broadcast              send them, check the invariants, write proof/ and SUBMISSION_PROOF.md
+gasreef check-proof proof/run-*.json    re-verify a recorded run from chain data (no keys, sends nothing)
 gasreef explain 0xTRANSACTION_HASH --sponsor warmup
 gasreef send --key C --sponsor warmup   dry run; add --yes to broadcast ONE transaction
 ```
@@ -94,6 +105,7 @@ gasreef/decide.py     predict() and classify()
 gasreef/preflight.py  read-only fact gathering
 gasreef/challenge.py  ChallengeSponsor budgets, policy and checkPayment
 gasreef/verify.py     boundary scenarios and invariants
+gasreef/checkproof.py re-verification of a recorded run
 gasreef/proof.py      SUBMISSION_PROOF.md renderer
 gasreef/runner.py     send, wait, snapshot
 gasreef/explain.py    transaction explanation
