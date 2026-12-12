@@ -1,153 +1,116 @@
+<p align="center">
+  <img src="docs/assets/logo.png" alt="Gasreef" width="420">
+</p>
+
 # Gasreef
 
 Know who pays before you send a Pharos sponsored transaction, and prove who paid after.
 
-Gasreef is a Python toolkit and command line tool for native sponsored transactions (type `0x53`) on Pharos Atlantic Testnet. It predicts whether a sponsor will pay, explains what actually happened, and sends one transaction with a prediction check.
+[![ci](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml/badge.svg)](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![network](https://img.shields.io/badge/network-Pharos%20Atlantic%20Testnet-18e0f0)](https://atlantic.pharosscan.xyz)
+[![tests](https://img.shields.io/badge/tests-71%20passing-brightgreen)](docs/build.md)
+[![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
+[![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
 
-- Network: Pharos Atlantic Testnet, chain ID 688689, native token PROS
-- Explorer: https://atlantic.pharosscan.xyz
+Gasreef is a Python library and command line tool for Pharos native sponsored transactions (type `0x53`). It predicts the outcome of a request, explains what the chain recorded, and re-verifies recorded runs from chain data.
 
-## Install
+**Demo:** `make demo` replays six boundary scenarios against an in-memory model of the sponsor. It needs no network and no wallet, and it is a model, not the live chain. The live record is in [Proofs](docs/proofs.md).
 
-```
-python3 -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-python -m pytest -q
-```
+## Why it matters
 
-Create a `.env` file (see `.env.example`). It is never committed. Private keys stay in `.env` and are never printed.
+- A sponsor pays only for requests that match its rules. A declined request still lands in a block, and the sender pays its own gas.
+- An approved call that reverts still spends the sponsor's reserved quota.
+- The receipt's `payer` field names the sponsor even for declined requests, so it cannot say who paid.
+- Gasreef answers "who pays" before sending and proves the answer afterwards.
 
-## Verify our evidence in 2 minutes
+More in [Fee attribution](docs/fee-attribution.md).
 
-`gasreef check-proof` re-checks a recorded run from chain data. It needs no keys and sends nothing.
+## How it works
 
-```
-gasreef check-proof proof/run-20261211T174630Z.json
-```
+<p align="center"><img src="docs/assets/how-it-works.svg" alt="Gasreef flow from request to preflight, send, explain and verify" width="420"></p>
 
-For each of the six transactions it fetches the transaction and receipt, rebuilds the hash from the signed fields, recovers the signer, compares the request with the record, re-classifies the outcome from the approval log, and checks the budget arithmetic of the `QuotaReserved` log. With an RPC that serves past blocks it also re-reads `remainingBudgetWei` at the recorded blocks and the sender balance change. Checks that need past blocks print `SKIP` when the RPC does not serve them. The exit code is 2 if any check prints `FAIL`.
+- **Preflight** reads the sponsor's own preview, account state and a call simulation, then predicts an outcome class.
+- **Explain** classifies the receipt from the approval log, balances and sponsor budgets.
+- **Verify** sends boundary scenarios and checks that budgets obey their invariants.
+- **Check-proof** re-reads a recorded run from chain data.
 
-## Pool monitor
+More in [How it works](docs/how-it-works.md).
 
-`gasreef watch` reads the ChallengeSponsor's vault and the budgets of the accounts in `.env` (plus any `--account ADDRESS`):
+## How each technology is used
 
-```
-gasreef watch                       vault level, budgets, calls left, burn rate, time to depletion
-gasreef watch --json                the same as JSON
-gasreef watch --min-calls 20        exit 1 and print ALERT lines when an account has fewer calls left
-```
-
-Burn comes from two readings of the sponsor's own `vaultStatus` (now and `--window` blocks ago, default 5000) and from the `QuotaReserved` logs in that window, read in 1,000-block spans. Alerts cover a paused sponsor, a non-zero exit amount in `vaultStatus`, a vault below `--min-vault` PROS (default 10) and accounts below `--min-calls` (default 10). The exit code is 1 when any alert prints. Accounts with no budget are shown as such and alert only with `--alert-empty`.
-
-## Gas limit advice
-
-The sponsor reserves `gas limit x maxFeePerGas` of quota whether or not the gas is used. `gasreef gas` lists the gas used by sponsored transactions measured on Atlantic and re-reads each receipt from the chain:
-
-| Sponsor | Highest gas used | Recommended limit (1.2x) | Receipts |
-|---|---|---|---|
-| ChallengeSponsor | 34,266 | 41,120 | `0x58702c67...ac06d`, `0x15143c4b...319ff` |
-| TargetedSponsor | 36,575 | 43,890 | `0x3cebffcb...92855` |
-| FaucetSponsor (self-send) | 58,730 | 70,476 | `0xc6468be6...8ffff` and three more in `gasreef gas` |
-
-`preflight` and `send` accept `--auto-gas`. It sets the limit to 1.2x the larger of the node's `eth_estimateGas` and the highest gas measured for that sponsor, and never above the ChallengeSponsor's own cap. The measured value is the floor because the node estimate can be lower than the gas a sponsored call uses.
-
-## Commands
-
-```
-gasreef doctor                          RPC check, wallet existence, balance, faucet allowance
-gasreef budget                          ChallengeSponsor policy and the A/B/C budgets
-gasreef preflight --key A --sponsor challenge --app-run 1
-gasreef probe --key A --sponsor core    ask willPay about many variants (gas cap, value, target, selector, identity claims)
-gasreef verify                          dry run of the boundary scenarios (predictions only)
-gasreef verify --broadcast              send them, check the invariants, write proof/ and SUBMISSION_PROOF.md
-gasreef watch                          pool monitor: vault, budgets, burn rate, time to depletion
-gasreef gas                             measured gas per sponsor and the recommended limit; re-reads the receipts
-gasreef check-proof proof/run-*.json    re-verify a recorded run from chain data (no keys, sends nothing)
-gasreef explain 0xTRANSACTION_HASH --sponsor warmup
-gasreef send --key C --sponsor warmup   dry run; add --yes to broadcast ONE transaction
-```
-
-`--rpc env` uses `GASREEF_RPC_URL` from `.env` instead of the public RPC. The client rate-limits itself and retries on rate-limit errors.
-
-## Sponsors
-
-| Sponsor | Policy |
+| Technology | Use in Gasreef |
 |---|---|
-| FaucetSponsor | Any activated sender, a small daily allowance per address |
-| ChallengeSponsor | One call to the reference app's `run(uint256)`, zero value, gas limit at most `maxGasLimitPerTx`, a separate budget per sender; `checkPayment` previews the decision |
-| TargetedSponsor | Any sender that calls an allowlisted contract; no per-sender quota |
+| Native sponsored transactions (type `0x53`) | Built, signed and verified locally; the hash and signer are recomputed from the fields |
+| ChallengeSponsor `checkPayment` | Names the reason a request is declined before it is sent |
+| ChallengeSponsor `remainingBudgetWei` | Gives per-account budget readings at any block, the basis of the invariants |
+| `QuotaReserved` and `Sponsored` logs | Mark an approval and its charge; a decline has none |
+| Registry and `vaultStatus` | Supply the gas-price cap and the vault level that `watch` tracks |
+| JSON-RPC (`eth_call`, `eth_getLogs`, `eth_getProof`, `eth_estimateGas`) | Read state at any block, scan logs, check account existence and estimate gas |
 
-`preflight` reads the sponsor's own preview (`checkPayment` for the ChallengeSponsor, `willPay` otherwise), the sender's account state, the registry gas-price cap, a simulation of the call, and `eth_estimateGas`, then reports the outcome class and why. It warns when the gas limit is far above the estimate, because the reservation is `gas limit x maxFeePerGas`.
+More in [Architecture](docs/architecture.md).
 
-## Verification scenarios
+## Project facts
 
-The recorded run, with every transaction hash, is in [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md).
-
-`gasreef verify` predicts each scenario with `checkPayment`, optionally sends it, classifies the receipt, and checks an invariant against the sponsor's own `remainingBudgetWei` readings taken before and after:
-
-| Scenario | Invariant |
+| Fact | Value |
 |---|---|
-| Account C claims Account A in `payerData` | declined; every budget unchanged; no approval log |
-| Account A attaches value | declined; every budget unchanged |
-| Account A exceeds the gas cap | declined; every budget unchanged |
-| Account A calls another selector | declined; every budget unchanged |
-| Account A sends `run(0)` | approved, target reverts; budget falls by exactly the reservation; sender balance unchanged; sponsor pays gas |
-| Account B control | succeeds; budget falls by the reservation; sender balance unchanged |
+| Version | 0.1.0 |
+| Tests | 71 |
+| Python | >=3.10 |
+| rlp | >=4.0 |
+| eth-keys | >=0.5 |
+| pycryptodome | >=3.20 |
 
-## Outcome classes
+Network: Pharos Atlantic Testnet, chain ID 688689. More in [Build](docs/build.md).
 
-| Class | Meaning |
+## Quick start
+
+| Do | See |
 |---|---|
-| `SPONSORED_OK` | The sponsor paid; the call succeeded |
-| `REJECTED_BY_SPONSOR` | Prediction only: the sponsor's `willPay` says no |
-| `REJECTED_PRE_INCLUSION` | The node refused the transaction before it entered a block |
-| `REJECTED_INCLUDED` | Included on-chain with the sender as payer |
-| `APP_REVERT_QUOTA_BURNED` | The sponsor paid, the call reverted, the quota charge was still consumed |
-| `NOT_SPONSORED` | An ordinary transaction |
+| `make install` | A `.venv` folder with the package |
+| `make test` | All tests pass |
+| `make demo` | Six scenarios, each ending in "checks all passed" (model run) |
+| `make check-proof` | A summary line with 0 FAIL, read from the public RPC |
+| `make gas` | One PASS line per measured receipt |
+| `make watch` | Vault level, burn rate and alerts |
 
-Preflight and explain use the same decision module (`gasreef/decide.py`). `tests/test_core.py` checks that the outcome predicted from pre-send facts agrees with what the chain recorded for real sponsored transactions.
+The steps above need no account. Accounts for `make verify` are described in [Deployment](docs/deployment.md).
 
-## What the tests establish
+## Verified results
 
-The fixtures in `tests/fixtures/` are real Atlantic Testnet transactions.
+| Date (UTC) | Result | Environment | Sample | Version |
+|---|---|---|---|---|
+| 2026-12-11 | Every prediction matched, every invariant held | Atlantic Testnet, ChallengeSponsor | 6 transactions | commit `5b40528` |
+| 2026-12-12 | Re-verification of that run: 0 failures | Public RPC | 84 checks | commit `db125f9` |
+| 2026-12-12 | Automatic gas limit sponsored, status 1 | Atlantic Testnet | 1 transaction | commit `2c86ae8` |
+| 2026-12-12 | Measured gas receipts re-read: all match | Public RPC | 7 receipts | commit `2c86ae8` |
 
-- The `willPay` encoder reproduces on-chain calldata byte for byte.
-- The type `0x53` encoder and signer reproduce the on-chain transaction hash and recover the on-chain sender.
-- The `Sponsored` event decodes, and quota is charged on `gas limit x maxFeePerGas`, not on gas used.
+Transaction hashes and the ledger are in [Proofs](docs/proofs.md).
 
-## Verified on Atlantic Testnet
+## Security model
 
-| Case | Evidence |
-|---|---|
-| Sponsored send from a wallet with 0.019979 PROS through the FaucetSponsor | tx `0xc6468be6db73b359786de9a11a3c879127bb4c69739dd06dc5e7d65098d8ffff`: status 1, `receipt.payer` = the sponsor, sender balance unchanged, allowance 0.01 -> 0.0099 PROS |
-| Sponsored send through the TargetedSponsor (reference app `run(1)`) from Account B | tx `0x3cebffcb1df0f09f2f558236f5a5b92282c7347d072c98e69098778cd2b92855`: status 1, gas used 36575, payer = the sponsor, sender balance unchanged; prediction matched |
-| Sponsored send from an account that does not exist yet | Refused by the node before inclusion: `errcode 80004 INVALID_ACCOUNT_ADDRESS`; allowance unchanged |
-| Sponsored send through the ChallengeSponsor from Account A with `--auto-gas` (gas limit 41,120) | tx `0x8c585438ae6dbbff8f1d28b96d97752446ef3560721cb5dfa1293de25220047e`: status 1, gas used 34,266, payer = the sponsor, sender balance unchanged, budget 0.019850000 -> 0.019808880 PROS (exactly the 0.00004112 reservation); prediction matched |
+- Commands run as a dry run by default. Sending needs `--yes` or `--broadcast`.
+- `send` refuses unless preflight predicts a sponsored success.
+- `verify` stops at the first failed check.
+- Keys are read from environment configuration and never printed or written to evidence files.
+- `make scan` checks tracked files for configured keys.
+- The sponsor contract enforces sponsorship rules. Gasreef reports them.
 
-## Project layout
+Threat model, trust and scope in [Security](docs/security.md).
 
-```
-gasreef/abi.py        willPay(PaymentContext) encoding
-gasreef/tx.py         type 0x53 build, sign, verify
-gasreef/events.py     Sponsored event decoding
-gasreef/decide.py     predict() and classify()
-gasreef/preflight.py  read-only fact gathering
-gasreef/challenge.py  ChallengeSponsor budgets, policy and checkPayment
-gasreef/verify.py     boundary scenarios and invariants
-gasreef/checkproof.py re-verification of a recorded run
-gasreef/gas.py        measured gas used and gas-limit advice
-gasreef/watch.py      pool monitor
-gasreef/proof.py      SUBMISSION_PROOF.md renderer
-gasreef/runner.py     send, wait, snapshot
-gasreef/explain.py    transaction explanation
-gasreef/rpc.py        rate-limited JSON-RPC client
-gasreef/cli.py        command line
-```
+## Roadmap
 
-## Documentation
+- Pool monitor for the FaucetSponsor and the TargetedSponsor.
+- More gas samples across reference-app calls.
+- The concurrent-request scenario from the challenge starter kit.
+- `--json` output for `verify` and `check-proof`.
 
-See [docs/](docs/README.md): outcomes and evidence, fee attribution, how preflight decides, limits.
+Details in [Roadmap](docs/roadmap.md).
 
-## License
+## Disclosure, license and model
 
-Apache-2.0. See [LICENSE](LICENSE).
+- Pre-existing code: none. The challenge starter kit is a public reference, and the repository contains no code from it.
+- License: Apache-2.0, see [LICENSE](LICENSE).
+- Model: Gasreef is free, open-source tooling for sponsor operators and app teams.
+
+Full index in [Documentation](docs/README.md).

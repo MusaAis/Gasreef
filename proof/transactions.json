@@ -1,0 +1,36 @@
+{
+  "network": "Pharos Atlantic Testnet, chain ID 688689",
+  "description": "On-chain transactions cited in the documentation that are not part of the recorded verify run. Inspect any hash with `gasreef explain HASH --sponsor challenge`.",
+  "transactions": [
+    {
+      "hash": "0x8c585438ae6dbbff8f1d28b96d97752446ef3560721cb5dfa1293de25220047e",
+      "date": "2026-12-12",
+      "sponsor": "ChallengeSponsor",
+      "account": "A",
+      "call": "run(1) with --auto-gas",
+      "gas_limit": 41120,
+      "gas_used": 34266,
+      "status": "0x1",
+      "budget_before_wei": 19850000000000000,
+      "budget_after_wei": 19808880000000000
+    },
+    {
+      "hash": "0xc6468be6db73b359786de9a11a3c879127bb4c69739dd06dc5e7d65098d8ffff",
+      "date": "2026-12-10",
+      "sponsor": "FaucetSponsor",
+      "account": "C",
+      "call": "self-send",
+      "gas_limit": 100000,
+      "gas_used": 58730,
+      "status": "0x1"
+    },
+    {
+      "hash": "0x3cebffcb1df0f09f2f558236f5a5b92282c7347d072c98e69098778cd2b92855",
+      "sponsor": "TargetedSponsor",
+      "account": "B",
+      "call": "run(1)",
+      "gas_used": 36575,
+      "status": "0x1"
+    }
+  ]
+}

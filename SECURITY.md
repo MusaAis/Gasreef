@@ -1,14 +1,14 @@
 # Security
 
-Gasreef is a read and verification toolkit for Pharos Atlantic Testnet. It never needs mainnet funds.
+Gasreef reads and verifies Pharos Atlantic Testnet. It needs no mainnet funds.
 
 ## Reporting
 
-Open a private security advisory on this repository to report an issue.
+Open a private security advisory on this repository.
 
 ## Scope
 
 - Source code in this repository.
 - Documentation claims that do not match behavior.
 
-Do not include private keys or seed phrases in any report or issue.
+Do not include private keys or seed phrases in a report or issue. The threat model and the scope and limits are in [docs/security.md](docs/security.md).

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 840" role="img" aria-label="Gasreef flow: request, preflight, prediction, send, chain, explain, observation, verify">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#18e0f0"/></marker>
+    <style>
+      .box{fill:#0a1b3d;stroke:#18e0f0;stroke-width:2}
+      .out{fill:#0a1b3d;stroke:#9bf25e;stroke-width:2}
+      .t{font:700 20px Inter,'Segoe UI',Arial,sans-serif;fill:#ffffff}
+      .s{font:400 15px Inter,'Segoe UI',Arial,sans-serif;fill:#b8c7e6}
+      .l{stroke:#18e0f0;stroke-width:2;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="640" height="840" rx="18" fill="#03112b"/>
+  <rect class="box" x="40" y="24" width="560" height="64" rx="10"/>
+  <text class="t" x="320" y="53" text-anchor="middle">1  Request</text>
+  <text class="s" x="320" y="76" text-anchor="middle">sender, call, gas limit, maxFeePerGas</text>
+  <line class="l" x1="320" y1="88" x2="320" y2="116"/>
+  <rect class="box" x="40" y="118" width="560" height="112" rx="10"/>
+  <text class="t" x="320" y="147" text-anchor="middle">2  Preflight (read-only)</text>
+  <text class="s" x="320" y="173" text-anchor="middle">sponsor preview: checkPayment or willPay</text>
+  <text class="s" x="320" y="195" text-anchor="middle">account state, registry gas-price cap</text>
+  <text class="s" x="320" y="217" text-anchor="middle">call simulation, gas estimate</text>
+  <line class="l" x1="320" y1="230" x2="320" y2="258"/>
+  <rect class="out" x="40" y="260" width="560" height="56" rx="10"/>
+  <text class="t" x="320" y="295" text-anchor="middle">Predicted outcome class</text>
+  <line class="l" x1="320" y1="316" x2="320" y2="344"/>
+  <rect class="box" x="40" y="346" width="560" height="64" rx="10"/>
+  <text class="t" x="320" y="375" text-anchor="middle">3  Send (type 0x53, signed locally)</text>
+  <text class="s" x="320" y="398" text-anchor="middle">only with --yes or --broadcast</text>
+  <line class="l" x1="320" y1="410" x2="320" y2="438"/>
+  <rect class="box" x="40" y="440" width="560" height="64" rx="10"/>
+  <text class="t" x="320" y="469" text-anchor="middle">Chain</text>
+  <text class="s" x="320" y="492" text-anchor="middle">receipt, approval log, balances, sponsor budgets</text>
+  <line class="l" x1="320" y1="504" x2="320" y2="532"/>
+  <rect class="box" x="40" y="534" width="560" height="88" rx="10"/>
+  <text class="t" x="320" y="563" text-anchor="middle">4  Explain</text>
+  <text class="s" x="320" y="589" text-anchor="middle">receipt type and status, approval log</text>
+  <text class="s" x="320" y="611" text-anchor="middle">sender balance change, sponsor budget change</text>
+  <line class="l" x1="320" y1="622" x2="320" y2="650"/>
+  <rect class="out" x="40" y="652" width="560" height="56" rx="10"/>
+  <text class="t" x="320" y="687" text-anchor="middle">Observed outcome class</text>
+  <line class="l" x1="320" y1="708" x2="320" y2="736"/>
+  <rect class="box" x="40" y="738" width="560" height="88" rx="10"/>
+  <text class="t" x="320" y="767" text-anchor="middle">5  Verify and check-proof</text>
+  <text class="s" x="320" y="793" text-anchor="middle">prediction equals observation, budgets obey invariants</text>
+  <text class="s" x="320" y="815" text-anchor="middle">the recorded ledger is re-read from chain data</text>
+</svg>

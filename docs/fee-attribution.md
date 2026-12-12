@@ -1,18 +1,18 @@
 # Fee attribution
 
-Gasreef decides who paid from five signals, all read from the chain.
+Gasreef decides who paid from five signals read from the chain.
 
 1. The receipt type (`0x53`) and status.
 2. The sponsor's approval log: `QuotaReserved` for the ChallengeSponsor, `Sponsored` for the FaucetSponsor. A decline has none.
-3. The sender's own balance at the block before and the block of the receipt.
+3. The sender's balance at the block before the receipt and at its block.
 4. The sponsor's `remainingBudgetWei` for each account before and after.
-5. The charge in the log: it equals `gas limit x maxFeePerGas`, not gas used.
+5. The charge in the log, which equals `gas limit x maxFeePerGas` and not the gas used.
 
-The shared registry or vault balance is not used as evidence, because other participants spend from it.
+The shared registry and vault balances are not evidence, because other accounts spend from them.
 
 ## Why `receipt.payer` is not enough
 
-In the four declined receipts, `payer` shows the sponsor's address. The sender's balance still fell by gas used x price. The decline is identified by the missing approval log and the balance change.
+In every declined receipt of the recorded run, `payer` shows the sponsor's address. The sender's balance still fell by gas used times price. A decline is identified by the missing approval log and the balance change. See [decision record 0002](adr/0002-fee-attribution-source.md).
 
 | Scenario | Gas used | Sender balance change (PROS) | Approval log |
 |---|---|---|---|
@@ -23,15 +23,10 @@ In the four declined receipts, `payer` shows the sponsor's address. The sender's
 | `run(0)` reverts | 34,233 | 0 | yes |
 | B control, `run(1)` | 34,266 | 0 | yes |
 
+Source: recorded run of 2026-12-11, Atlantic Testnet, 6 transactions, commit `5b40528`.
+
 ## Quota
 
-The reservation is `gas limit x maxFeePerGas` and the unused part is not refunded. The run used 150,000 gas at 1 gwei, so each approved call reserved 0.00015 PROS. With a limit of 41,120 the reservation was 0.00004112 PROS.
+The reservation is `gas limit x maxFeePerGas`. The unused part is not refunded. A call that reverts after approval spends the same reservation as a call that succeeds. Preflight predicts this when a simulation of the call reverts. The reservation of each call is in the ledger in [Proofs](proofs.md).
 
-A call that reverts after approval spends the same reservation as a call that succeeds. Preflight predicts this when a simulation of the call reverts.
-
-## Reproduce
-
-```
-gasreef check-proof proof/run-20261211T174630Z.json
-gasreef explain 0xHASH --sponsor challenge
-```
+Re-check the table with `make check-proof`. See [Outcomes](outcomes.md) for the classes.

@@ -1,0 +1,38 @@
+# Build
+
+## Test
+
+```sh
+make install
+make test
+```
+
+The tests use real transaction fixtures from `tests/fixtures/` and an in-memory model of the ChallengeSponsor in `tests/fake_chain.py`. The test count is in the README facts table.
+
+## Docs check
+
+`make docs-check` runs `scripts/check_docs.py` on `README.md` and `docs/`. Each check has a failing fixture and a passing fixture in `tests/test_docs_check.py`.
+
+| Check | What it covers | What it does not cover |
+|---|---|---|
+| Banned words and private terms | Exact words and patterns in all text | The meaning of a sentence |
+| Sentence length | Prose sentences of at most 25 words | Tables, headings and code blocks |
+| Command length | Lines in code blocks tagged `sh` or `bash` | Commands in prose or in untagged blocks |
+| README length and section links | Word count and a `docs/` link in each section | Whether the linked page answers the section |
+| Relative links | The target file exists | Heading anchors |
+| Transaction hashes | Each hash appears in `proof/*.json` or `gasreef/gas.py` | Whether the chain agrees. Use `make check-proof` and `make gas` |
+| Version and test count | `pyproject.toml`, `gasreef/__init__.py`, changelog, state file, README facts table and badge | Anything beyond names and numbers |
+| Release tags | Tag date against the changelog date in UTC, latest tag against versions | Tag contents |
+
+## CI
+
+`.github/workflows/ci.yml` runs `make install`, `make test`, `make docs-check` and `make demo` on every push.
+
+## Release
+
+1. Update the version in `pyproject.toml` and `gasreef/__init__.py`.
+2. Add a changelog section and update `docs/STATE.md` and the README facts table.
+3. Run `make test` and `make docs-check`.
+4. Create an annotated tag `vX.Y.Z` on the same UTC date as the changelog entry.
+
+See [Security](security.md) for the checks that protect the repository.

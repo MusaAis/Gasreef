@@ -1,8 +1,23 @@
 # Documentation
 
-- [Outcomes and evidence](outcomes.md): the outcome classes and the on-chain transaction behind each.
-- [Fee attribution](fee-attribution.md): how Gasreef decides who paid, and why `receipt.payer` is not enough.
-- [How preflight decides](how-preflight-decides.md): the inputs and the order of the checks.
-- [Limits](limits.md): what the tool reads, what it does not enforce, and the size of the samples.
+Gasreef is a Python library and command line tool for Pharos native sponsored transactions.
 
-The recorded run is in [SUBMISSION_PROOF.md](../SUBMISSION_PROOF.md). `gasreef check-proof proof/run-20261211T174630Z.json` re-verifies it from chain data.
+## Understand
+- [How it works](how-it-works.md): preflight, explain, verify, check-proof, gas advice and the pool monitor.
+- [Architecture](architecture.md): modules, data flow and trust boundaries.
+- [API](api.md): commands, functions, events and error reasons.
+
+## Evidence
+- [Proofs](proofs.md): dated results, recorded run and gas receipts.
+- [Outcomes](outcomes.md): the outcome classes and the transaction behind each.
+- [Fee attribution](fee-attribution.md): how Gasreef decides who paid.
+
+## Operate
+- [Deployment](deployment.md): configuration, make targets and what each broadcast spends.
+- [Build](build.md): tests, docs check, CI and release steps.
+- [Security](security.md): threat model, trust, scope and limits.
+
+## Project
+- [Roadmap](roadmap.md): planned work.
+- [State](STATE.md) and [Changelog](CHANGELOG.md): the current release.
+- Decisions: [single decision module](adr/0001-single-decision-module.md), [fee attribution source](adr/0002-fee-attribution-source.md), [measured gas floor](adr/0003-measured-gas-floor.md), [receipt-first re-verification](adr/0004-receipt-first-reverification.md).
