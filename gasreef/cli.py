@@ -40,6 +40,13 @@ def sponsor_arg(value: str) -> str:
     raise argparse.ArgumentTypeError(f"expected one of {', '.join(SPONSORS)} or a 0x address")
 
 
+def address_arg(value: str) -> str:
+    """A public 0x address (40 hex digits); anything else is rejected with exit code 2."""
+    if re.fullmatch(r"0x[0-9a-fA-F]{40}", value):
+        return value
+    raise argparse.ArgumentTypeError(f"'{value}' is not an address: expected 0x followed by 40 hex digits")
+
+
 def has_policy_reads(sponsor: str) -> bool:
     """False for the two known sponsors without ChallengeSponsor-style views."""
     return sponsor.lower() not in (WARMUP_SPONSOR.lower(), CORE_SPONSOR.lower())
@@ -114,11 +121,23 @@ def cmd_doctor(args, env):
     return 0
 
 
-def _setup_send(args, env, rpc):
-    key, sender = wallet(env, args.key)
+def _sender(args, env):
+    """(key, sender). With --from the sender is a public address and no key is looked up."""
+    if getattr(args, "from_addr", None):
+        return None, args.from_addr
+    label = args.key or "DEV"
+    key, sender = wallet(env, label)
     if not key:
-        print(f"GASREEF_KEY_{args.key} is not set in .env")
+        print(f"GASREEF_KEY_{label} is not set in .env")
         return None
+    return key, sender
+
+
+def _setup_send(args, env, rpc):
+    found = _sender(args, env)
+    if not found:
+        return None
+    key, sender = found
     sponsor = args.sponsor
     nonce = hexint(rpc.call("eth_getTransactionCount", [sender, "latest"])) or 0
     calls = _calls(args, sender)
@@ -425,8 +444,14 @@ def main(argv=None):
     p.add_argument("--rpc", choices=["public", "env"], default="public", help="public RPC, or GASREEF_RPC_URL from .env")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    def tx_args(sp):
-        sp.add_argument("--key", choices=["DEV", "A", "B", "C"], default="DEV")
+    def tx_args(sp, who="key"):
+        """who: "key" (--key only) or "either" (--key or --from, exclusive)."""
+        if who == "key":
+            sp.add_argument("--key", choices=["DEV", "A", "B", "C"], default=None, help="wallet label in .env (default DEV)")
+        else:
+            g = sp.add_mutually_exclusive_group()
+            g.add_argument("--key", choices=["DEV", "A", "B", "C"], default=None, help="wallet label in .env (default DEV)")
+            g.add_argument("--from", dest="from_addr", type=address_arg, metavar="ADDRESS", help="public sender address; no key is read")
         sp.add_argument("--sponsor", type=sponsor_arg, default="warmup", help="warmup, core, challenge or a 0x address")
         sp.add_argument("--to", help="target address (default: the sender, a self-send)")
         sp.add_argument("--data", help="call data as 0x hex")
@@ -439,7 +464,7 @@ def main(argv=None):
 
     sub.add_parser("doctor", help="check the RPC, wallets and activation")
     sp = sub.add_parser("preflight", help="predict the outcome without sending")
-    tx_args(sp)
+    tx_args(sp, "either")
     sp.add_argument("--json", action="store_true")
     spr = sub.add_parser("probe", help="ask a sponsor's willPay about many request variants (no quota used)")
     spr.add_argument("--key", choices=["DEV", "A", "B", "C"], default="A")
