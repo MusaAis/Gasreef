@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gasreef: who paid for a transaction</title>
+<link rel="icon" href="./logo.png">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="#who"><img src="./logo.png" alt="">Gasreef</a>
+  <a href="#who">Who paid</a>
+  <a href="#check">Check address</a>
+  <a href="#pool">Pool health</a>
+  <a href="#proof">Proof runs</a>
+  <a href="#method">Method</a>
+  <a href="https://github.com/MusaAis/Gasreef">GitHub</a>
+</nav></header>
+<main>
+<section id="who">
+  <h1>Who paid for this transaction?</h1>
+  <p>Paste a transaction hash from Pharos Atlantic Testnet. No wallet or key is needed.</p>
+  <div class="ask">
+    <input id="hash" aria-label="Transaction hash" placeholder="0x…" spellcheck="false">
+    <button id="go">Check payer</button>
+  </div>
+  <div id="samples" aria-label="Recorded sample transactions"></div>
+  <p id="status" role="status"></p>
+  <article id="result" hidden>
+    <p id="source"></p>
+    <div class="split" aria-hidden="true"><span class="s">Sponsor</span><span class="u">Sender</span></div>
+    <h2 id="headline"></h2>
+    <code id="outcome"></code>
+    <p id="reason"></p>
+    <dl id="facts"></dl>
+    <a id="link">Open in explorer</a>
+  </article>
+  <details><summary>RPC setting</summary>
+    <input id="rpc" aria-label="RPC URL" value="https://atlantic.dplabs-internal.com">
+  </details>
+</section>
+<section id="check">
+  <h2>Check an address</h2>
+  <p>Predicts a sponsored <code>run(n)</code> call with read-only requests. Gas limit 150000, maxFeePerGas 1 gwei.</p>
+  <div class="ask">
+    <input id="address" aria-label="Sender address" placeholder="0x… address" spellcheck="false">
+    <input id="n" aria-label="Value of n" type="number" min="0" step="1" value="1">
+    <button id="predict">Predict outcome</button>
+  </div>
+  <p id="check-status" role="status"></p>
+  <dl id="check-facts"></dl>
+</section>
+<section id="pool">
+  <h2>Pool health</h2>
+  <p>Reads the sponsor vault and the paused flag.</p>
+  <button id="read-pool">Read pool</button>
+  <p id="pool-status" role="status"></p>
+  <dl id="pool-facts"></dl>
+</section>
+<section id="proof">
+  <h2>Proof runs</h2>
+  <p>Recorded scenarios with the prediction, the observed outcome and the transaction.</p>
+  <ul id="runs"></ul>
+</section>
+<section id="method">
+  <h2>Method</h2>
+  <p>A sponsor approval log shows that the sponsor paid.</p>
+  <p>Without that log, the sender paid only if its balance fell by exactly the fee.</p>
+  <p>The receipt's payer field names the sponsor even after a decline. It is not used as proof.</p>
+  <p>Any other case reads as <code>UNKNOWN</code>.</p>
+</section>
+</main>
+</body>
+</html>

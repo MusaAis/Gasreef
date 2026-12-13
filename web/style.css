@@ -1,0 +1,38 @@
+:root{color-scheme:light dark;--bg:#eef6f4;--card:#fff;--ink:#082f33;--soft:#49686a;--line:#c5dcd8;--sea:#08796b;--coral:#b83c24}
+@media(prefers-color-scheme:dark){:root{--bg:#06191d;--card:#0c272c;--ink:#e6f4f1;--soft:#9bbab8;--line:#1d444a;--sea:#4fd1bb;--coral:#ff8a70}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:7rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Avenir Next","Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}
+nav{max-width:62rem;margin:auto;padding:.7rem 1rem;display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;align-items:center}
+a{color:var(--sea)}
+nav a{color:var(--ink);text-decoration:none;font-size:.95rem}
+nav a:hover{text-decoration:underline}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.2rem;margin-right:auto}
+.brand img{width:2rem;height:2rem;object-fit:contain}
+main{max-width:62rem;margin:auto;padding:0 1rem 4rem}
+section{padding-top:3.5rem}
+h1{font-size:clamp(2.1rem,8vw,4.2rem);line-height:1.02;letter-spacing:-.04em;margin:0 0 1rem;max-width:14ch}
+h2{font-size:1.8rem;letter-spacing:-.02em;margin:.5rem 0}
+h3{font-size:1.05rem;margin:0}
+p{max-width:65ch;color:var(--soft)}
+.ask{display:flex;flex-wrap:wrap;gap:.6rem}
+input,button{font:inherit;border-radius:.6rem;border:1px solid var(--line);padding:.75rem 1rem;background:var(--card);color:var(--ink)}
+input{flex:1 1 16rem;min-width:0;width:100%}
+button{cursor:pointer}
+#go{background:var(--sea);border-color:var(--sea);color:var(--bg);font-weight:700}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+#samples{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+#samples button{padding:.3rem .8rem;border-radius:2rem;font-size:.9rem}
+#result{background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.2rem;margin:1rem 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.split span{padding:1rem;border:2px dashed var(--line);border-radius:.8rem;color:var(--soft);text-align:center}
+[data-who=sponsor] .s,[data-who=sender] .u{border:2px solid var(--sea);background:var(--sea);color:var(--bg);font-weight:700}
+[data-who=sender] .u{border-color:var(--coral);background:var(--coral)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1.5rem}
+dt{color:var(--soft)}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:1rem;color:var(--soft)}
+#runs{list-style:none;padding:0}
+#runs li{padding:1.2rem 0;border-top:1px solid var(--line)}
+#runs p{margin:.2rem 0;font-size:.9rem}

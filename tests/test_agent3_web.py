@@ -29,6 +29,10 @@ class WebParity(unittest.TestCase):
                       events.TARGETED_SPONSORED_TOPIC):
             self.assertIn(topic, js)
 
+    def test_proof_copy_matches(self):
+        original = ROOT / "proof" / "run-20261211T174630Z.json"
+        self.assertEqual((WEB / "proof.json").read_bytes(), original.read_bytes())
+
 
 class CheckParity(unittest.TestCase):
     def test_encoding_matches(self):
