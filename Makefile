@@ -22,7 +22,7 @@ gas:
 	$(BIN)/gasreef --rpc $(RPC) gas
 
 watch:
-	$(BIN)/gasreef --rpc $(RPC) watch
+	$(BIN)/gasreef --rpc $(RPC) watch --allow-empty C
 
 budget:
 	$(BIN)/gasreef --rpc $(RPC) budget

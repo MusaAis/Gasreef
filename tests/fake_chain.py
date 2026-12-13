@@ -159,7 +159,7 @@ class FakeChain:
                        "payer": "0x" + f[9].hex(), "payerData": "0x" + f[10].hex(), "v": hex(n(f[11])), "r": hex(n(f[12])), "s": hex(n(f[13]))}
         self.receipts[h] = {"status": "0x0" if (reverts or not approved) else "0x1", "gasUsed": hex(used), "effectiveGasPrice": hex(10**9),
                             "type": "0x53", "from": sender, "to": to, "blockNumber": hex(self.block), "logs": logs,
-                            "payer": CHALLENGE_SPONSOR.lower() if approved else sender}
+                            "payer": CHALLENGE_SPONSOR.lower()}
         return h
 
     def transport(self, url, body, timeout):

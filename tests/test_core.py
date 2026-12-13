@@ -3,6 +3,7 @@ import pathlib
 
 import pytest
 
+from gasreef.events import approval_events
 from gasreef.abi import Call, PaymentContext, WILLPAY_SELECTOR, WILLPAY_SIGNATURE, encode_will_pay, keccak256
 from gasreef.decide import Facts, Outcome, classify, matches, predict
 from gasreef.events import SPONSORED_TOPIC, sponsored_events
@@ -77,11 +78,13 @@ def test_predict_rules():
 def test_classify_receipts():
     sp = WARMUP_SPONSOR
     ok = {"type": "0x53", "status": "0x1", "payer": sp.lower(), "from": "0x" + "11" * 20}
-    assert classify({"receipt": ok}, sp).outcome == Outcome.SPONSORED_OK
+    log = [{"charged": 1}]
+    assert classify({"receipt": ok, "approval_events": log}, sp).outcome == Outcome.SPONSORED_OK
     rev = dict(ok, status="0x0")
-    assert classify({"receipt": rev}, sp).outcome == Outcome.APP_REVERT_QUOTA_BURNED
-    self_paid = dict(ok, payer="0x" + "11" * 20)
-    assert classify({"receipt": self_paid}, sp).outcome == Outcome.REJECTED_INCLUDED
+    assert classify({"receipt": rev, "approval_events": log}, sp).outcome == Outcome.APP_REVERT_QUOTA_BURNED
+    paid = dict(rev, gasUsed="0x64", effectiveGasPrice="0x2")
+    assert classify({"receipt": paid, "sender_delta_wei": -200}, sp).outcome == Outcome.REJECTED_INCLUDED
+    assert classify({"receipt": ok}, sp).outcome == Outcome.UNKNOWN
     assert classify({"receipt": {"type": "0x2", "status": "0x1"}}, sp).outcome == Outcome.NOT_SPONSORED
 
 
@@ -92,7 +95,7 @@ def test_prediction_agrees_with_real_sponsored_txs(name):
     tx = d["tx"]
     charge = int(tx["gas"], 16) * int(tx["maxFeePerGas"], 16)
     predicted = predict(Facts(True, 1, charge, allowance_remaining=10**16, app_call_reverts=False))
-    observed = classify({"receipt": d["receipt"], "quota_charged": charge}, tx["payer"])
+    observed = classify({"receipt": d["receipt"], "approval_events": approval_events(d["receipt"])}, tx["payer"])
     assert matches(predicted.outcome, observed.outcome)
 
 

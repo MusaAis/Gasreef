@@ -85,20 +85,31 @@ def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: 
                                if a not in {x.lower() for x in accounts.values()}][:5]}
 
 
-def alerts(rep: dict, min_calls: int, min_vault_wei: int, alert_empty: bool = False) -> List[str]:
+def alerts(rep: dict, min_calls: int, min_vault_wei: int, alert_empty: bool = True, allow_empty=()) -> List[str]:
+    """Alert lines. Anything that could not be read is an alert: unknown is not healthy."""
     out, v = [], rep["vault"]
-    if v.get("paused"):
+    if v.get("paused") is None:
+        out.append("the paused state could not be read")
+    elif v["paused"]:
         out.append("the sponsor is paused")
     if v.get("pending_exit_wei"):
         out.append(f"the vault has a pending exit of {_p(v['pending_exit_wei'])}")
-    if v.get("locked_wei") is not None and v["locked_wei"] < min_vault_wei:
-        out.append(f"vault locked {_p(v['locked_wei'])} is below {_p(min_vault_wei)}")
+    if v.get("locked_wei") is None:
+        out.append("the vault could not be read")
+    else:
+        if v["locked_wei"] < min_vault_wei:
+            out.append(f"vault locked {_p(v['locked_wei'])} is below {_p(min_vault_wei)}")
+        if "burn_wei" not in v:
+            out.append("the past vault balance could not be read, so burn is unknown")
+    if rep.get("log_windows_failed"):
+        out.append(f"{rep['log_windows_failed']} log windows failed, so usage is undercounted")
     for a in rep["accounts"]:
         if a["budget_wei"] is None:
             out.append(f"{a['label']}: budget could not be read")
-        elif a["budget_wei"] == 0 and alert_empty:
-            out.append(f"{a['label']}: no budget left")
-        elif 0 < a["budget_wei"] and a["calls_left"] < min_calls:
+        elif a["budget_wei"] == 0:
+            if alert_empty and a["label"] not in allow_empty:
+                out.append(f"{a['label']}: no budget left")
+        elif a["calls_left"] < min_calls:
             out.append(f"{a['label']}: {a['calls_left']} calls left, below {min_calls}")
     return out
 
@@ -106,7 +117,7 @@ def alerts(rep: dict, min_calls: int, min_vault_wei: int, alert_empty: bool = Fa
 def format_report(rep: dict) -> str:
     v = rep["vault"]
     spb = rep["seconds_per_block"]
-    L = [f"ChallengeSponsor {rep['sponsor']}  block {rep['block']}",
+    L = [f"sponsor {rep['sponsor']}  block {rep['block']}",
          f"window {rep['window_blocks']} blocks" + (f" = {rep['window_seconds']} s ({spb:.2f} s/block)" if spb else " (block times unavailable)"),
          f"vault: locked {_p(v['locked_wei'])}, gas-price cap {v['max_gas_price_wei']} wei, pending exit {_p(v['pending_exit_wei'])}, paused {v['paused']}"]
     if "burn_wei" in v:

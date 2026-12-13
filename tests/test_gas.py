@@ -45,7 +45,7 @@ def test_predict_uses_measured_gas():
     near = predict(Facts(True, 1, 1, decision="Approved", gas_limit=41120, estimated_gas=29022, measured_gas=34266))
     assert not any("likely unused" in r or "may run out" in r for r in near.reasons)
     low = predict(Facts(True, 1, 1, decision="Approved", gas_limit=30000, estimated_gas=25000, measured_gas=34266))
-    assert low.outcome == Outcome.SPONSORED_OK and any("may run out of gas" in r for r in low.reasons)
+    assert low.outcome == Outcome.APP_REVERT_QUOTA_BURNED and any("running out of gas" in r for r in low.reasons)
     only = predict(Facts(True, 1, 1, decision="Approved", gas_limit=150000, estimated_gas=None, measured_gas=34266))
     assert any("41120" in r for r in only.reasons)
 

@@ -26,7 +26,7 @@ The tests use real transaction fixtures from `tests/fixtures/` and an in-memory 
 
 ## CI
 
-`.github/workflows/ci.yml` runs `make install`, `make test`, `make docs-check` and `make demo` on every push.
+`.github/workflows/ci.yml` runs `make install`, `make test`, `make docs-check`, `make demo` and `make scan` on every push.
 
 ## Release
 

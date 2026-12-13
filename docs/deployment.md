@@ -42,6 +42,10 @@ Select the endpoint with `make watch RPC=env`. The default is `RPC=public`.
 | `make scan` | Secret scan | optional | no |
 | `make docs-check` | Docs check | no | no |
 
+`make watch` passes `--allow-empty C`, because account C has no budget in the challenge. Any other empty account raises an alert.
+
+`--sponsor` accepts `warmup`, `core`, `challenge` or a `0x` address.
+
 ## What each broadcast spends
 
 | Command | Transactions | Who pays |

@@ -3,7 +3,6 @@ from typing import Optional
 
 from .decide import classify
 from .events import approval_events
-from .networks import CHALLENGE_SPONSOR
 from .rpc import Rpc, RpcError
 
 
@@ -23,11 +22,14 @@ def explain(rpc: Rpc, tx_hash: str, sponsor: Optional[str] = None) -> dict:
     if not tx:
         return {"hash": tx_hash, "error": "transaction not found"}
     rc = rpc.call("eth_getTransactionReceipt", [tx_hash])
-    events = approval_events(rc) if rc else []
+    events = approval_events(rc, sponsor) if rc else []
     quota = events[0] if events else None
-    event_based = bool(sponsor and sponsor.lower() == CHALLENGE_SPONSOR.lower())
-    verdict = classify({"receipt": rc, "approval_events": events, "event_based": event_based,
-                        "quota_charged": quota["charged"] if quota else 0}, sponsor)
+    block = _int(rc.get("blockNumber")) if rc else None
+    before = after = delta = None
+    if block:
+        before, after = _balance_at(rpc, tx["from"], block - 1), _balance_at(rpc, tx["from"], block)
+        delta = None if before is None or after is None else after - before
+    verdict = classify({"receipt": rc, "approval_events": events, "sender_delta_wei": delta}, sponsor)
     out = {"hash": tx_hash, "type": tx.get("type"), "from": tx.get("from"), "verdict": verdict}
     if not rc:
         return out
@@ -43,9 +45,7 @@ def explain(rpc: Rpc, tx_hash: str, sponsor: Optional[str] = None) -> dict:
     )
     if quota and tx.get("gas") and tx.get("maxFeePerGas"):
         out["charge_equals_gas_limit_x_max_fee"] = quota["charged"] == _int(tx["gas"]) * _int(tx["maxFeePerGas"])
-    block = _int(rc.get("blockNumber"))
     if block:
-        before, after = _balance_at(rpc, tx["from"], block - 1), _balance_at(rpc, tx["from"], block)
         out["sender_balance_before"], out["sender_balance_after"] = before, after
-        out["sender_delta_wei"] = None if before is None or after is None else after - before
+        out["sender_delta_wei"] = delta
     return out

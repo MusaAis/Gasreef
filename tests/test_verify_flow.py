@@ -78,9 +78,10 @@ def test_verify_broadcast_end_to_end(world, capsys):
 def test_classify_challenge_receipts():
     reserved = {"kind": "QuotaReserved", "charged": 10, "remaining": 5}
     base = {"type": "0x53", "from": "0x" + "11" * 20}
-    assert classify({"receipt": dict(base, status="0x1"), "approval_events": [reserved], "event_based": True}).outcome == Outcome.SPONSORED_OK
-    assert classify({"receipt": dict(base, status="0x0"), "approval_events": [reserved], "event_based": True}).outcome == Outcome.APP_REVERT_QUOTA_BURNED
-    assert classify({"receipt": dict(base, status="0x0"), "approval_events": [], "event_based": True}).outcome == Outcome.REJECTED_INCLUDED
+    assert classify({"receipt": dict(base, status="0x1"), "approval_events": [reserved]}).outcome == Outcome.SPONSORED_OK
+    assert classify({"receipt": dict(base, status="0x0"), "approval_events": [reserved]}).outcome == Outcome.APP_REVERT_QUOTA_BURNED
+    declined = dict(base, status="0x0", gasUsed="0xa", effectiveGasPrice="0x1")
+    assert classify({"receipt": declined, "approval_events": [], "sender_delta_wei": -10}).outcome == Outcome.REJECTED_INCLUDED
 
 
 def test_predict_challenge_and_gas_bloat():

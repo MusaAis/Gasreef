@@ -80,3 +80,11 @@ def test_check_proof_reports_unavailable_history_as_skip(world, capsys):
 
     rep = check_run(Rpc("http://fake", transport=no_history, sleep=lambda s: None), ev)
     assert rep["failed"] == 0 and rep["skipped"] == 12 and not rep["history_available"]
+
+
+def test_check_proof_rejects_a_trimmed_record(world, capsys):
+    chain, f, ev = _run(world, capsys)
+    trimmed = copy.deepcopy(ev)
+    trimmed["scenarios"] = trimmed["scenarios"][-2:]
+    assert _statuses(check_run(_rpc(chain), trimmed, history=False))[("ledger", "full_scenario_list")] == "FAIL"
+    assert _statuses(check_run(_rpc(chain), ev, history=False))[("ledger", "full_scenario_list")] == "PASS"

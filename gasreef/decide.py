@@ -82,6 +82,12 @@ def predict(f: Facts) -> Verdict:
                 [f"gas limit {f.gas_limit} is below the estimate {f.estimated_gas}: the call would run out of gas and the reservation would still be consumed"] + reasons,
                 f.charge,
             )
+        if f.measured_gas and f.gas_limit < f.measured_gas:
+            return Verdict(
+                Outcome.APP_REVERT_QUOTA_BURNED,
+                [f"gas limit {f.gas_limit} is below the {f.measured_gas} gas used in this sponsor's measured calls: the call risks running out of gas and the reservation would still be consumed"] + reasons,
+                f.charge,
+            )
         if ratio > 2.0:
             unused = int(100 * (1 - 1 / ratio))
             if f.measured_gas:
@@ -96,8 +102,6 @@ def predict(f: Facts) -> Verdict:
                     f"gas limit is {ratio:.1f}x the expected need (estimate {f.estimated_gas}, sponsored sends have used up to {SPONSORED_GAS_FLOOR - 1270} gas); "
                     f"up to about {unused}% of the reservation is likely unused. A limit near {suggested} would suffice"
                 )
-        elif f.measured_gas and f.gas_limit < f.measured_gas:
-            reasons.append(f"gas limit {f.gas_limit} is below the {f.measured_gas} gas used in this sponsor's measured calls; the call may run out of gas")
     if f.app_call_reverts:
         reasons.insert(0, "the sponsor approves, but the call reverts: the quota charge is still consumed and the payer pays gas")
         return Verdict(Outcome.APP_REVERT_QUOTA_BURNED, reasons, f.charge)
@@ -117,31 +121,24 @@ def classify(obs: dict, sponsor: Optional[str] = None) -> Verdict:
         return Verdict(Outcome.NOT_SPONSORED, ["ordinary transaction: the sender pays its own gas"])
     events = obs.get("approval_events") or []
     ok = rc.get("status") in ("0x1", 1)
-    if events or obs.get("event_based"):
-        if events:
-            charged = events[0].get("charged", 0)
-            if ok:
-                return Verdict(Outcome.SPONSORED_OK, ["the sponsor logged an approval and the call succeeded; the sponsor paid the gas"], charged)
-            return Verdict(
-                Outcome.APP_REVERT_QUOTA_BURNED,
-                ["the sponsor logged an approval, then the call failed; the quota reservation stays consumed and the sponsor pays gas"],
-                charged,
-            )
-        return Verdict(Outcome.REJECTED_INCLUDED, ["included with no sponsor approval log: the sponsor declined and the sender pays gas"])
-    payer = (rc.get("payer") or "").lower()
-    sender = (rc.get("from") or "").lower()
-    charged = obs.get("quota_charged", 0)
-    if payer and payer != sender and (not sponsor or payer == sponsor.lower()):
+    if events:
+        charged = events[0].get("charged", 0)
         if ok:
-            return Verdict(Outcome.SPONSORED_OK, [f"gas paid by the sponsor {payer}"], charged)
+            return Verdict(Outcome.SPONSORED_OK, ["the sponsor logged an approval and the call succeeded; the sponsor paid the gas"], charged)
         return Verdict(
             Outcome.APP_REVERT_QUOTA_BURNED,
-            [f"the call reverted; the sponsor {payer} still paid and the quota charge was consumed"],
+            ["the sponsor logged an approval, then the call failed; the quota reservation stays consumed and the sponsor pays gas"],
             charged,
         )
-    if payer in ("", sender):
-        return Verdict(Outcome.REJECTED_INCLUDED, ["included on-chain with the sender as the payer"])
-    return Verdict(Outcome.UNKNOWN, [f"payer {payer} is not the expected sponsor"])
+    # No approval log. receipt.payer names the requested payer even on a decline, so it is never used
+    # here: only the sender's own balance can show that the sender paid.
+    delta = obs.get("sender_delta_wei")
+    used, price = rc.get("gasUsed"), rc.get("effectiveGasPrice")
+    if delta is not None and used and price:
+        fee = int(used, 16) * int(price, 16)
+        if fee and delta == -fee:
+            return Verdict(Outcome.REJECTED_INCLUDED, ["included with no sponsor approval log and the sender's balance fell by the fee: the sender paid"])
+    return Verdict(Outcome.UNKNOWN, ["no sponsor approval log, and the sender's balance change does not show who paid"])
 
 
 def matches(predicted: Outcome, observed: Outcome) -> bool:

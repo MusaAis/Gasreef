@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.1.1] - 2026-12-13
+
+### Fixed
+- A declined transaction is no longer classified from `receipt.payer`. Without an approval log from the sponsor, the class is `REJECTED_INCLUDED` only when the sender's balance fell by the fee. Otherwise it is `UNKNOWN`.
+- Approval logs emitted by other contracts are ignored.
+- A gas limit below the highest gas measured for a sponsor now predicts `APP_REVERT_QUOTA_BURNED`, and `send` refuses it unless `--force` is given.
+- A lost reply to a broadcast is no longer treated as a refusal. `send` waits for the receipt and exits 3 with the hash when none arrives.
+- `watch` alerts on unreadable values, failed log windows and empty budgets.
+- `scan` finds `GASREEF_KEY_` assignments, and CI runs it.
+
+### Changed
+- `explain` returns `UNKNOWN` when past balances cannot be read.
+- `make watch` marks account C as expected to be empty with `--allow-empty C`.
+- `check-proof` requires the full scenario list in a record.
+- The revert scenario check `payer_paid_gas` is named `gas_was_consumed`.
+- The package root exports a stable set of imports.
+
+### Added
+- `--sponsor` accepts a `0x` address on every command that takes it, including `watch` and `budget`.
+- A README credits line and an independent-implementation statement.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

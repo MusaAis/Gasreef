@@ -27,10 +27,16 @@ QUOTA_RESERVED_TOPIC = "0x" + keccak256(b"QuotaReserved(address,uint64,uint256,u
 TARGETED_SPONSORED_TOPIC = "0xb0cea34ae7776e233b4853d167b84e1b3c2cf280c406f3686b704fe85a9cf47b"
 
 
-def approval_events(receipt: dict) -> list:
-    """Every sponsor log that records an approval in this receipt."""
+def approval_events(receipt: dict, sponsor: str = None) -> list:
+    """Approval logs in this receipt that were emitted by the sponsor.
+
+    Without `sponsor`, the receipt's requested payer is used, so another contract cannot fake an approval.
+    """
     out = []
+    want = (sponsor or receipt.get("payer") or "").lower()
     for lg in receipt.get("logs", []) or []:
+        if want and (lg.get("address") or "").lower() != want:
+            continue
         t0 = (lg["topics"][0] if lg.get("topics") else "").lower()
         if t0 == SPONSORED_TOPIC:
             e = decode_sponsored(lg)

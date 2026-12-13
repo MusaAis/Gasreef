@@ -14,6 +14,12 @@ The shared registry and vault balances are not evidence, because other accounts 
 
 In every declined receipt of the recorded run, `payer` shows the sponsor's address. The sender's balance still fell by gas used times price. A decline is identified by the missing approval log and the balance change. See [decision record 0002](adr/0002-fee-attribution-source.md).
 
+The classification rules are:
+
+- An approval log emitted by the sponsor means the sponsor approved. Logs from other contracts are ignored.
+- Without such a log, the class is `REJECTED_INCLUDED` only when the sender's balance fell by exactly gas used times price.
+- Anything else is `UNKNOWN`, for example an unreadable balance or a second balance change in the same block.
+
 | Scenario | Gas used | Sender balance change (PROS) | Approval log |
 |---|---|---|---|
 | C claims A's identity | 29,120 | -0.000029120 | none |

@@ -64,7 +64,8 @@ def evaluate(expect: str, label: str, gas: int, max_fee: int, pre: dict, post: d
         checks["approved_then_reverted"] = outcome == "APP_REVERT_QUOTA_BURNED"
         checks["budget_spent_equals_reservation"] = known and own_before - own_after == reserve and bool(approvals) and approvals[0].get("charged") == reserve
         checks["sender_balance_unchanged"] = sender_delta == 0
-        checks["payer_paid_gas"] = bool(fee_by_gas_used) and fee_by_gas_used > 0
+        # the gas was consumed; who paid it is shown by sender_balance_unchanged and the budget check
+        checks["gas_was_consumed"] = bool(fee_by_gas_used) and fee_by_gas_used > 0
         checks["other_budgets_unchanged"] = others
     elif expect == "control":
         checks["sponsored_ok"] = outcome == "SPONSORED_OK"

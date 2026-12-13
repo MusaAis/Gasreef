@@ -7,5 +7,9 @@ Plans only. Nothing on this page is shipped.
 - The concurrent-request scenario from the challenge starter kit, to measure several senders sharing one sponsor.
 - `--json` output for `verify` and `check-proof`, so other tools can read the results.
 - A lockfile with pinned dependency versions.
+- Network profiles, so the same commands run against other Pharos networks, including mainnet.
+- More boundary scenarios and more than one reference app in the recorded run.
+- Replay of each prediction against the sponsor's state at the recorded pre-send block inside `check-proof`.
+- A gas table that updates from new receipts.
 
 See the shipped features in [State](STATE.md).

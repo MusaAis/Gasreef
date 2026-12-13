@@ -14,7 +14,7 @@ def _verified(world, capsys):
 
 def test_watch_reports_burn_and_budgets(world, capsys):
     chain, addr = _verified(world, capsys)
-    assert cli.main(["watch", "--window", "40", "--json"]) == 0
+    assert cli.main(["watch", "--window", "40", "--json", "--allow-empty", "C"]) == 0
     rep = json.loads(capsys.readouterr().out)
     assert rep["reservations_in_window"] == 2 and rep["reserved_wei_in_window"] == 2 * 150000 * 10**9
     assert rep["vault"]["burn_wei"] == (30000 + 36575) * 10**9  # the vault fell by the gas the sponsor paid
@@ -27,7 +27,7 @@ def test_watch_reports_burn_and_budgets(world, capsys):
 
 def test_watch_text_and_exit_codes(world, capsys):
     _verified(world, capsys)
-    assert cli.main(["watch", "--window", "40"]) == 0
+    assert cli.main(["watch", "--window", "40", "--allow-empty", "C"]) == 0
     out = capsys.readouterr().out
     assert "vault change over the window" in out and "C 0x" in out and "no budget" in out
     assert cli.main(["watch", "--window", "40", "--min-calls", "1000"]) == 1
@@ -39,7 +39,7 @@ def test_watch_text_and_exit_codes(world, capsys):
 
 
 def test_watch_idle_pool_has_no_runway_estimate(world, capsys):
-    assert cli.main(["watch", "--window", "40", "--json"]) == 0
+    assert cli.main(["watch", "--window", "40", "--json", "--allow-empty", "C"]) == 0
     rep = json.loads(capsys.readouterr().out)
     assert rep["reservations_in_window"] == 0 and rep["vault"]["hours_to_empty"] is None
     assert all(a["hours_to_empty"] is None for a in rep["accounts"])

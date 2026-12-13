@@ -4,7 +4,7 @@ import re
 import subprocess
 from typing import List, Tuple
 
-ASSIGN = re.compile(r"(?i)(private[_-]?key|secret|mnemonic|seed)[\w-]*\s*[=:]\s*['\"]?(0x)?[0-9a-f]{64}\b")
+ASSIGN = re.compile(r"(?i)(private[_-]?key|secret|mnemonic|seed|gasreef_key)[\w-]*\s*[=:]\s*['\"]?(0x)?[0-9a-f]{64}\b")
 SKIP_DIRS = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache"}
 
 

@@ -12,4 +12,5 @@ Attribution uses the sponsor's approval log, the sender's balance change and the
 
 - A decline is recognized by a missing approval log and a balance change.
 - Attribution needs balance reads at the block before the receipt.
-- A sponsor without an approval log needs a different signal and is classified as `UNKNOWN`.
+- Without a sponsor approval log, the class is `REJECTED_INCLUDED` only when the sender's balance fell by exactly the fee. Otherwise it is `UNKNOWN`.
+- Logs emitted by other contracts are ignored.

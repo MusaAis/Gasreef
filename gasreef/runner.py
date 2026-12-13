@@ -26,23 +26,44 @@ def snapshot(rpc: Rpc, sponsor: str, accounts: Dict[str, str]) -> dict:
     return snap
 
 
+def submit(rpc: Rpc, signed) -> Optional[dict]:
+    """Broadcast a signed transaction. Returns an error only when the node clearly refused it."""
+    try:
+        rpc.call("eth_sendRawTransaction", ["0x" + signed.raw.hex()])
+    except RpcError as e:
+        if e.maybe_delivered or e.is_duplicate:
+            return None
+        try:
+            if rpc.call("eth_getTransactionByHash", [signed.hash]):
+                return None
+        except RpcError:
+            pass
+        return {"code": e.code, "errcode": e.errcode, "errname": e.errname, "message": e.message}
+    return None
+
+
+def wait_for_receipt(rpc: Rpc, tx_hash: str, wait_seconds: int = 90) -> Optional[dict]:
+    deadline = time.time() + wait_seconds
+    while time.time() < deadline:
+        time.sleep(1.5)
+        try:
+            rc = rpc.call("eth_getTransactionReceipt", [tx_hash])
+        except RpcError:
+            continue
+        if rc:
+            return rc
+    return None
+
+
 def send_sponsored(rpc: Rpc, private_key: str, sponsor: str, call: Call, gas: int, max_fee: int, payer_data: bytes = b"", wait_seconds: int = 90) -> dict:
     sender = address_of(private_key)
     nonce = int(rpc.call("eth_getTransactionCount", [sender, "latest"]), 16)
     tx = SponsoredTx(CHAIN_ID, nonce, 0, max_fee, gas, call.to, call.value, call.data, sponsor, payer_data)
     signed = sign(tx, private_key)
     out: dict = {"hash": signed.hash, "nonce": nonce, "send_error": None, "timeout": False, "receipt": None}
-    try:
-        rpc.call("eth_sendRawTransaction", ["0x" + signed.raw.hex()])
-    except RpcError as e:
-        out["send_error"] = {"code": e.code, "errcode": e.errcode, "errname": e.errname, "message": e.message}
+    out["send_error"] = submit(rpc, signed)
+    if out["send_error"]:
         return out
-    deadline = time.time() + wait_seconds
-    while time.time() < deadline:
-        time.sleep(1.5)
-        rc = rpc.call("eth_getTransactionReceipt", [signed.hash])
-        if rc:
-            out["receipt"] = rc
-            return out
-    out["timeout"] = True
+    out["receipt"] = wait_for_receipt(rpc, signed.hash, wait_seconds)
+    out["timeout"] = out["receipt"] is None
     return out

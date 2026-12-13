@@ -12,6 +12,7 @@ class RpcError(Exception):
         self.code = code
         self.message = message or ""
         self.data = data
+        self.maybe_delivered = False  # an earlier attempt got no JSON-RPC answer
 
     @property
     def errcode(self):
@@ -22,6 +23,11 @@ class RpcError(Exception):
     def errname(self):
         m = re.search(r"errmsg:\s*([A-Z0-9_]+)", self.message)
         return m.group(1) if m else None
+
+    @property
+    def is_duplicate(self):
+        m = self.message.lower()
+        return "already known" in m or "known transaction" in m
 
     @property
     def is_revert(self):
@@ -56,6 +62,7 @@ class Rpc:
     def call(self, method, params=None):
         body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or []}).encode()
         last_err = None
+        unanswered = False
         for attempt in range(self.retries + 1):
             wait = self.min_gap - (time.monotonic() - self._last)
             if wait > 0:
@@ -66,16 +73,19 @@ class Rpc:
                 status, text = self.transport(self.url, body, self.timeout)
             except Exception as e:  # network error
                 last_err = RpcError(-1, f"network error: {type(e).__name__}")
+                unanswered = True
                 self.sleep(0.5 * 2**attempt)
                 continue
             if status in (429, 502, 503, 504):
                 last_err = RpcError(status, f"HTTP {status}")
+                unanswered = unanswered or status != 429
                 self.sleep(0.5 * 2**attempt)
                 continue
             try:
                 data = json.loads(text)
             except ValueError:
                 last_err = RpcError(status, f"non-JSON response (HTTP {status})")
+                unanswered = True
                 self.sleep(0.5 * 2**attempt)
                 continue
             if "error" in data and data["error"]:
@@ -85,6 +95,9 @@ class Rpc:
                     last_err = err
                     self.sleep(0.5 * 2**attempt)
                     continue
+                err.maybe_delivered = unanswered
                 raise err
             return data.get("result")
-        raise last_err or RpcError(-1, "request failed")
+        err = last_err or RpcError(-1, "request failed")
+        err.maybe_delivered = unanswered
+        raise err

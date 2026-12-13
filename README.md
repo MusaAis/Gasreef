@@ -9,7 +9,7 @@ Know who pays before you send a Pharos sponsored transaction, and prove who paid
 [![ci](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml/badge.svg)](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![network](https://img.shields.io/badge/network-Pharos%20Atlantic%20Testnet-18e0f0)](https://atlantic.pharosscan.xyz)
-[![tests](https://img.shields.io/badge/tests-71%20passing-brightgreen)](docs/build.md)
+[![tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)](docs/build.md)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
 
@@ -54,8 +54,8 @@ More in [Architecture](docs/architecture.md).
 
 | Fact | Value |
 |---|---|
-| Version | 0.1.0 |
-| Tests | 71 |
+| Version | 0.1.1 |
+| Tests | 92 |
 | Python | >=3.10 |
 | rlp | >=4.0 |
 | eth-keys | >=0.5 |
@@ -91,7 +91,7 @@ Transaction hashes and the ledger are in [Proofs](docs/proofs.md).
 
 - Commands run as a dry run by default. Sending needs `--yes` or `--broadcast`.
 - `send` refuses unless preflight predicts a sponsored success.
-- `verify` stops at the first failed check.
+- `verify` stops at the first failed check, and `watch` alerts on any value it cannot read.
 - Keys are read from environment configuration and never printed or written to evidence files.
 - `make scan` checks tracked files for configured keys.
 - The sponsor contract enforces sponsorship rules. Gasreef reports them.
@@ -104,13 +104,15 @@ Threat model, trust and scope in [Security](docs/security.md).
 - More gas samples across reference-app calls.
 - The concurrent-request scenario from the challenge starter kit.
 - `--json` output for `verify` and `check-proof`.
+- Network profiles for other Pharos networks, including mainnet.
 
 Details in [Roadmap](docs/roadmap.md).
 
 ## Disclosure, license and model
 
-- Pre-existing code: none. The challenge starter kit is a public reference, and the repository contains no code from it.
+- Independent implementation: Gasreef is written in Python from scratch. It does not copy source code from the challenge starter kit. It uses the sponsor contracts' public interfaces and the published challenge rules.
+- Credits: the challenge publishes the sponsor and registry addresses. The `checkPayment` decision names come from the ChallengeSponsor contract source. One approval-log topic comes from the starter kit's topic list.
 - License: Apache-2.0, see [LICENSE](LICENSE).
-- Model: Gasreef is free, open-source tooling for sponsor operators and app teams.
+- Model: Gasreef is open-source tooling for apps and sponsors that run Pharos sponsored transactions.
 
 Full index in [Documentation](docs/README.md).

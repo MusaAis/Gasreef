@@ -9,7 +9,9 @@ Gasreef reads Pharos Atlantic Testnet. It sends transactions only on an explicit
 | A private key leaks through output or the repository | Keys are read from environment configuration. They are never printed or written to evidence files. `make scan` checks tracked files for configured keys and key-like assignments |
 | A transaction is broadcast by accident | Commands run as a dry run by default. Sending needs `--yes`, or `--broadcast` for `verify`. `send` refuses unless preflight predicts `SPONSORED_OK`. `--force` overrides |
 | A scenario spends a fixed budget by mistake | `verify` skips a scenario whose prediction does not fit its intent and stops at the first failed check. Preflight prints the reservation before any send |
-| Fees are attributed to the wrong party | Attribution uses the approval log, balances and sponsor budgets, not `receipt.payer` alone. See [Fee attribution](fee-attribution.md) |
+| Fees are attributed to the wrong party | Attribution uses the approval log, balances and sponsor budgets, not `receipt.payer`. With no approval log the class is `UNKNOWN` unless the sender's balance fell by the fee. See [Fee attribution](fee-attribution.md) |
+| A contract other than the sponsor emits an approval event | An approval log counts only when the sponsor address emitted it |
+| A reply to a broadcast is lost | `submit` checks whether the hash is visible and waits for the receipt. `send` exits 3 and prints the hash when none arrives |
 | Recorded evidence is altered | `make check-proof` rebuilds each transaction hash and signer from the signed fields and compares the record with the chain |
 | The public RPC is overloaded | The client throttles requests and retries rate-limit errors with backoff |
 
@@ -35,5 +37,12 @@ Gasreef reads Pharos Atlantic Testnet. It sends transactions only on an explicit
 | `watch` covers the ChallengeSponsor and extrapolates one window | `--window` sets the span. Alerts use thresholds, not forecasts |
 | The scenarios use one reference app and two call arguments | The covered arguments are listed in [Proofs](proofs.md) |
 | Atlantic Testnet only | `doctor` compares the chain ID with the expected value |
+| A prediction compares the sponsor's preview with the same sponsor's behavior | The call simulation and the node-rule checks are independent signals. The budget readings come from the contract's own state |
+| Predictions are stored in the local record and have no external timestamp | The record keeps the block of the snapshot taken before each send. `make check-proof` re-reads the budgets at that block |
+| The vault change is a net value, so a top-up can hide spending | The reservations of the window are printed beside it |
+| The gas floor is the highest measured sample, so a limit below it is refused although a typical call may fit | `make gas` lists the samples. `--force` overrides |
+| Custom sponsors need ChallengeSponsor-style views and approval events with known signatures | Without the views, preflight falls back to `willPay`. An unknown event leaves the class `UNKNOWN` |
+| `verify` covers the ChallengeSponsor and its reference app | The scenarios are listed in [How it works](how-it-works.md) |
+| A recorded run holds six transactions from one run | Each is re-verifiable with `make check-proof`. More scenarios are on the [roadmap](roadmap.md) |
 
 Return to the [documentation index](README.md) or see [How it works](how-it-works.md).

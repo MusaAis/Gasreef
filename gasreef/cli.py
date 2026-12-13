@@ -2,6 +2,7 @@
 import argparse
 import json
 import pathlib
+import re
 import sys
 import time
 
@@ -18,8 +19,8 @@ from .probe import find_gas_cap, probe_policy, run_data, summarize
 from .rpc import Rpc, RpcError
 from .tx import SponsoredTx, sign
 from .challenge import policy_config, remaining_budget
-from .networks import CHALLENGE_SPONSOR
-from .runner import address_of, send_sponsored, snapshot
+from .networks import CHALLENGE_SPONSOR, CORE_SPONSOR, WARMUP_SPONSOR
+from .runner import address_of, send_sponsored, snapshot, submit, wait_for_receipt
 from .verify import default_scenarios, evaluate
 from . import proof as proofmod
 from .events import approval_events
@@ -28,6 +29,20 @@ from .watch import alerts as watch_alerts, collect as watch_collect, format_repo
 from .checkproof import check_run, format_report
 from .decide import classify
 import datetime
+
+
+def sponsor_arg(value: str) -> str:
+    """A known sponsor name or any 0x address; returns the address."""
+    if value in SPONSORS:
+        return SPONSORS[value]
+    if re.fullmatch(r"0x[0-9a-fA-F]{40}", value):
+        return value
+    raise argparse.ArgumentTypeError(f"expected one of {', '.join(SPONSORS)} or a 0x address")
+
+
+def has_policy_reads(sponsor: str) -> bool:
+    """False for the two known sponsors without ChallengeSponsor-style views."""
+    return sponsor.lower() not in (WARMUP_SPONSOR.lower(), CORE_SPONSOR.lower())
 
 
 def load_env(path=".env") -> dict:
@@ -104,12 +119,12 @@ def _setup_send(args, env, rpc):
     if not key:
         print(f"GASREEF_KEY_{args.key} is not set in .env")
         return None
-    sponsor = SPONSORS[args.sponsor]
+    sponsor = args.sponsor
     nonce = hexint(rpc.call("eth_getTransactionCount", [sender, "latest"])) or 0
     calls = _calls(args, sender)
     ctx = build_context(sender, nonce, args.gas, args.max_fee, calls)
     if getattr(args, "auto_gas", False):
-        cap = policy_config(rpc, sponsor).get("max_gas_limit") if sponsor.lower() == CHALLENGE_SPONSOR.lower() else None
+        cap = policy_config(rpc, sponsor).get("max_gas_limit") if has_policy_reads(sponsor) else None
         adv = advise(sponsor, estimate_gas(rpc, ctx, sponsor), args.gas_margin, cap)
         args.gas = adv["gas_limit"]
         ctx = build_context(sender, nonce, args.gas, args.max_fee, calls)
@@ -129,7 +144,7 @@ def cmd_preflight(args, env):
     if args.json:
         print(json.dumps({"sender": sender, "sponsor": sponsor, "facts": f.__dict__, "outcome": res["verdict"].outcome.value, "reasons": res["verdict"].reasons}, indent=2))
         return 0
-    print(f"sender: {sender}   sponsor: {args.sponsor} ({sponsor})")
+    print(f"sender: {sender}   sponsor: {sponsor}")
     print(f"facts: account exists={f.account_exists}  willPay={f.willpay}  allowance remaining={phrs(f.allowance_remaining)}  app call reverts={f.app_call_reverts}")
     _print_verdict(res["verdict"])
     return 0
@@ -145,9 +160,9 @@ def cmd_probe(args, env):
     if args.key not in accounts:
         print(f"GASREEF_KEY_{args.key} is not set in .env")
         return 1
-    sponsor = SPONSORS[args.sponsor]
+    sponsor = args.sponsor
     nonce = hexint(rpc.call("eth_getTransactionCount", [accounts[args.key], "latest"])) or 0
-    print(f"probing {args.sponsor} sponsor {sponsor} with willPay (eth_call only, nothing sent)")
+    print(f"probing sponsor {sponsor} with willPay (eth_call only, nothing sent)")
     rows = probe_policy(rpc, sponsor, args.key, accounts, nonce)
     for name, v, _ in rows:
         print(f"  {'APPROVE' if v == 1 else 'REJECT ' if v == 0 else 'ERROR  '}  {name}")
@@ -176,12 +191,12 @@ def _accounts(env):
 def cmd_budget(args, env):
     rpc = make_rpc(args, env)
     acc = _accounts(env)
-    cfg = policy_config(rpc, CHALLENGE_SPONSOR)
-    print(f"ChallengeSponsor {CHALLENGE_SPONSOR}")
+    cfg = policy_config(rpc, args.sponsor)
+    print(f"sponsor {args.sponsor}")
     print(f"  paused={cfg['paused']}  allowed target={cfg['allowed_target']}  selector={cfg['allowed_selector']}  max gas limit={cfg['max_gas_limit']}")
     print(f"  vault locked={phrs(cfg['vault_locked_wei'])}  gas-price cap={cfg['vault_max_gas_price_wei']} wei  pending exit={phrs(cfg['vault_pending_exit_wei'])}")
     for label, addr in acc.items():
-        b = remaining_budget(rpc, CHALLENGE_SPONSOR, addr)
+        b = remaining_budget(rpc, args.sponsor, addr)
         per = 150_000 * 10**9
         print(f"  {label} {addr}  budget {phrs(b)}  = {('%d' % (b // per)) if b is not None else 'n/a'} calls at gas 150000 / 1 gwei")
     return 0
@@ -240,7 +255,7 @@ def cmd_verify(args, env):
             ver = x["verdict"]
             exp = {k: v2 for k, v2 in x.items() if k != "verdict"}
             exp["outcome"], exp["reasons"] = ver.outcome.value, ver.reasons
-            approvals = approval_events(out["receipt"])
+            approvals = approval_events(out["receipt"], sponsor)
             sender_delta = x.get("sender_delta_wei")
             fee = x.get("fee_wei")
         else:
@@ -297,9 +312,9 @@ def cmd_watch(args, env):
     acc = _accounts(env)
     for i, a in enumerate(args.account or [], 1):
         acc[f"X{i}"] = a
-    gas = args.gas or advise(CHALLENGE_SPONSOR, None)["gas_limit"]
-    rep = watch_collect(rpc, CHALLENGE_SPONSOR, acc, args.window, gas, args.max_fee)
-    rep["alerts"] = watch_alerts(rep, args.min_calls, int(args.min_vault * 10**18), args.alert_empty)
+    gas = args.gas or advise(args.sponsor, None)["gas_limit"]
+    rep = watch_collect(rpc, args.sponsor, acc, args.window, gas, args.max_fee)
+    rep["alerts"] = watch_alerts(rep, args.min_calls, int(args.min_vault * 10**18), True, tuple(args.allow_empty or ()))
     print(json.dumps(rep, indent=2) if args.json else watch_report(rep))
     if not args.json:
         for line in rep["alerts"]:
@@ -334,7 +349,7 @@ def cmd_scan(args, env):
 
 def cmd_explain(args, env):
     rpc = make_rpc(args, env)
-    sponsor = SPONSORS.get(args.sponsor) if args.sponsor else None
+    sponsor = args.sponsor
     out = explain(rpc, args.hash, sponsor)
     if args.json:
         out = {k: (v if k != "verdict" else {"outcome": v.outcome.value, "reasons": v.reasons, "quota_charge": v.quota_charge}) for k, v in out.items()}
@@ -378,18 +393,22 @@ def cmd_send(args, env):
     signed = sign(tx, key)
     print(f"sending type 0x53, hash {signed.hash}")
     observed = None
-    try:
-        rpc.call("eth_sendRawTransaction", ["0x" + signed.raw.hex()])
-    except RpcError as e:
-        from .decide import classify
-        observed = classify({"send_error": {"errcode": e.errcode, "errname": e.errname, "message": e.message}})
-        print(f"node refused the transaction: {e}")
+    err = submit(rpc, signed)
+    if err:
+        observed = classify({"send_error": err})
+        print(f"node refused the transaction: {err['message']}")
     if observed is None:
-        for _ in range(40):
-            time.sleep(1.5)
-            if rpc.call("eth_getTransactionReceipt", [signed.hash]):
-                break
-        out = explain(rpc, signed.hash, sponsor)
+        unconfirmed = f"no confirmed receipt yet. Do not resend; check later with: gasreef explain {signed.hash} --sponsor {sponsor}"
+        if not wait_for_receipt(rpc, signed.hash, 60):
+            print(unconfirmed)
+            return 3
+        try:
+            out = explain(rpc, signed.hash, sponsor)
+        except RpcError:
+            out = {}
+        if "verdict" not in out:
+            print(unconfirmed)
+            return 3
         observed = out["verdict"]
         print(f"observed: status {out.get('status')}  gas used {out.get('gas_used')}  payer {out.get('payer')}")
         if out.get("quota"):
@@ -408,7 +427,7 @@ def main(argv=None):
 
     def tx_args(sp):
         sp.add_argument("--key", choices=["DEV", "A", "B", "C"], default="DEV")
-        sp.add_argument("--sponsor", choices=list(SPONSORS), default="warmup")
+        sp.add_argument("--sponsor", type=sponsor_arg, default="warmup", help="warmup, core, challenge or a 0x address")
         sp.add_argument("--to", help="target address (default: the sender, a self-send)")
         sp.add_argument("--data", help="call data as 0x hex")
         sp.add_argument("--value", type=int, default=0)
@@ -424,9 +443,10 @@ def main(argv=None):
     sp.add_argument("--json", action="store_true")
     spr = sub.add_parser("probe", help="ask a sponsor's willPay about many request variants (no quota used)")
     spr.add_argument("--key", choices=["DEV", "A", "B", "C"], default="A")
-    spr.add_argument("--sponsor", choices=list(SPONSORS), default="core")
+    spr.add_argument("--sponsor", type=sponsor_arg, default="core", help="warmup, core, challenge or a 0x address")
     sub.add_parser("scan", help="check that no private key is in the repository files")
-    sub.add_parser("budget", help="read ChallengeSponsor policy and the A/B/C budgets")
+    sbg = sub.add_parser("budget", help="read a ChallengeSponsor-compatible policy and the A/B/C budgets")
+    sbg.add_argument("--sponsor", type=sponsor_arg, default="challenge")
     sv = sub.add_parser("verify", help="run the boundary scenarios against the ChallengeSponsor (dry run unless --broadcast)")
     sv.add_argument("--broadcast", action="store_true")
     sv.add_argument("--only", help="comma-separated scenario ids")
@@ -436,13 +456,15 @@ def main(argv=None):
     sv.add_argument("--out", default="proof")
     sv.add_argument("--proof-md", default="SUBMISSION_PROOF.md")
     sw = sub.add_parser("watch", help="pool monitor: vault, budgets, burn rate, time to depletion (exit 1 on an alert)")
+    sw.add_argument("--sponsor", type=sponsor_arg, default="challenge", help="a ChallengeSponsor-compatible sponsor")
     sw.add_argument("--window", type=int, default=5000, help="blocks to look back")
     sw.add_argument("--gas", type=int, help="gas limit per call used for 'calls left' (default: the advised limit)")
     sw.add_argument("--max-fee", type=int, default=10**9)
     sw.add_argument("--account", action="append", help="extra address to watch (repeatable)")
     sw.add_argument("--min-calls", type=int, default=10, help="alert when an account has fewer calls left")
     sw.add_argument("--min-vault", type=float, default=10.0, help="alert when the vault holds fewer PROS")
-    sw.add_argument("--alert-empty", action="store_true", help="also alert on accounts with no budget")
+    sw.add_argument("--alert-empty", action="store_true", help=argparse.SUPPRESS)  # now the default
+    sw.add_argument("--allow-empty", action="append", metavar="LABEL", help="account expected to have no budget (repeatable)")
     sw.add_argument("--json", action="store_true")
     sg = sub.add_parser("gas", help="show the measured gas used per sponsor and the recommended limit; re-reads the receipts")
     sg.add_argument("--margin", type=float, default=1.2)
@@ -453,7 +475,7 @@ def main(argv=None):
     sc.add_argument("--json", action="store_true")
     se = sub.add_parser("explain", help="explain a transaction: who paid and what quota was charged")
     se.add_argument("hash")
-    se.add_argument("--sponsor", choices=list(SPONSORS))
+    se.add_argument("--sponsor", type=sponsor_arg)
     se.add_argument("--json", action="store_true")
     ss = sub.add_parser("send", help="preflight, then send ONE sponsored transaction")
     tx_args(ss)

@@ -12,6 +12,7 @@ from .events import approval_events
 from .networks import CHALLENGE_SPONSOR
 from .rpc import Rpc, RpcError
 from .tx import rpc_hash, rpc_sender
+from .verify import default_scenarios
 
 PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
 
@@ -102,10 +103,14 @@ def check_scenario(rpc: Rpc, ev: dict, s: dict, hist: Tuple[bool, str]) -> List[
             and (tx.get("payerData") or "0x").lower() == s["payer_data"].lower()
             and (tx.get("payer") or "").lower() == sponsor)
     c.add("request_matches_record", same, "gas, maxFee, call, payerData and payer equal the record")
-    events = approval_events(rc)
-    event_based = sponsor == CHALLENGE_SPONSOR.lower()
-    v = classify({"receipt": rc, "approval_events": events, "event_based": event_based,
-                  "quota_charged": events[0]["charged"] if events else 0}, ev["sponsor"])
+    events = approval_events(rc, sponsor)
+    delta = s.get("sender_delta_wei")
+    blk_no = _hx(rc.get("blockNumber"))
+    if hist[0] and blk_no:  # prefer the chain's balances over the record's
+        b0, b1 = _balance(rpc, s["sender"], blk_no - 1), _balance(rpc, s["sender"], blk_no)
+        if b0 is not None and b1 is not None:
+            delta = b1 - b0
+    v = classify({"receipt": rc, "approval_events": events, "sender_delta_wei": delta}, ev["sponsor"])
     c.add("outcome_reclassified", v.outcome.value == s["observed"], f"{v.outcome.value} (recorded {s['observed']})")
     c.add("prediction_matched", matches(Outcome(s["predicted"]), v.outcome), f"predicted {s['predicted']}")
     c.add("block_within_snapshots", s["pre"]["block"] < (blk or 0) <= s["post"]["block"], f"{s['pre']['block']} < {blk} <= {s['post']['block']}")
@@ -131,6 +136,8 @@ def check_scenario(rpc: Rpc, ev: dict, s: dict, hist: Tuple[bool, str]) -> List[
 def check_ledger(ev: dict) -> List[dict]:
     """Checks on the recorded snapshots only: continuity between steps and total budget spent."""
     c = _Checks()
+    expected, got = [s.id for s in default_scenarios()], [s["id"] for s in ev["scenarios"]]
+    c.add("full_scenario_list", got == expected, f"record holds {len(got)} of {len(expected)} scenarios: {', '.join(got)}")
     prev = ev["initial"]
     broken = []
     for s in ev["scenarios"]:

@@ -11,12 +11,15 @@ The global option `--rpc public|env` selects the public RPC or `GASREEF_RPC_URL`
 | `preflight` | `--key --sponsor --to --data --value --app-run --gas --max-fee --auto-gas --gas-margin --json` | Predict the outcome without sending | 0, 1 key missing |
 | `probe` | `--key --sponsor` | Ask `willPay` about request variants | 0, 1 key missing |
 | `explain HASH` | `--sponsor --json` | Explain who paid and what quota was charged | 0, 1 not found |
-| `send` | preflight options, `--yes --force` | Preflight, then send one transaction | 0, 1 key missing, 2 not sent |
+| `send` | preflight options, `--yes --force` | Preflight, then send one transaction | 0, 1 key missing, 2 not sent, 3 no receipt yet |
 | `verify` | `--broadcast --only --gas --max-fee --force --out --proof-md` | Run the boundary scenarios | 0 passed, 1 nothing run, 2 a check failed |
 | `check-proof` | `FILES --no-history --json` | Re-verify a recorded run | 0, 1 no file, 2 a check failed |
 | `gas` | `--margin --no-verify` | Measured gas and recommended limit | 0, 2 a receipt differs |
-| `watch` | `--window --gas --max-fee --account --min-calls --min-vault --alert-empty --json` | Pool monitor | 0, 1 alert |
+| `watch` | `--sponsor --window --gas --max-fee --account --min-calls --min-vault --allow-empty --json` | Pool monitor | 0, 1 alert |
 | `scan` | none | Secret scan of tracked files | 0, 2 hit |
+
+`--sponsor` takes `warmup`, `core`, `challenge` or a `0x` address. `budget` and `watch` also take it.
+A custom address needs ChallengeSponsor-style views. `verify` covers the ChallengeSponsor only.
 
 ## Python functions
 
@@ -25,7 +28,7 @@ The global option `--rpc public|env` selects the public RPC or `GASREEF_RPC_URL`
 | `abi` | `encode_will_pay(ctx)` | Calldata for `willPay` and `checkPayment` | `preflight`, `probe`, `challenge` |
 | `tx` | `sign(tx, key)` | Build and sign a type `0x53` transaction | `send`, `verify` |
 | `tx` | `rpc_hash(j)`, `rpc_sender(j)` | Recompute the hash and recover the signer from an RPC object | `check-proof` |
-| `events` | `approval_events(receipt)` | Decode every sponsor approval log | `explain`, `verify`, `check-proof` |
+| `events` | `approval_events(receipt, sponsor)` | Decode the approval logs that the sponsor emitted | `explain`, `verify`, `check-proof` |
 | `challenge` | `remaining_budget(rpc, sponsor, account, block)` | Read a sender's budget at a block | `budget`, `verify`, `check-proof`, `watch` |
 | `challenge` | `policy_config(rpc, sponsor)` | Read target, selector, gas cap and vault | `budget`, `verify`, `watch` |
 | `challenge` | `check_payment(rpc, sponsor, ctx)` | Read the sponsor's decision preview | `preflight` |
@@ -37,6 +40,7 @@ The global option `--rpc public|env` selects the public RPC or `GASREEF_RPC_URL`
 | `preflight` | `estimate_gas(rpc, ctx, sponsor)` | Node gas estimate with the payer | `--auto-gas` |
 | `explain` | `explain(rpc, hash, sponsor)` | Explain one transaction | `explain`, `send`, `verify` |
 | `runner` | `snapshot(rpc, sponsor, accounts)` | Balances, nonces and budgets at one block | `verify` |
+| `runner` | `submit(rpc, signed)` | Broadcast without mistaking a lost reply for a refusal | `send`, `verify` |
 | `runner` | `send_sponsored(rpc, key, sponsor, call, gas, max_fee)` | Send one transaction and wait for the receipt | `verify` |
 | `verify` | `default_scenarios(gas)`, `evaluate(...)` | Scenario list and invariants | `verify` |
 | `proof` | `render(evidence)` | Render the proof ledger | `verify` |
@@ -44,9 +48,13 @@ The global option `--rpc public|env` selects the public RPC or `GASREEF_RPC_URL`
 | `gas` | `advise(sponsor, estimate, margin, cap)` | Gas limit from measured gas | `--auto-gas` |
 | `gas` | `verify_samples(rpc, samples)` | Re-read measured receipts | `gas` |
 | `watch` | `collect(rpc, sponsor, accounts, window, gas)` | Vault, budgets, burn and runway | `watch` |
-| `watch` | `alerts(report, min_calls, min_vault, alert_empty)` | Alert lines | `watch` |
+| `watch` | `alerts(report, min_calls, min_vault, alert_empty, allow_empty)` | Alert lines | `watch` |
 | `scan` | `scan(root, secrets)` | Find keys in tracked files | `scan` |
 | `rpc` | `Rpc(url)` | Rate-limited JSON-RPC client | every command |
+
+## Package imports
+
+The package root exports `Call`, `PaymentContext`, `Facts`, `Outcome`, `Verdict`, `classify`, `matches`, `predict`, `explain`, `build_context`, `preflight`, `Rpc` and `RpcError`.
 
 ## Events
 

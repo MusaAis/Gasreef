@@ -11,14 +11,15 @@
 3. The sponsor's own preview declines: `REJECTED_BY_SPONSOR`. The ChallengeSponsor names the reason through `checkPayment`. Other sponsors answer through `willPay`.
 4. The remaining allowance is below the charge: `REJECTED_BY_SPONSOR`.
 5. The gas limit is below the node's gas estimate: `APP_REVERT_QUOTA_BURNED`.
-6. A simulation of the call (`eth_call`) reverts: `APP_REVERT_QUOTA_BURNED`.
-7. Otherwise: `SPONSORED_OK`.
+6. The gas limit is below the highest gas measured for the sponsor: `APP_REVERT_QUOTA_BURNED`.
+7. A simulation of the call (`eth_call`) reverts: `APP_REVERT_QUOTA_BURNED`.
+8. Otherwise: `SPONSORED_OK`.
 
-A preview that cannot be read returns `UNKNOWN`. Advice lines never change the outcome: the charge note, a gas limit far above the need, and a limit below the measured gas.
+A preview that cannot be read returns `UNKNOWN`. Advice lines never change the outcome: the charge note and a gas limit far above the need.
 
 ## Explain
 
-`explain` reads the transaction and receipt. It classifies from the receipt type and status, the sponsor's approval log, the sender's balance before and after, and the charge in the log. See [Fee attribution](fee-attribution.md).
+`explain` reads the transaction and receipt. It classifies from the receipt type and status, the sponsor's approval log, the sender's balance before and after, and the charge in the log. Approval logs count only when the sponsor emitted them. Without one, only the sender's balance change shows that the sender paid. Otherwise the class is `UNKNOWN`. See [Fee attribution](fee-attribution.md).
 
 ## Verify
 
@@ -37,7 +38,7 @@ A preview that cannot be read returns `UNKNOWN`. Advice lines never change the o
 
 ## Check-proof
 
-`check-proof` re-checks a recorded run without keys or sending. For each transaction it rebuilds the hash from the signed fields and recovers the signer. It compares the request with the record and re-classifies the outcome from the approval log. It checks the `QuotaReserved` arithmetic and the block order.
+`check-proof` re-checks a recorded run without keys or sending. For each transaction it rebuilds the hash from the signed fields and recovers the signer. It compares the request with the record and re-classifies the outcome from the approval log. It checks the `QuotaReserved` arithmetic and the block order. A record that holds fewer than the full scenario list fails the ledger check.
 
 When the RPC serves past blocks, it also re-reads `remainingBudgetWei` and the sender balance at the recorded blocks. Checks that need past blocks print `SKIP` when the RPC does not serve them.
 
@@ -47,6 +48,6 @@ The sponsor reserves `gas limit x maxFeePerGas` whether or not the gas is used. 
 
 ## Pool monitor
 
-`watch` reads the sponsor's `vaultStatus` now and at the start of a block window. It reads the `QuotaReserved` logs of the window in 1,000-block spans. It reports the vault change, per-account budgets, calls left and a depletion estimate. It exits 1 when an alert fires: a paused sponsor, a non-zero exit amount, a low vault, or an account with few calls left.
+`watch` reads the sponsor's `vaultStatus` now and at the start of a block window. It reads the `QuotaReserved` logs of the window in 1,000-block spans. It reports the vault change, per-account budgets, calls left and a depletion estimate. It exits 1 when an alert fires: a paused sponsor, a non-zero exit amount, a low vault, an account with few calls or no budget, or a value it cannot read. `--allow-empty` names an account that is expected to be empty. `--sponsor` selects another sponsor with ChallengeSponsor-style views.
 
 See [API](api.md) for every command and option.

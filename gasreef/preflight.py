@@ -5,7 +5,7 @@ from .abi import ALLOWANCE_OF_SELECTOR, Call, PaymentContext, addr_word, encode_
 from .gas import measured_max
 from .decide import Facts, Verdict, predict
 from .challenge import check_payment, policy_config, remaining_budget
-from .networks import CHAIN_ID, CHALLENGE_SPONSOR, WARMUP_SPONSOR
+from .networks import CHAIN_ID, CORE_SPONSOR, WARMUP_SPONSOR
 from .rpc import Rpc, RpcError
 
 
@@ -62,7 +62,7 @@ def collect_facts(rpc: Rpc, ctx: PaymentContext, sponsor: str) -> Facts:
             reverts = True if e.is_revert else None
     facts = Facts(exists, willpay, ctx.gas * ctx.max_fee_per_gas, allowance, reverts)
     facts.max_fee, facts.gas_limit = ctx.max_fee_per_gas, ctx.gas
-    if sponsor.lower() == CHALLENGE_SPONSOR.lower():
+    if sponsor.lower() not in (WARMUP_SPONSOR.lower(), CORE_SPONSOR.lower()):  # ChallengeSponsor-style views, if present
         cp = check_payment(rpc, sponsor, ctx)
         if cp:
             facts.decision, facts.willpay = cp[0], 1 if cp[0] == "Approved" else 0
