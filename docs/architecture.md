@@ -23,11 +23,17 @@ Gasreef reads chain state through JSON-RPC. It signs a transaction only when a c
 | `gasreef/scan.py` | Secret scan of tracked files |
 | `gasreef/rpc.py` | Rate-limited JSON-RPC client |
 | `gasreef/cli.py` | Command line |
+| `gasreef/sizer.py` | Sizes the gas limit and fee cap; reads only |
+| `gasreef/guard.py` | Safe send: signs only after a `SPONSORED_OK` prediction |
+| `gasreef/mcp_server.py` | MCP server over stdio; holds no key |
+| `gasreef/audit.py`, `gasreef/audit_cli.py` | Reconcile the sponsor vault with the receipts |
+| `gasreef/replay.py` | Records RPC answers and replays them offline |
+| `web/` | Static read-only page |
 
 ## Data flow
 
 - The read path uses `eth_call`, `eth_getProof`, `eth_getLogs`, `eth_estimateGas`, `eth_getBalance` and block lookups.
-- The write path uses `eth_sendRawTransaction` and runs only from `send` and `verify --broadcast`.
+- The write path uses `eth_sendRawTransaction` and runs only from `send`, `guarded_send` and `verify --broadcast`.
 - `predict` and `classify` share one module, so a prediction and an observation use the same classes.
 - The proof ledger is built from snapshots taken before and after each transaction.
 

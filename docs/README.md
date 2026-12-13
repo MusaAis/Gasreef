@@ -6,11 +6,16 @@ Gasreef is a Python library and command line tool for Pharos native sponsored tr
 - [How it works](how-it-works.md): preflight, explain, verify, check-proof, gas advice and the pool monitor.
 - [Architecture](architecture.md): modules, data flow and trust boundaries.
 - [API](api.md): commands, functions, events and error reasons.
+- [SDK](sdk.md): keyless preflight, `size` and `guarded_send`.
+- [MCP server](mcp.md): the read-only tools for AI agents.
+- [Web page](web.md): what each view reads.
 
 ## Evidence
 - [Proofs](proofs.md): dated results, recorded run and gas receipts.
 - [Outcomes](outcomes.md): the outcome classes and the transaction behind each.
 - [Fee attribution](fee-attribution.md): how Gasreef decides who paid.
+- [Vault audit](audit.md): vault against receipts, verdicts, record and replay.
+- [Findings](findings.md): declines, the payer field and reservation against fee.
 
 ## Operate
 - [Deployment](deployment.md): configuration, make targets and what each broadcast spends.

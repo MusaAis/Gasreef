@@ -3,7 +3,7 @@ BIN := $(VENV)/bin
 RPC ?= public
 PROOF ?= proof/run-20261211T174630Z.json
 
-.PHONY: install test demo check-proof gas watch budget verify verify-broadcast scan docs-check
+.PHONY: try size audit-record install test demo check-proof gas watch budget verify verify-broadcast scan docs-check
 
 install:
 	python3 -m venv $(VENV)
@@ -38,3 +38,17 @@ scan:
 
 docs-check:
 	$(BIN)/python scripts/check_docs.py
+
+ADDR ?= 0xa948284A74a00613aa3cF1F33FEE3b359047f61C
+TX ?= 0x58702c67f84cc78e14590c79c788cefc0acf2e5956a5f4b6337217fa545ac06d
+
+try:
+	$(BIN)/gasreef --rpc $(RPC) preflight --from $(ADDR) \
+		--sponsor challenge --app-run 1
+	$(BIN)/gasreef --rpc $(RPC) explain $(TX)
+
+size:
+	$(BIN)/gasreef --rpc $(RPC) size --from $(ADDR) --app-run 1
+
+audit-record:
+	$(BIN)/python scripts/record_audit.py --rpc $(RPC)

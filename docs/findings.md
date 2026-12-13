@@ -27,4 +27,10 @@ Both approved calls set a gas limit of 150,000 at 1 gwei, so each reserved 0.000
 
 The reverted call used the same reservation as the successful call.
 
+## A declined request is included in a block
+
+The [sponsored transaction proposal](https://github.com/PharosNetwork/pharos-proposal/blob/main/proposals/sponsored_transaction.md) says a transaction that fails payer authorization is invalid. It says such a transaction must not be included, and must not charge a fee.
+
+On Atlantic, the four declines in the table above are in blocks, with status `0x0`, and each sender paid gas. A client cannot assume that a decline is free.
+
 See [Vault audit](audit.md), [Fee attribution](fee-attribution.md) and the [documentation index](README.md).

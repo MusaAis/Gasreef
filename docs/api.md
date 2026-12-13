@@ -8,7 +8,9 @@ The global option `--rpc public|env` selects the public RPC or `GASREEF_RPC_URL`
 |---|---|---|---|
 | `doctor` | none | Chain ID, block, wallets, activation, faucet allowance | 0 |
 | `budget` | none | ChallengeSponsor policy, vault and account budgets | 0 |
-| `preflight` | `--key --sponsor --to --data --value --app-run --gas --max-fee --auto-gas --gas-margin --json` | Predict the outcome without sending | 0, 1 key missing |
+| `preflight` | `--key --from --sponsor --to --data --value --app-run --gas --max-fee --auto-gas --gas-margin --json` | Predict the outcome without sending | 0, 1 key missing, 2 bad address |
+| `size` | `--from --sponsor --to --data --value --app-run --gas --max-fee --gas-margin --json` | Size the gas limit and fee cap; sends nothing | 0, 2 no size recommended |
+| `audit` | `--from-block --to-block --tx --blocks --sponsor --record --replay --json` | Reconcile the vault with the receipts | 0 all matched, 1 other result, 2 usage or replay miss |
 | `probe` | `--key --sponsor` | Ask `willPay` about request variants | 0, 1 key missing |
 | `explain HASH` | `--sponsor --json` | Explain who paid and what quota was charged | 0, 1 not found |
 | `send` | preflight options, `--yes --force` | Preflight, then send one transaction | 0, 1 key missing, 2 not sent, 3 no receipt yet |
@@ -18,6 +20,7 @@ The global option `--rpc public|env` selects the public RPC or `GASREEF_RPC_URL`
 | `watch` | `--sponsor --window --gas --max-fee --account --min-calls --min-vault --allow-empty --json` | Pool monitor | 0, 1 alert |
 | `scan` | none | Secret scan of tracked files | 0, 2 hit |
 
+`--key` and `--from` exclude each other. `size` defaults `--sponsor` to `challenge`.
 `--sponsor` takes `warmup`, `core`, `challenge` or a `0x` address. `budget` and `watch` also take it.
 A custom address needs ChallengeSponsor-style views. `verify` covers the ChallengeSponsor only.
 
@@ -50,11 +53,16 @@ A custom address needs ChallengeSponsor-style views. `verify` covers the Challen
 | `watch` | `collect(rpc, sponsor, accounts, window, gas)` | Vault, budgets, burn and runway | `watch` |
 | `watch` | `alerts(report, min_calls, min_vault, alert_empty, allow_empty)` | Alert lines | `watch` |
 | `scan` | `scan(root, secrets)` | Find keys in tracked files | `scan` |
+| `sizer` | `size(rpc, sender, sponsor, call, margin, gas, max_fee)` | Gas limit and fee cap that the sponsor approves | `size` |
+| `guard` | `guarded_send(rpc, key, sponsor, call, gas, max_fee, wait_seconds)` | Preflight, then send at most once | library |
+| `mcp_server` | `serve(lines, out, rpc)`, `handle_line(line, rpc)` | MCP over stdio | `gasreef-mcp` |
+| `audit` | `audit(rpc, sponsor, from_block, to_block, txs, blocks)` | Reconcile block by block | `audit` |
+| `replay` | `Recorder`, `Replayer` | Record RPC answers and answer from them | `audit` |
 | `rpc` | `Rpc(url)` | Rate-limited JSON-RPC client | every command |
 
 ## Package imports
 
-The package root exports `Call`, `PaymentContext`, `Facts`, `Outcome`, `Verdict`, `classify`, `matches`, `predict`, `explain`, `build_context`, `preflight`, `Rpc` and `RpcError`.
+The package root exports `Call`, `PaymentContext`, `Facts`, `Outcome`, `Verdict`, `classify`, `matches`, `predict`, `explain`, `build_context`, `preflight`, `Rpc`, `RpcError`, `size`, `Sizing`, `guarded_send` and `GuardedResult`.
 
 ## Events
 

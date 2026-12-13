@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] - 2026-12-13
+
+### Added
+- `preflight --from ADDRESS`: preflight for a public address, with no key.
+- `gasreef size` and `size()`: a gas limit and fee cap that the sponsor approves.
+- `guarded_send()`: send only after a `SPONSORED_OK` prediction, at most once.
+- `gasreef-mcp`: read-only MCP tools `preflight`, `explain`, `size`, `budget` and `watch`.
+- `gasreef audit`: vault against receipts, with record and replay.
+- A static web page for payer lookup, address checks, pool health and proof runs.
+
 ## [0.1.1] - 2026-12-13
 
 ### Fixed

@@ -4,16 +4,18 @@
 
 # Gasreef
 
-Know who pays before you send a Pharos sponsored transaction, and prove who paid after.
+Guard and audit Pharos sponsored transactions: before the send, after it, and against the vault.
 
 [![ci](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml/badge.svg)](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![network](https://img.shields.io/badge/network-Pharos%20Atlantic%20Testnet-18e0f0)](https://atlantic.pharosscan.xyz)
-[![tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)](docs/build.md)
+[![tests](https://img.shields.io/badge/tests-236%20passing-brightgreen)](docs/build.md)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
 
 Gasreef is a Python library and command line tool for Pharos native sponsored transactions (type `0x53`). It predicts the outcome of a request, explains what the chain recorded, and re-verifies recorded runs from chain data.
+
+**Web page:** [musaais.github.io/Gasreef](https://musaais.github.io/Gasreef/) shows who paid for a transaction. It needs no install and no key.
 
 **Demo:** `make demo` replays six boundary scenarios against an in-memory model of the sponsor. It needs no network and no wallet, and it is a model, not the live chain. The live record is in [Proofs](docs/proofs.md).
 
@@ -34,6 +36,10 @@ More in [Fee attribution](docs/fee-attribution.md).
 - **Explain** classifies the receipt from the approval log, balances and sponsor budgets.
 - **Verify** sends boundary scenarios and checks that budgets obey their invariants.
 - **Check-proof** re-reads a recorded run from chain data.
+- **Size** finds a gas limit and fee cap that the sponsor approves.
+- **Guarded send** signs only after a sponsored success is predicted.
+- **Audit** compares the sponsor vault with the receipts, block by block.
+- **MCP server** gives AI agents read-only tools, with no key.
 
 More in [How it works](docs/how-it-works.md).
 
@@ -54,8 +60,8 @@ More in [Architecture](docs/architecture.md).
 
 | Fact | Value |
 |---|---|
-| Version | 0.1.1 |
-| Tests | 92 |
+| Version | 0.2.0 |
+| Tests | 236 |
 | Python | >=3.10 |
 | rlp | >=4.0 |
 | eth-keys | >=0.5 |
@@ -68,6 +74,7 @@ Network: Pharos Atlantic Testnet, chain ID 688689. More in [Build](docs/build.md
 | Do | See |
 |---|---|
 | `make install` | A `.venv` folder with the package |
+| `make try` | A keyless preflight and an explained transaction, read live |
 | `make test` | All tests pass |
 | `make demo` | Six scenarios, each ending in "checks all passed" (model run) |
 | `make check-proof` | A summary line with 0 FAIL, read from the public RPC |
@@ -75,6 +82,8 @@ Network: Pharos Atlantic Testnet, chain ID 688689. More in [Build](docs/build.md
 | `make watch` | Vault level, burn rate and alerts |
 
 The steps above need no account. Accounts for `make verify` are described in [Deployment](docs/deployment.md).
+
+For any address, see [SDK](docs/sdk.md). For agents, see [MCP server](docs/mcp.md).
 
 ## Verified results
 
@@ -102,6 +111,7 @@ Threat model, trust and scope in [Security](docs/security.md).
 
 - Pool monitor for the FaucetSponsor and the TargetedSponsor.
 - More gas samples across reference-app calls.
+- A recorded vault audit over a range of blocks.
 - The concurrent-request scenario from the challenge starter kit.
 - `--json` output for `verify` and `check-proof`.
 - Network profiles for other Pharos networks, including mainnet.
