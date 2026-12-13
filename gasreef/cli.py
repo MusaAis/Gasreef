@@ -1,4 +1,4 @@
-"""Command line interface: doctor, preflight, explain, send."""
+"""Command line interface: doctor, preflight, size, explain, send."""
 import argparse
 import json
 import pathlib
@@ -21,6 +21,7 @@ from .tx import SponsoredTx, sign
 from .challenge import policy_config, remaining_budget
 from .networks import CHALLENGE_SPONSOR, CORE_SPONSOR, WARMUP_SPONSOR
 from .runner import address_of, send_sponsored, snapshot, submit, wait_for_receipt
+from .sizer import size as size_request
 from .verify import default_scenarios, evaluate
 from . import proof as proofmod
 from .events import approval_events
@@ -92,10 +93,14 @@ def _calls(args, sender):
     return [Call(to, args.value, data)]
 
 
-def _print_verdict(v):
-    print(f"outcome: {v.outcome.value}")
-    for r in v.reasons:
+def _print_verdict_lines(outcome, reasons):
+    print(f"outcome: {outcome.value}")
+    for r in reasons:
         print(f"  - {r}")
+
+
+def _print_verdict(v):
+    _print_verdict_lines(v.outcome, v.reasons)
     if v.quota_charge:
         print(f"  quota charge: {phrs(v.quota_charge)}")
 
@@ -167,6 +172,36 @@ def cmd_preflight(args, env):
     print(f"facts: account exists={f.account_exists}  willPay={f.willpay}  allowance remaining={phrs(f.allowance_remaining)}  app call reverts={f.app_call_reverts}")
     _print_verdict(res["verdict"])
     return 0
+
+
+def _gwei(wei) -> str:
+    return "n/a" if wei is None else f"{wei} wei ({wei / 1e9:g} gwei)"
+
+
+def cmd_size(args, env):
+    rpc = make_rpc(args, env)
+    sender = args.from_addr
+    call = _calls(args, sender)[0]
+    sz = size_request(rpc, sender, args.sponsor, call, margin=args.gas_margin, gas=args.gas, max_fee=args.max_fee)
+    if args.json:
+        print(json.dumps(sz.to_dict(), indent=2))
+        return 0 if sz.ok else 2
+    print(f"sender: {sender}   sponsor: {args.sponsor}")
+    if sz.ok:
+        print("sized request:")
+        print(f"  gas limit:       {sz.gas_limit}")
+        print(f"  max fee per gas: {_gwei(sz.max_fee_per_gas)}")
+        print(f"  reservation:     {phrs(sz.reservation_wei)}")
+        print(f"  expected fee:    {phrs(sz.expected_fee_wei)}" + (f" ({sz.expected_gas} gas at the base fee)" if sz.expected_fee_wei is not None else " (base fee unknown)"))
+    else:
+        print("no size recommended: the sponsor does not approve a sized request")
+        print(f"  tried gas limit {sz.tried_gas_limit}, max fee per gas {_gwei(sz.tried_max_fee)}")
+    print(f"at the current flags: gas limit {sz.current_gas}, max fee per gas {_gwei(sz.current_max_fee)}, reservation {phrs(sz.current_reservation_wei)}")
+    print(f"sponsor decision: {sz.decision or 'willPay'}")
+    _print_verdict_lines(sz.outcome, sz.reasons)
+    for n in sz.notes:
+        print(f"note: {n}")
+    return 0 if sz.ok else 2
 
 
 def cmd_probe(args, env):
@@ -444,14 +479,16 @@ def main(argv=None):
     p.add_argument("--rpc", choices=["public", "env"], default="public", help="public RPC, or GASREEF_RPC_URL from .env")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    def tx_args(sp, who="key"):
-        """who: "key" (--key only) or "either" (--key or --from, exclusive)."""
+    def tx_args(sp, who="key", sizing=False):
+        """who: "key" (--key only), "either" (--key or --from, exclusive) or "from" (--from, required)."""
         if who == "key":
             sp.add_argument("--key", choices=["DEV", "A", "B", "C"], default=None, help="wallet label in .env (default DEV)")
-        else:
+        elif who == "either":
             g = sp.add_mutually_exclusive_group()
             g.add_argument("--key", choices=["DEV", "A", "B", "C"], default=None, help="wallet label in .env (default DEV)")
             g.add_argument("--from", dest="from_addr", type=address_arg, metavar="ADDRESS", help="public sender address; no key is read")
+        else:
+            sp.add_argument("--from", dest="from_addr", type=address_arg, metavar="ADDRESS", required=True, help="public sender address; no key is read")
         sp.add_argument("--sponsor", type=sponsor_arg, default="warmup", help="warmup, core, challenge or a 0x address")
         sp.add_argument("--to", help="target address (default: the sender, a self-send)")
         sp.add_argument("--data", help="call data as 0x hex")
@@ -459,13 +496,18 @@ def main(argv=None):
         sp.add_argument("--app-run", type=int, help="call the reference app's run(uint256) with this value")
         sp.add_argument("--gas", type=int, default=100000)
         sp.add_argument("--max-fee", type=int, default=10**9)
-        sp.add_argument("--auto-gas", action="store_true", help="set the gas limit from the node estimate and measured gas for this sponsor")
+        if not sizing:
+            sp.add_argument("--auto-gas", action="store_true", help="set the gas limit from the node estimate and measured gas for this sponsor")
         sp.add_argument("--gas-margin", type=float, default=1.2)
 
     sub.add_parser("doctor", help="check the RPC, wallets and activation")
     sp = sub.add_parser("preflight", help="predict the outcome without sending")
     tx_args(sp, "either")
     sp.add_argument("--json", action="store_true")
+    szp = sub.add_parser("size", help="size the gas limit and fee cap for one call; sends nothing")
+    tx_args(szp, "from", sizing=True)
+    szp.set_defaults(sponsor=CHALLENGE_SPONSOR)
+    szp.add_argument("--json", action="store_true")
     spr = sub.add_parser("probe", help="ask a sponsor's willPay about many request variants (no quota used)")
     spr.add_argument("--key", choices=["DEV", "A", "B", "C"], default="A")
     spr.add_argument("--sponsor", type=sponsor_arg, default="core", help="warmup, core, challenge or a 0x address")
@@ -510,7 +552,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     env = load_env()
     try:
-        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "check-proof": cmd_check_proof, "gas": cmd_gas, "watch": cmd_watch, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
+        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "size": cmd_size, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "check-proof": cmd_check_proof, "gas": cmd_gas, "watch": cmd_watch, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
     except RpcError as e:
         print(f"RPC error: {e}")
         return 1
