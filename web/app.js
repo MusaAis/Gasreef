@@ -2,21 +2,28 @@ import { explain, payer } from "./core.js";
 import { check, pool } from "./check.js";
 const $ = id => document.getElementById(id);
 const EXPLORER = "https://atlantic.pharosscan.xyz/tx/";
-let queue = Promise.resolve(), proof, run = 0;
+let proof, run = 0;
 
-function call(method, params) {
-  const next = queue.then(async () => {
-    await new Promise(r => setTimeout(r, 500));
-    const res = await fetch($("rpc").value, {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    });
-    const j = await res.json();
-    if (j.error) throw new Error(j.error.message);
-    return j.result;
+let tokens = 8, last = Date.now();
+async function slot() {
+  for (;;) {
+    const now = Date.now();
+    tokens = Math.min(8, tokens + (now - last) * 0.0015);
+    last = now;
+    if (tokens >= 1) { tokens--; return; }
+    await new Promise(r => setTimeout(r, (1 - tokens) / 0.0015));
+  }
+}
+
+async function call(method, params) {
+  await slot();
+  const res = await fetch($("rpc").value, {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
-  queue = next.catch(() => {});
-  return next;
+  const j = await res.json();
+  if (j.error) throw new Error(j.error.message);
+  return j.result;
 }
 
 const phrs = w => {
@@ -58,7 +65,7 @@ $("predict").onclick = () => guarded("predict", "check-status", async () => {
 
 function showPool(p, source) {
   list("pool-facts", { "Locked balance": phrs(p.locked),
-    "Gas-price cap": p.cap === null ? "Unknown" : `${p.cap} wei`,
+    "Gas-price cap": p.cap === null ? "Unknown" : `${Number(p.cap) / 1e9} gwei`,
     "Pending exit": phrs(p.exit),
     "Paused": p.paused === null ? "Unknown" : p.paused ? "Yes" : "No" });
   $("pool-status").textContent = source;
@@ -102,6 +109,8 @@ function recorded(s) {
 async function lookup(hash) {
   const mine = ++run;
   $("result").hidden = true;
+  $("go").disabled = true;
+  for (const b of $("samples").children) b.ariaPressed = String(b.dataset.hash === hash);
   $("status").textContent = "Reading the chain.";
   try {
     if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) throw new Error("Enter 0x and 64 hex characters.");
@@ -110,8 +119,10 @@ async function lookup(hash) {
     if (mine !== run) return;
     show(r, hash, "Live from the RPC");
     $("status").textContent = "";
+    $("go").disabled = false;
   } catch (err) {
     if (mine !== run) return;
+    $("go").disabled = false;
     $("status").textContent = `Live read failed: ${err.message}`;
     const s = proof?.scenarios.find(x => x.tx.hash === hash);
     if (s) recorded(s);
@@ -125,12 +136,15 @@ fetch("./proof.json").then(r => r.json()).then(p => {
   proof = p;
   for (const s of p.scenarios) {
     const pick = () => { $("hash").value = s.tx.hash; lookup(s.tx.hash);
-      $("who").scrollIntoView(); };
-    const b = Object.assign(document.createElement("button"), { textContent: s.id, onclick: pick });
+    };
+    const b = Object.assign(document.createElement("button"),
+      { textContent: NAMES[s.id] || s.id, onclick: pick });
+    b.dataset.hash = s.tx.hash;
     $("samples").append(b);
     const li = document.createElement("li");
     const add = (tag, text) => li.appendChild(
       Object.assign(document.createElement(tag), { textContent: text }));
+    li.dataset.who = payer(s.observed);
     add("h3", s.title);
     add("p", `Predicted ${s.predicted}`);
     add("p", `Observed ${s.observed}`);
@@ -138,3 +152,21 @@ fetch("./proof.json").then(r => r.json()).then(p => {
     $("runs").append(li);
   }
 }).catch(() => { $("status").textContent = "Recorded data did not load."; });
+
+const NAMES = { "c-spoof": "Identity spoof", "a-value": "Sends value", "a-gascap": "Over gas cap",
+  "a-selector": "Wrong function", "a-revert": "App reverts", "b-control": "Approved call" };
+
+const views = [...document.querySelectorAll(".view")];
+let poolSeen = false;
+function view() {
+  const id = views.find(v => `#${v.id}` === location.hash)?.id || "who";
+  for (const v of views) v.classList.toggle("on", v.id === id);
+  for (const a of document.querySelectorAll("nav a"))
+    a.hash === `#${id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  scrollTo(0, 0);
+  if (id === "pool" && !poolSeen) { poolSeen = true; $("read-pool").click(); }
+}
+addEventListener("hashchange", view);
+view();
+
+$("sample-address").onclick = () => { $("address").value = "0xa948284A74a00613aa3cF1F33FEE3b359047f61C"; };

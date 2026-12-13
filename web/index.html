@@ -2,37 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030b24">
 <title>Gasreef: who paid for a transaction</title>
 <link rel="icon" href="./logo.png">
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.js"></script>
 </head>
 <body>
-<header><nav>
+<header>
   <a class="brand" href="#who"><img src="./logo.png" alt="">Gasreef</a>
+  <a class="gh" href="https://github.com/MusaAis/Gasreef">GitHub</a>
+</header>
+<nav aria-label="Views">
   <a href="#who">Who paid</a>
-  <a href="#check">Check address</a>
-  <a href="#pool">Pool health</a>
-  <a href="#proof">Proof runs</a>
-  <a href="#method">Method</a>
-  <a href="https://github.com/MusaAis/Gasreef">GitHub</a>
-</nav></header>
+  <a href="#check">Check</a>
+  <a href="#pool">Pool</a>
+  <a href="#proof">Proof</a>
+</nav>
 <main>
-<section id="who">
+<section id="who" class="view">
   <h1>Who paid for this transaction?</h1>
-  <p>Paste a transaction hash from Pharos Atlantic Testnet. No wallet or key is needed.</p>
+  <p>Sponsored does not always mean free. Paste a hash from Pharos Atlantic Testnet.</p>
   <div class="ask">
-    <input id="hash" aria-label="Transaction hash" placeholder="0x…" spellcheck="false">
+    <input id="hash" aria-label="Transaction hash" placeholder="Transaction hash, 0x…" spellcheck="false" autocomplete="off">
     <button id="go">Check payer</button>
   </div>
-  <div id="samples" aria-label="Recorded sample transactions"></div>
+  <p class="hint">Or try a recorded case</p>
+  <div id="samples" class="chips"></div>
   <p id="status" role="status"></p>
-  <article id="result" hidden>
-    <p id="source"></p>
-    <div class="split" aria-hidden="true"><span class="s">Sponsor</span><span class="u">Sender</span></div>
+  <article id="result" class="card" hidden>
+    <div class="split" aria-hidden="true"><span class="s">Sponsor</span><i></i><span class="u">Sender</span></div>
     <h2 id="headline"></h2>
-    <code id="outcome"></code>
+    <p><code id="outcome"></code> <small id="source"></small></p>
     <p id="reason"></p>
     <dl id="facts"></dl>
     <a id="link">Open in explorer</a>
@@ -41,35 +43,32 @@
     <input id="rpc" aria-label="RPC URL" value="https://atlantic.dplabs-internal.com">
   </details>
 </section>
-<section id="check">
-  <h2>Check an address</h2>
-  <p>Predicts a sponsored <code>run(n)</code> call with read-only requests. Gas limit 150000, maxFeePerGas 1 gwei.</p>
+<section id="check" class="view">
+  <h1>Will the sponsor pay?</h1>
+  <p>Predicts a sponsored <code>run(n)</code> call. Nothing is sent. Gas limit 150000 at 1 gwei.</p>
   <div class="ask">
-    <input id="address" aria-label="Sender address" placeholder="0x… address" spellcheck="false">
-    <input id="n" aria-label="Value of n" type="number" min="0" step="1" value="1">
+    <input id="address" aria-label="Sender address" placeholder="Sender address, 0x…" spellcheck="false" autocomplete="off">
+    <label class="n">n <input id="n" type="number" min="0" step="1" value="1"></label>
     <button id="predict">Predict outcome</button>
   </div>
+  <div class="chips"><button id="sample-address">Use a sample address</button></div>
   <p id="check-status" role="status"></p>
-  <dl id="check-facts"></dl>
+  <dl id="check-facts" class="card"></dl>
 </section>
-<section id="pool">
-  <h2>Pool health</h2>
-  <p>Reads the sponsor vault and the paused flag.</p>
+<section id="pool" class="view">
+  <h1>Is the pool healthy?</h1>
+  <p>The sponsor vault and paused flag, read from the chain.</p>
   <button id="read-pool">Read pool</button>
   <p id="pool-status" role="status"></p>
-  <dl id="pool-facts"></dl>
+  <dl id="pool-facts" class="card"></dl>
 </section>
-<section id="proof">
-  <h2>Proof runs</h2>
-  <p>Recorded scenarios with the prediction, the observed outcome and the transaction.</p>
+<section id="proof" class="view">
+  <h1>Predicted, then observed</h1>
+  <p>Six recorded transactions, each with its explorer link.</p>
   <ul id="runs"></ul>
-</section>
-<section id="method">
-  <h2>Method</h2>
-  <p>A sponsor approval log shows that the sponsor paid.</p>
-  <p>Without that log, the sender paid only if its balance fell by exactly the fee.</p>
-  <p>The receipt's payer field names the sponsor even after a decline. It is not used as proof.</p>
-  <p>Any other case reads as <code>UNKNOWN</code>.</p>
+  <h2>How the payer is decided</h2>
+  <p>A sponsor approval log shows that the sponsor paid. Without it, the sender paid only if its balance fell by exactly the fee.</p>
+  <p>The receipt's payer field names the sponsor even after a decline, so it is not proof. Any other case reads as <code>UNKNOWN</code>.</p>
 </section>
 </main>
 </body>
