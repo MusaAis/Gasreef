@@ -16,6 +16,7 @@ dev = ["pytest>=7"]
 
 [project.scripts]
 gasreef = "gasreef.cli:main"
+gasreef-mcp = "gasreef.mcp_server:main"
 
 [tool.setuptools]
 packages = ["gasreef"]
