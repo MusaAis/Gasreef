@@ -8,6 +8,7 @@ from gasreef.abi import WILLPAY_SELECTOR
 from gasreef.challenge import QUOTA_RESERVED_TOPIC, VAULT_STATUS
 from gasreef.networks import APP_RUN_SELECTOR, CHAIN_ID, CHALLENGE_SPONSOR, REFERENCE_APP, REGISTRY
 from gasreef.probe import run_data
+from gasreef.replay import Recorder, Replayer, ReplayError, check_fixed
 from gasreef.rpc import Rpc
 from gasreef.runner import address_of
 from gasreef.tx import SponsoredTx, sign
@@ -263,3 +264,40 @@ def test_wrong_chain_is_refused(chain, monkeypatch):
     monkeypatch.setattr(chain, "handle", lambda m, p: "0x1" if m == "eth_chainId" else real(m, p))
     with pytest.raises(A.AuditError):
         run_audit(chain, blocks=[1001])
+
+
+# ---- command line, record and replay
+
+
+@pytest.mark.parametrize("method,params", [
+    ("eth_getBalance", [OTHER, "latest"]),
+    ("eth_call", [{"to": OTHER}, "pending"]),
+    ("eth_call", [{"to": OTHER}]),
+    ("eth_getLogs", [{"address": OTHER}]),
+    ("eth_blockNumber", []),
+    ("eth_sendRawTransaction", ["0x00"]),
+])
+def test_recorder_refuses_moving_and_write_requests(method, params):
+    sent = []
+    rec = Recorder(lambda *a: sent.append(a))
+    with pytest.raises(ReplayError):
+        Rpc("http://fake", transport=rec, sleep=lambda s: None).call(method, params)
+    assert not sent
+    with pytest.raises(ReplayError):
+        check_fixed(method, params)
+
+
+def test_network_errors_and_retries_replay_in_order(tmp_path):
+    answers = iter([OSError(), (429, ""), (200, '{"result":"0x1"}'), (502, "<html>")])
+
+    def flaky(url, body, timeout):
+        a = next(answers)
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+    rec = Recorder(flaky)
+    assert Rpc("u", transport=rec, sleep=lambda s: None).call("eth_chainId") == "0x1"
+    rec.save(tmp_path, {})
+    again = Rpc("replay", transport=Replayer(tmp_path), sleep=lambda s: None)
+    assert again.call("eth_chainId") == "0x1" and again.requests == 3
