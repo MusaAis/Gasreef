@@ -1,7 +1,9 @@
 import argparse
 import json
 import os
+import pathlib
 import socket
+import sys
 
 import pytest
 
@@ -17,6 +19,9 @@ from gasreef.runner import address_of
 from gasreef.tx import SponsoredTx, sign
 
 from fake_chain import FakeChain, W
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "scripts"))
+import record_audit  # noqa: E402
 
 SPONSOR = CHALLENGE_SPONSOR.lower()
 OTHER = "0x" + "77" * 20
@@ -387,6 +392,28 @@ def test_network_errors_and_retries_replay_in_order(tmp_path):
     rec.save(tmp_path, {})
     again = Rpc("replay", transport=Replayer(tmp_path), sleep=lambda s: None)
     assert again.call("eth_chainId") == "0x1" and again.requests == 3
+
+
+def test_record_script_records_and_replays(chain, tmp_path, capsys):
+    hashes = [chain.send_call("B")[0], chain.send_call("C")[0], chain.send_call("A", arg=0)[0]]
+    proof = tmp_path / "run.json"
+    proof.write_text(json.dumps({"sponsor": CHALLENGE_SPONSOR, "scenarios": [{"tx": {"hash": h}} for h in hashes]}))
+    out = tmp_path / "audit"
+    assert record_audit.main(["--proof", str(proof), "--out", str(out)], transport=chain.transport) == 0
+    printed = capsys.readouterr().out
+    assert "replay: identical" in printed and printed.count("MATCHED") == 3
+    assert json.loads((out / "report.json").read_text())["all_matched"]
+    assert set(chain.calls) - {"eth_sendRawTransaction"} <= {
+        "eth_chainId", "eth_getBlockByNumber", "eth_getLogs", "eth_call", "eth_getTransactionReceipt", "eth_getBalance"}
+
+
+def test_record_script_reports_a_failed_record(tmp_path, chain, monkeypatch, capsys):
+    proof = tmp_path / "run.json"
+    proof.write_text(json.dumps({"sponsor": CHALLENGE_SPONSOR, "scenarios": [{"tx": {"hash": "0x" + "11" * 32}}]}))
+    real = chain.handle
+    monkeypatch.setattr(chain, "handle", lambda m, p: "0x1" if m == "eth_chainId" else real(m, p))
+    assert record_audit.main(["--proof", str(proof), "--out", str(tmp_path / "x")], transport=chain.transport) == 2
+    assert not (tmp_path / "x").exists()
 
 
 def test_module_entry_point(tmp_path, monkeypatch, capsys):
