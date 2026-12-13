@@ -1,0 +1,211 @@
+{
+ "sender": "0x1111111111111111111111111111111111111111",
+ "data": "a444f5e90000000000000000000000000000000000000000000000000000000000000001",
+ "encoded": "0x1e0cf379000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a82310000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+ "cases": [
+  {
+   "name": "approved",
+   "facts": {
+    "account_exists": true,
+    "willpay": 1,
+    "charge": 150000000000000,
+    "allowance_remaining": 10000000000000000,
+    "app_call_reverts": false,
+    "decision": "Approved",
+    "max_fee": 1000000000,
+    "vault_cap": 20000000000,
+    "gas_limit": 150000,
+    "estimated_gas": 40000,
+    "measured_gas": 34266
+   },
+   "outcome": "SPONSORED_OK"
+  },
+  {
+   "name": "no_account",
+   "facts": {
+    "account_exists": false,
+    "willpay": 1,
+    "charge": 150000000000000,
+    "allowance_remaining": 10000000000000000,
+    "app_call_reverts": false,
+    "decision": "Approved",
+    "max_fee": 1000000000,
+    "vault_cap": 20000000000,
+    "gas_limit": 150000,
+    "estimated_gas": 40000,
+    "measured_gas": 34266
+   },
+   "outcome": "REJECTED_PRE_INCLUSION"
+  },
+  {
+   "name": "at_cap",
+   "facts": {
+    "account_exists": true,
+    "willpay": 1,
+    "charge": 150000000000000,
+    "allowance_remaining": 10000000000000000,
+    "app_call_reverts": false,
+    "decision": "Approved",
+    "max_fee": 1000000000,
+    "vault_cap": 1000000000,
+    "gas_limit": 150000,
+    "estimated_gas": 40000,
+    "measured_gas": 34266
+   },
+   "outcome": "SPONSORED_OK"
+  },
+  {
+   "name": "over_cap",
+   "facts": {
+    "account_exists": true,
+    "willpay": 1,
+    "charge": 150000000000000,
+    "allowance_remaining": 10000000000000000,
+    "app_call_reverts": false,
+    "decision": "Approved",
+    "max_fee": 1000000000,
+    "vault_cap": 999999999,
+    "gas_limit": 150000,
+    "estimated_gas": 40000,
+    "measured_gas": 34266
+   },
+   "outcome": "REJECTED_PRE_INCLUSION"
+  },
+  {
+   "name": "declined",
+   "facts": {
+    "account_exists": true,
+    "willpay": 1,
+    "charge": 150000000000000,
+    "allowance_remaining": 10000000000000000,
+    "app_call_reverts": false,
+    "decision": "InsufficientBudget",
+    "max_fee": 1000000000,
+    "vault_cap": 20000000000,
+    "gas_limit": 150000,
+    "estimated_gas": 40000,
+    "measured_gas": 34266
+   },
+   "outcome": "REJECTED_BY_SPONSOR"
+  },
+  {
+   "name": "budget_exact",
+   "facts": {
+    "account_exists": true,
+    "willpay": 1,
+    "charge": 150000000000000,
+    "allowance_remaining": 150000000000000,
+    "app_call_reverts": false,
+    "decision": "Approved",
+    "max_fee": 1000000000,
+    "vault_cap": 20000000000,
+    "gas_limit": 150000,
+    "estimated_gas": 40000,
+    "measured_gas": 34266
+   },
+   "outcome": "SPONSORED_OK"
+  },
+  {
+   "name": "budget_short",
+   "facts": {
+    "account_exists": true,
+    "willpay": 1,
+    "charge": 150000000000000,
+    "allowance_remaining": 149999999999999,
+    "app_call_reverts": false,
+    "decision": "Approved",
+    "max_fee": 1000000000,
+    "vault_cap": 20000000000,
+    "gas_limit": 150000,
+    "estimated_gas": 40000,
+    "measured_gas": 34266
+   },
+   "outcome": "REJECTED_BY_SPONSOR"
+  },
+  {
+   "name": "unknown",
+   "facts": {
+    "account_exists": true,
+    "willpay": null,
+    "charge": 150000000000000,
+    "allowance_remaining": 10000000000000000,
+    "app_call_reverts": false,
+    "decision": null,
+    "max_fee": 1000000000,
+    "vault_cap": 20000000000,
+    "gas_limit": 150000,
+    "estimated_gas": 40000,
+    "measured_gas": 34266
+   },
+   "outcome": "UNKNOWN"
+  },
+  {
+   "name": "willpay_zero",
+   "facts": {
+    "account_exists": true,
+    "willpay": 0,
+    "charge": 150000000000000,
+    "allowance_remaining": 10000000000000000,
+    "app_call_reverts": false,
+    "decision": null,
+    "max_fee": 1000000000,
+    "vault_cap": 20000000000,
+    "gas_limit": 150000,
+    "estimated_gas": 40000,
+    "measured_gas": 34266
+   },
+   "outcome": "REJECTED_BY_SPONSOR"
+  },
+  {
+   "name": "low_gas",
+   "facts": {
+    "account_exists": true,
+    "willpay": 1,
+    "charge": 150000000000000,
+    "allowance_remaining": 10000000000000000,
+    "app_call_reverts": false,
+    "decision": "Approved",
+    "max_fee": 1000000000,
+    "vault_cap": 20000000000,
+    "gas_limit": 150000,
+    "estimated_gas": 150001,
+    "measured_gas": 34266
+   },
+   "outcome": "APP_REVERT_QUOTA_BURNED"
+  },
+  {
+   "name": "under_measured",
+   "facts": {
+    "account_exists": true,
+    "willpay": 1,
+    "charge": 150000000000000,
+    "allowance_remaining": 10000000000000000,
+    "app_call_reverts": false,
+    "decision": "Approved",
+    "max_fee": 1000000000,
+    "vault_cap": 20000000000,
+    "gas_limit": 150000,
+    "estimated_gas": null,
+    "measured_gas": 150001
+   },
+   "outcome": "APP_REVERT_QUOTA_BURNED"
+  },
+  {
+   "name": "reverts",
+   "facts": {
+    "account_exists": true,
+    "willpay": 1,
+    "charge": 150000000000000,
+    "allowance_remaining": 10000000000000000,
+    "app_call_reverts": true,
+    "decision": "Approved",
+    "max_fee": 1000000000,
+    "vault_cap": 20000000000,
+    "gas_limit": 150000,
+    "estimated_gas": 40000,
+    "measured_gas": 34266
+   },
+   "outcome": "APP_REVERT_QUOTA_BURNED"
+  }
+ ]
+}
