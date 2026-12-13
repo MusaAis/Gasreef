@@ -1,14 +1,17 @@
+import argparse
 import json
 import os
+import socket
 
 import pytest
 
 from gasreef import audit as A
+from gasreef import audit_cli
 from gasreef.abi import WILLPAY_SELECTOR
 from gasreef.challenge import QUOTA_RESERVED_TOPIC, VAULT_STATUS
 from gasreef.networks import APP_RUN_SELECTOR, CHAIN_ID, CHALLENGE_SPONSOR, REFERENCE_APP, REGISTRY
 from gasreef.probe import run_data
-from gasreef.replay import Recorder, Replayer, ReplayError, check_fixed
+from gasreef.replay import RECORD_FILE, Recorder, Replayer, ReplayError, ReplayMiss, check_fixed
 from gasreef.rpc import Rpc
 from gasreef.runner import address_of
 from gasreef.tx import SponsoredTx, sign
@@ -269,6 +272,89 @@ def test_wrong_chain_is_refused(chain, monkeypatch):
 # ---- command line, record and replay
 
 
+def parse(argv):
+    p = argparse.ArgumentParser()
+    audit_cli.register(p.add_subparsers(dest="cmd"))
+    return p.parse_args(["audit"] + argv)
+
+
+def cli(argv, chain=None, env=None):
+    return audit_cli.run(parse(argv), env or {}, transport=chain.transport if chain else None)
+
+
+@pytest.fixture(autouse=True)
+def fast(monkeypatch):
+    monkeypatch.setattr(audit_cli, "MAX_RPS", 10**9)
+
+
+@pytest.fixture
+def offline(monkeypatch):
+    def refuse(*a, **k):
+        raise AssertionError("network used")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+
+
+def test_exit_codes(chain, capsys):
+    h, block = chain.send_call("B")
+    assert cli(["--tx", h], chain) == 0 and "result: all matched" in capsys.readouterr().out
+    chain.move_vault(block, -1)
+    assert cli(["--blocks", str(block), "--json"], chain) == 1
+    assert json.loads(capsys.readouterr().out)["blocks"][0]["verdict"] == A.UNEXPLAINED
+
+
+@pytest.mark.parametrize("argv", [[], ["--from-block", "5"], ["--from-block", "9", "--to-block", "5"]])
+def test_usage_errors_return_2(chain, argv, capsys):
+    assert cli(argv, chain) == 2 and "audit:" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("argv", [["--blocks", "0"], ["--tx", "0x12"], ["--record", "a", "--replay", "b"]])
+def test_parser_rejects_bad_values(argv):
+    with pytest.raises(SystemExit) as e:
+        parse(argv)
+    assert e.value.code == 2
+
+
+def test_record_then_replay_is_identical_without_network(chain, tmp_path, capsys, offline):
+    ok, block = chain.send_call("B")
+    declined, _ = chain.send_call("C")
+    url = "https://node.example/v1/SECRETKEY"
+    chain.broken = lambda m, p: m == "eth_getBalance"  # its error text echoes the URL
+    d = str(tmp_path / "rec")
+    args = ["--tx", f"{ok},{declined}", "--record", d, "--json"]
+    ns = parse(args)
+    ns.rpc = "env"
+    assert audit_cli.run(ns, {"GASREEF_RPC_URL": url}, transport=chain.transport) == 1
+    live = capsys.readouterr().out
+    text = (tmp_path / "rec" / RECORD_FILE).read_text()
+    assert "SECRETKEY" not in text and "node.example" not in text and "<url>" in text
+    assert cli(["--replay", d, "--json"]) == 1
+    assert capsys.readouterr().out == live
+
+
+def test_replay_miss_is_an_error(chain, tmp_path, capsys, offline):
+    h, block = chain.send_call("B")
+    d = str(tmp_path)
+    assert cli(["--blocks", str(block), "--record", d], chain) == 0
+    capsys.readouterr()
+    assert cli(["--replay", d, "--blocks", str(block + 1)]) == 2
+    out = capsys.readouterr()
+    assert out.out == "" and "no answer" in out.err
+    with pytest.raises(ReplayMiss):
+        Rpc("replay", transport=Replayer(d), sleep=lambda s: None).call("eth_getBalance", [OTHER, "0x1"])
+
+
+def test_missing_or_broken_record_returns_2(tmp_path, capsys):
+    assert cli(["--replay", str(tmp_path)]) == 2
+    (tmp_path / RECORD_FILE).write_text("{}")
+    assert cli(["--replay", str(tmp_path)]) == 2
+    assert "cannot read the record" in capsys.readouterr().err
+    Recorder().save(tmp_path, {})
+    assert cli(["--replay", str(tmp_path)]) == 2
+    assert "holds no request" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("method,params", [
     ("eth_getBalance", [OTHER, "latest"]),
     ("eth_call", [{"to": OTHER}, "pending"]),
@@ -301,3 +387,8 @@ def test_network_errors_and_retries_replay_in_order(tmp_path):
     rec.save(tmp_path, {})
     again = Rpc("replay", transport=Replayer(tmp_path), sleep=lambda s: None)
     assert again.call("eth_chainId") == "0x1" and again.requests == 3
+
+
+def test_module_entry_point(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert audit_cli.main(["--replay", str(tmp_path)]) == 2
