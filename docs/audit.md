@@ -7,22 +7,22 @@ The audit answers one question: does the sponsor's vault agree with the receipts
 Audit a block range:
 
 ```sh
-python -m gasreef.audit_cli \
+gasreef audit \
   --from-block 34433826 --to-block 34433911
 ```
 
 Audit chosen transactions or blocks, for example a decline. `TX` holds a transaction hash.
 
 ```sh
-python -m gasreef.audit_cli --tx "$TX"
-python -m gasreef.audit_cli --blocks 34433894 --json
+gasreef audit --tx "$TX"
+gasreef audit --blocks 34433894 --json
 ```
 
 Save the RPC answers, then repeat the audit from that record alone:
 
 ```sh
-python -m gasreef.audit_cli --tx "$TX" --record saved
-python -m gasreef.audit_cli --replay saved
+gasreef audit --tx "$TX" --record saved
+gasreef audit --replay saved
 ```
 
 `python scripts/record_audit.py` records the six transactions of the [recorded run](proofs.md). It then replays them with connections blocked and compares both outputs byte for byte.

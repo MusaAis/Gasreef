@@ -8,6 +8,7 @@ import time
 
 from eth_keys import keys
 
+from . import audit_cli
 from . import __version__
 from .abi import ALLOWANCE_OF_SELECTOR, Call, addr_word, parse_words
 from .decide import Outcome, matches
@@ -549,10 +550,12 @@ def main(argv=None):
     ss.add_argument("--yes", action="store_true", help="actually broadcast")
     ss.add_argument("--force", action="store_true", help="send even if preflight predicts failure")
 
+    audit_cli.register(sub)
+
     args = p.parse_args(argv)
     env = load_env()
     try:
-        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "size": cmd_size, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "check-proof": cmd_check_proof, "gas": cmd_gas, "watch": cmd_watch, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send}[args.cmd](args, env)
+        return {"doctor": cmd_doctor, "preflight": cmd_preflight, "size": cmd_size, "probe": cmd_probe, "budget": cmd_budget, "scan": cmd_scan, "check-proof": cmd_check_proof, "gas": cmd_gas, "watch": cmd_watch, "verify": cmd_verify, "explain": cmd_explain, "send": cmd_send, "audit": audit_cli.run}[args.cmd](args, env)
     except RpcError as e:
         print(f"RPC error: {e}")
         return 1
