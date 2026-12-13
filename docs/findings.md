@@ -33,4 +33,8 @@ The [sponsored transaction proposal](https://github.com/PharosNetwork/pharos-pro
 
 On Atlantic, the four declines in the table above are in blocks, with status `0x0`, and each sender paid gas. A client cannot assume that a decline is free.
 
+## The vault agrees with the receipts
+
+A vault audit of the same six transactions returns `MATCHED` for all six blocks. Fees owed and vault change are both 0.000068499 PROS. Quota reserved is 0.000300000 PROS, 4.38 times the fees. The result is in [`report.json`](../proof/audit/report.json).
+
 See [Vault audit](audit.md), [Fee attribution](fee-attribution.md) and the [documentation index](README.md).

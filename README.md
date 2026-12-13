@@ -93,6 +93,7 @@ For any address, see [SDK](docs/sdk.md). For agents, see [MCP server](docs/mcp.m
 | 2026-12-12 | Re-verification of that run: 0 failures | Public RPC | 84 checks | commit `db125f9` |
 | 2026-12-12 | Automatic gas limit sponsored, status 1 | Atlantic Testnet | 1 transaction | commit `2c86ae8` |
 | 2026-12-12 | Measured gas receipts re-read: all match | Public RPC | 7 receipts | commit `2c86ae8` |
+| 2026-12-13 | Vault audit of the recorded run: 6 of 6 blocks matched | Public RPC | 6 transactions | 0.2.0 |
 
 Transaction hashes and the ledger are in [Proofs](docs/proofs.md).
 

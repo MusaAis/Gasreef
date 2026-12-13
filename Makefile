@@ -3,7 +3,7 @@ BIN := $(VENV)/bin
 RPC ?= public
 PROOF ?= proof/run-20261211T174630Z.json
 
-.PHONY: try size audit-record install test demo check-proof gas watch budget verify verify-broadcast scan docs-check
+.PHONY: audit-replay try size audit-record install test demo check-proof gas watch budget verify verify-broadcast scan docs-check
 
 install:
 	python3 -m venv $(VENV)
@@ -52,3 +52,6 @@ size:
 
 audit-record:
 	$(BIN)/python scripts/record_audit.py --rpc $(RPC)
+
+audit-replay:
+	$(BIN)/gasreef audit --replay proof/audit
