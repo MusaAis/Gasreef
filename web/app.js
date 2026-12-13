@@ -23,7 +23,7 @@ const phrs = w => {
   if (w === null) return "Unknown";
   const a = w < 0n ? -w : w;
   const f = (a % 10n ** 18n).toString().padStart(18, "0").replace(/0+$/, "");
-  return `${w < 0n ? "-" : ""}${a / 10n ** 18n}${f && "." + f} PHRS`;
+  return `${w < 0n ? "-" : ""}${a / 10n ** 18n}${f && "." + f} PROS`;
 };
 
 function list(id, rows) {
