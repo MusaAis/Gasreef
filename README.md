@@ -15,7 +15,7 @@ Guard and audit Pharos sponsored transactions: before the send, after it, and ag
 
 Gasreef is a Python library and command line tool for Pharos native sponsored transactions (type `0x53`). It predicts the outcome of a request, explains what the chain recorded, and re-verifies recorded runs from chain data.
 
-**Web page:** [musaais.github.io/Gasreef](https://musaais.github.io/Gasreef/) shows who paid for a transaction. It needs no install and no key.
+**Web page:** [gasreef.vercel.app](https://gasreef.vercel.app/) shows who paid for a transaction. It needs no install and no key.
 
 **Demo:** `make demo` replays six boundary scenarios against an in-memory model of the sponsor. It needs no network and no wallet, and it is a model, not the live chain. The live record is in [Proofs](docs/proofs.md).
 

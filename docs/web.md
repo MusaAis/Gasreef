@@ -1,6 +1,7 @@
 # Web page
 
 The page in [`web/`](../web/) is static and read-only. It takes no key and signs nothing.
+It is served at [gasreef.vercel.app](https://gasreef.vercel.app/).
 
 ## Who paid
 
@@ -10,8 +11,9 @@ A failed live read shows recorded data for sample transactions, labelled as reco
 
 ## Check an address
 
-The page sends the same read-only calls as [`preflight`](../gasreef/preflight.py).
+The page uses read-only calls like [`preflight`](../gasreef/preflight.py).
 It predicts one `run(n)` call on ChallengeSponsor with a fixed gas limit and fee.
+It does not run the vault or signed-field simulation checks. Use the command line for those.
 
 ## Pool health
 
