@@ -11,5 +11,6 @@ Plans only. Nothing on this page is shipped.
 - More boundary scenarios and more than one reference app in the recorded run.
 - Replay of each prediction against the sponsor's state at the recorded pre-send block inside `check-proof`.
 - A gas table that updates from new receipts.
+- Parallel-safety analysis: find sponsor storage slots that force transactions to run one after another.
 
 See the shipped features in [State](STATE.md).

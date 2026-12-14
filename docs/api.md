@@ -17,7 +17,7 @@ The global option `--rpc public|env` selects the public RPC or `GASREEF_RPC_URL`
 | `verify` | `--broadcast --only --gas --max-fee --force --out --proof-md` | Run the boundary scenarios | 0 passed, 1 nothing run, 2 a check failed |
 | `check-proof` | `FILES --no-history --json` | Re-verify a recorded run | 0, 1 no file, 2 a check failed |
 | `gas` | `--margin --no-verify` | Measured gas and recommended limit | 0, 2 a receipt differs |
-| `watch` | `--sponsor --window --gas --max-fee --account --min-calls --min-vault --allow-empty --json` | Pool monitor | 0, 1 alert |
+| `watch` | `--sponsor --window --gas --max-fee --account --min-calls --min-vault --gas-units --allow-empty --json` | Vault status, budgets and burn rate | 0 OK, 2 WARN, 3 BLOCKED, 4 could not read |
 | `scan` | none | Secret scan of tracked files | 0, 2 hit |
 
 `--key` and `--from` exclude each other. `size` defaults `--sponsor` to `challenge`.
@@ -57,6 +57,9 @@ A custom address needs ChallengeSponsor-style views. `verify` covers the Challen
 | `guard` | `guarded_send(rpc, key, sponsor, call, gas, max_fee, wait_seconds)` | Preflight, then send at most once | library |
 | `mcp_server` | `serve(lines, out, rpc)`, `handle_line(line, rpc)` | MCP over stdio | `gasreef-mcp` |
 | `audit` | `audit(rpc, sponsor, from_block, to_block, txs, blocks)` | Reconcile block by block | `audit` |
+| `watch` | `evaluate(report, min_vault_wei, gas_units)` | Status and alerts for a report | `watch` |
+| `explain` | `format_explanation(result)` | Text output with evidence labels | `explain` |
+| `checkproof` | `check_with_transport`, `replay_rpc` | Check a run against a record | `scripts/reproduce.py` |
 | `replay` | `Recorder`, `Replayer` | Record RPC answers and answer from them | `audit` |
 | `rpc` | `Rpc(url)` | Rate-limited JSON-RPC client | every command |
 

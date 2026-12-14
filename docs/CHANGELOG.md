@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0] - 2026-12-14
+
+### Fixed
+- A failed or unclear simulation or read is `UNKNOWN` and blocks the send.
+- `preflight` judges the sponsor vault and reads the nonce with unmined transactions.
+- `watch` reports `BLOCKED` below the estimated water level, when paused or when an exit is requested.
+
+### Added
+- An eleven-step preflight checklist with a headline, and exit codes 0, 2, 3 and 4.
+- `--payer-data`, and a gas limit found by simulation.
+- `explain` labels each conclusion `VERIFIED`, `INFERRED` or `UNOBSERVABLE`.
+- Offline replay for `check-proof`.
+- A CI example, an agent skill, lint and type checks, and a redesigned web page.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

@@ -3,7 +3,7 @@ BIN := $(VENV)/bin
 RPC ?= public
 PROOF ?= proof/run-20261211T174630Z.json
 
-.PHONY: repro audit-replay try size audit-record install test demo check-proof gas watch budget verify verify-broadcast scan docs-check
+.PHONY: web-test reproduce record-proof repro audit-replay try size audit-record install test demo check-proof gas watch budget verify verify-broadcast scan docs-check
 
 install:
 	python3 -m venv $(VENV)
@@ -58,3 +58,12 @@ audit-replay:
 
 repro:
 	$(BIN)/python repro.py
+
+web-test:
+	node --test web/test/
+
+reproduce:
+	$(BIN)/python scripts/reproduce.py
+
+record-proof:
+	$(BIN)/python scripts/record_proof.py --rpc $(RPC)

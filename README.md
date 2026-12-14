@@ -4,12 +4,14 @@
 
 # Gasreef
 
+**Gasreef refuses to send when it cannot prove the send is safe.** An unreadable simulation stops the send. So does an empty or exiting vault, or a sponsor decline.
+
 Guard and audit Pharos sponsored transactions: before the send, after it, and against the vault.
 
 [![ci](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml/badge.svg)](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![network](https://img.shields.io/badge/network-Pharos%20Atlantic%20Testnet-18e0f0)](https://atlantic.pharosscan.xyz)
-[![tests](https://img.shields.io/badge/tests-374%20passing-brightgreen)](docs/build.md)
+[![tests](https://img.shields.io/badge/tests-500%20passing-brightgreen)](docs/build.md)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
 
@@ -60,8 +62,9 @@ More in [Architecture](docs/architecture.md).
 
 | Fact | Value |
 |---|---|
-| Version | 0.2.0 |
-| Tests | 374 |
+| Version | 0.3.0 |
+| Tests | 500 |
+| Web tests | 87 |
 | Python | >=3.10 |
 | rlp | >=4.0 |
 | eth-keys | >=0.5 |
