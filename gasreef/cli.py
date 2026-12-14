@@ -247,12 +247,8 @@ def cmd_preflight(args, env):
         )
         return exit_for(v.outcome)
     print_checks(res["headline"], res["checks"])
-    print(f"sender: {sender}   sponsor: {sponsor}")
-    print(
-        f"facts: account exists={f.account_exists}  willPay={f.willpay}  allowance"
-        f" remaining={phrs(f.allowance_remaining)}  app call reverts={f.app_call_reverts}"
-    )
-    _print_verdict(v)
+    print(f"sender: {sender}   sponsor: {sponsor}   nonce: {res['ctx'].nonce}")
+    print(f"outcome: {v.outcome.value}")
     return exit_for(v.outcome)
 
 
@@ -604,7 +600,7 @@ def cmd_send(args, env):
     print(f"sender {sender}  sponsor {args.sponsor}  nonce {ctx.nonce}")
     print("preflight:")
     print_checks(res["headline"], res["checks"])
-    _print_verdict(res["verdict"])
+    print(f"outcome: {res['verdict'].outcome.value}")
     predicted = res["verdict"].outcome
     if predicted != Outcome.SPONSORED_OK and (predicted == Outcome.UNKNOWN or not args.force):
         note = (
