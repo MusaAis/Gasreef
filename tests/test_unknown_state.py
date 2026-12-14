@@ -1,4 +1,4 @@
-"""BUG-01: a failed simulation or a failed required read is never a success (contract C1)."""
+"""a failed simulation or a failed required read is never a success."""
 
 import pytest
 
@@ -8,7 +8,7 @@ from gasreef.networks import CHALLENGE_SPONSOR, REFERENCE_APP
 from gasreef.preflight import build_context, preflight
 from gasreef.probe import run_data
 
-from test_agent1_support import GWEI, make_world
+from fakes_guard import GWEI, make_world
 
 RUN1 = Call(REFERENCE_APP, 0, run_data(1))
 GAS = 45_000

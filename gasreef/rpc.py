@@ -38,7 +38,7 @@ class RpcError(Exception):
 
     @property
     def sim_status(self) -> SimStatus:
-        """EXEC_FAILED when the node says the execution failed, otherwise UNKNOWN (contract C1)."""
+        """EXEC_FAILED when the node says the execution failed, otherwise UNKNOWN."""
         return classify_sim_error(self.code if isinstance(self.code, int) else None, self.message)
 
     @property

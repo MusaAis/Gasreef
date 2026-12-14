@@ -10,7 +10,7 @@ from gasreef.gas import recommend_gas
 from gasreef.networks import APP_RUN_SELECTOR, CHALLENGE_SPONSOR, REFERENCE_APP
 from gasreef.probe import run_data
 
-from test_agent1_support import GWEI, make_world
+from fakes_guard import GWEI, make_world
 
 RUN1 = Call(REFERENCE_APP, 0, run_data(1))
 RUN0 = Call(REFERENCE_APP, 0, run_data(0))

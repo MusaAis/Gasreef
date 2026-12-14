@@ -1,4 +1,4 @@
-"""BUG-03: anything signed or predicted reads the nonce with block tag "pending" (contract C5)."""
+"""anything signed or predicted reads the nonce with block tag "pending"."""
 
 import pytest
 
@@ -9,7 +9,7 @@ from gasreef.preflight import build_context, preflight, resolve_nonce
 from gasreef.probe import run_data
 from gasreef.runner import send_sponsored
 
-from test_agent1_support import GWEI, make_world
+from fakes_guard import GWEI, make_world
 
 RUN1 = Call(REFERENCE_APP, 0, run_data(1))
 GAS = 45_000

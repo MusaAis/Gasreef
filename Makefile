@@ -60,7 +60,7 @@ repro:
 	$(BIN)/python repro.py
 
 web-test:
-	node --test web/test/
+	node --test web/test/index.js
 
 reproduce:
 	$(BIN)/python scripts/reproduce.py

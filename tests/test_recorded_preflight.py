@@ -1,4 +1,4 @@
-"""C2: the six recorded predictions, and the preflight/explain pair, do not change."""
+"""The six recorded predictions, and the preflight/explain pair, do not change."""
 
 import json
 import pathlib
@@ -9,7 +9,7 @@ from gasreef import cli
 from gasreef.decide import Outcome, matches
 from gasreef.rpc import Rpc
 
-from test_agent1_support import make_world
+from fakes_guard import make_world
 
 ROOT = pathlib.Path(__file__).parent.parent
 RECORDED = json.loads((ROOT / "proof" / "run-20261211T174630Z.json").read_text())

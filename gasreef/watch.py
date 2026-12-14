@@ -21,9 +21,9 @@ from .rpc import Rpc, RpcError
 from .vault import BLOCKED, DEFAULT_GAS_UNITS, OK, WARN, VaultVerdict, judge_vault
 
 LOG_SPAN = 1000  # eth_getLogs block span allowed by the Atlantic RPCs
-UNKNOWN = "UNKNOWN"  # a read the verdict needs failed (contract C1)
+UNKNOWN = "UNKNOWN"  # a read the verdict needs failed
 
-# Process exit codes of the watch command (contract C6).
+# Process exit codes of the watch command.
 EXIT_CODES = {OK: 0, WARN: 2, BLOCKED: 3, UNKNOWN: 4}
 
 

@@ -1,4 +1,4 @@
-"""Contract vectors (CONTRACT.md appendix B) for the simulation classifier and the vault rule."""
+"""Shared vectors for the simulation classifier and the vault rule. The web page runs the same cases."""
 
 from decimal import Decimal
 

@@ -1,4 +1,4 @@
-"""FEAT-04: explain labels every conclusion VERIFIED, INFERRED or UNOBSERVABLE (contract C8)."""
+"""explain labels every conclusion VERIFIED, INFERRED or UNOBSERVABLE."""
 import io
 import json
 import pathlib

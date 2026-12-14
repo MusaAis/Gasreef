@@ -4,16 +4,27 @@
 
 # Gasreef
 
-**Gasreef refuses to send when it cannot prove the send is safe.** An unreadable simulation stops the send. So does an empty or exiting vault, or a sponsor decline.
+**On Pharos Atlantic, a declined sponsored transaction still lands in a block and charges the sender. Gasreef tells you who pays before you send, and proves it afterwards.**
 
 Guard and audit Pharos sponsored transactions: before the send, after it, and against the vault.
 
 [![ci](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml/badge.svg)](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![network](https://img.shields.io/badge/network-Pharos%20Atlantic%20Testnet-18e0f0)](https://atlantic.pharosscan.xyz)
-[![tests](https://img.shields.io/badge/tests-500%20passing-brightgreen)](docs/build.md)
+[![tests](https://img.shields.io/badge/tests-502%20passing-brightgreen)](docs/build.md)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
+
+## What the chain recorded
+
+| Finding | Evidence |
+|---|---|
+| 4 of 4 declined requests were included in blocks, with status `0x0`, and the sender paid gas each time | Atlantic Testnet, 6 transactions, 2026-12-11, commit `5b40528` |
+| The receipt `payer` field named the sponsor on all 4 declines, so it does not show who paid | Same run |
+| Both approved calls reserved 4.38 times the receipt fee, and the reverted call reserved the same as the successful one | Same run |
+| The vault audit matched 6 of 6 blocks | Public RPC, version 0.2.0 |
+
+Details and transaction hashes are in [Findings](docs/findings.md).
 
 Gasreef is a Python library and command line tool for Pharos native sponsored transactions (type `0x53`). It predicts the outcome of a request, explains what the chain recorded, and re-verifies recorded runs from chain data.
 
@@ -62,8 +73,8 @@ More in [Architecture](docs/architecture.md).
 
 | Fact | Value |
 |---|---|
-| Version | 0.3.0 |
-| Tests | 500 |
+| Version | 0.3.1 |
+| Tests | 502 |
 | Web tests | 87 |
 | Python | >=3.10 |
 | rlp | >=4.0 |

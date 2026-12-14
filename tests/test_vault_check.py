@@ -1,4 +1,4 @@
-"""BUG-02: preflight reads the sponsor vault and judges it with the contract rule (C3)."""
+"""preflight reads the sponsor vault and judges it with the shared vault rule."""
 
 import hashlib  # noqa: F401  (kept out of the keccak check below on purpose)
 
@@ -12,7 +12,7 @@ from gasreef.networks import CHALLENGE_SPONSOR, REFERENCE_APP, WARMUP_SPONSOR
 from gasreef.preflight import build_context, collect_facts, preflight
 from gasreef.probe import run_data
 
-from test_agent1_support import GWEI, make_world
+from fakes_guard import GWEI, make_world
 
 PROS = 10**18
 RUN1 = Call(REFERENCE_APP, 0, run_data(1))

@@ -17,8 +17,7 @@ jobs:
         run: .venv/bin/mypy
       - run: make test
       - name: Web tests
-        run: node --test web/test/
+        run: node --test web/test/index.js
       - run: make docs-check
       - run: make demo
       - run: make scan
-      - run: node --test web/test/

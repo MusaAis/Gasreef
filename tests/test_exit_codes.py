@@ -1,11 +1,11 @@
-"""BUG-06: exit codes of preflight, send and size (contract C6)."""
+"""exit codes of preflight, send and size."""
 
 import pytest
 
 from gasreef import cli
 from gasreef.rpc import Rpc, RpcError
 
-from test_agent1_support import make_world
+from fakes_guard import make_world
 
 APP = ["--sponsor", "challenge", "--app-run", "1", "--gas", "45000"]
 

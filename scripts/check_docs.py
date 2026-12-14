@@ -126,7 +126,7 @@ def collect_web_count(root: pathlib.Path) -> Optional[int]:
     """Count the web tests. None when Node is missing, so the row is then left unchecked."""
     if not (root / "web" / "test").is_dir() or not shutil.which("node"):
         return None
-    out = subprocess.run(["node", "--test", "--test-reporter=tap", "web/test/"], cwd=root,
+    out = subprocess.run(["node", "--test", "--test-reporter=tap", "web/test/index.js"], cwd=root,
                          capture_output=True, text=True).stdout
     m = re.search(r"^# tests (\d+)", out, re.M)
     return int(m.group(1)) if m else 0

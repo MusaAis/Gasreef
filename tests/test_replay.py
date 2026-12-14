@@ -1,4 +1,4 @@
-"""FEAT-06: `check-proof` can be recorded once and replayed with no network and no key."""
+"""`check-proof` can be recorded once and replayed with no network and no key."""
 import copy
 import json
 import pathlib

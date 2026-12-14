@@ -1,7 +1,7 @@
-"""The preflight checklist (contract C4): one entry per fact the verdict depends on.
+"""The preflight checklist: one entry per fact the verdict depends on.
 
 `evaluate` is pure. It reads a `Facts` value (duck-typed, so this module does not import `decide`)
-and returns the checks in contract order. `decide.predict` derives its verdict from the same list,
+and returns the checks in fixed order. `decide.predict` derives its verdict from the same list,
 so the checklist and the verdict cannot disagree.
 
 Status rules:
@@ -446,7 +446,7 @@ def _gas_size(f) -> Check:
 
 
 def evaluate(f) -> List[Check]:
-    """Every check, in contract order."""
+    """Every check, in fixed order."""
     return [
         _chain(f),
         _activated(f),
@@ -471,7 +471,7 @@ def first_unknown(checks: List[Check]) -> Optional[Check]:
 
 
 def outcome_of(checks: List[Check]) -> Tuple[str, Optional[Check]]:
-    """Contract C4: the first FAIL decides; else any UNKNOWN gives UNKNOWN; else SPONSORED_OK."""
+    """The first FAIL decides; else any UNKNOWN gives UNKNOWN; else SPONSORED_OK."""
     fail = first_failure(checks)
     if fail:
         return fail.outcome or "UNKNOWN", fail
@@ -492,7 +492,7 @@ def _budget_sentence(f, verb: str) -> str:
 
 
 def headline(f, outcome: str, checks: List[Check]) -> str:
-    """One plain sentence that says who pays. Starts with one of the five contract prefixes."""
+    """One plain sentence that says who pays. Starts with one of the five fixed prefixes."""
     if outcome == "SPONSORED_OK":
         tail = (
             _budget_sentence(f, "reserves")

@@ -1,4 +1,4 @@
-"""Three-way classification of simulation errors (contract C1)."""
+"""Three-way classification of simulation errors."""
 from __future__ import annotations
 
 from enum import Enum

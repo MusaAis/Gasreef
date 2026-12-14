@@ -1,4 +1,4 @@
-"""Offline fakes shared by the agent 1 tests. FakeChain is subclassed, not edited."""
+"""Offline fakes shared by these tests. FakeChain is subclassed, not edited."""
 import json
 import os
 

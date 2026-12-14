@@ -33,7 +33,7 @@ class Facts:
     estimated_gas: Optional[int] = None
     measured_gas: Optional[int] = None  # highest gas used in measured calls through this sponsor
     max_gas_limit: Optional[int] = None  # the sponsor's own gas-limit cap, when it has one
-    # ---- read and simulation record (contract C1). All default to "not part of these facts".
+    # ---- read and simulation record. All default to "not part of these facts".
     require_all: bool = False  # True when every read was attempted; a missing value is then UNKNOWN
     unknown_reads: Dict[str, str] = field(
         default_factory=dict
@@ -71,7 +71,7 @@ from .checks import CHARGE_NOTE, SPONSORED_GAS_FLOOR, evaluate, outcome_of  # no
 
 
 def predict(f: Facts) -> Verdict:
-    """The one decision function. It derives the verdict from the checklist (contract C4).
+    """The one decision function. It derives the verdict from the checklist.
 
     The first failing check names the outcome. With no failure, any unknown read gives UNKNOWN.
     UNKNOWN is never turned into a safe-looking answer.

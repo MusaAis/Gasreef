@@ -1,6 +1,6 @@
 """The `watch` command: vault status, account budgets, burn rate. Read-only.
 
-Runs as a subcommand added with `register(subparsers)`. Exit codes (contract C6):
+Runs as a subcommand added with `register(subparsers)`. Exit codes:
 0 OK, 2 WARN, 3 BLOCKED, 4 the vault could not be read.
 """
 import argparse

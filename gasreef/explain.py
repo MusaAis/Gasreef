@@ -1,6 +1,6 @@
 """Explain: who paid, what quota was charged, and which outcome class applies.
 
-Every conclusion carries an evidence label (contract C8):
+Every conclusion carries an evidence label:
 
 - `VERIFIED`: seen directly, in a receipt log or in the receipt itself.
 - `INFERRED`: concluded from balances or from a missing log.

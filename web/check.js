@@ -123,7 +123,7 @@ const PREFIX = {
   REJECTED_BY_SPONSOR: "Declined:", APP_REVERT_QUOTA_BURNED: "App reverts:",
 };
 
-// Contract C4: the first FAIL decides, then any UNKNOWN blocks. WARN never blocks.
+// The first FAIL decides, then any UNKNOWN blocks. WARN never blocks.
 export function overall(checks) {
   const fail = checks.find(c => c.status === "FAIL");
   if (fail) {

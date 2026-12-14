@@ -1,7 +1,7 @@
-"""The watch report against the fake sponsor, after a verify run. Exit codes follow contract C6."""
+"""The watch report against the fake sponsor, after a verify run."""
 import json
 
-from agent2_support import PROS
+from fakes_monitor import PROS
 
 from gasreef import cli, watch_cli
 from gasreef.watch import _dur

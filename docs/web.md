@@ -52,6 +52,6 @@ This view reads a copy of the [proof file](../proof/run-20261211T174630Z.json).
 ## Tests
 
 ```bash
-node --test web/test/
+node --test web/test/index.js
 make test
 ```

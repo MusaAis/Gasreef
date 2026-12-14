@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gasreef"
-version = "0.3.0"
+version = "0.3.1"
 description = "Preflight, explain and verify Pharos native sponsored transactions"
 keywords = ["pharos", "sponsored-transactions", "gasless", "preflight"]
 classifiers = [
@@ -27,7 +27,7 @@ dependencies = ["rlp>=4.0", "eth-keys>=0.5", "pycryptodome>=3.20"]
 dev = ["pytest>=7", "ruff==0.17.7", "mypy==2.4.1", "build>=1.2", "twine>=5"]
 
 [project.urls]
-Homepage = "https://musaais.github.io/Gasreef/"
+Homepage = "https://gasreef.vercel.app"
 Repository = "https://github.com/MusaAis/Gasreef"
 Documentation = "https://github.com/MusaAis/Gasreef/tree/main/docs"
 Changelog = "https://github.com/MusaAis/Gasreef/blob/main/docs/CHANGELOG.md"

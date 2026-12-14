@@ -1,6 +1,6 @@
 """Preflight: gather facts with read-only calls, then decide.
 
-Every read and simulation ends in one of three states (contract C1). A value that cannot be read is
+Every read and simulation ends in one of three states. A value that cannot be read is
 recorded in `Facts.unknown_reads`, never replaced by a default, and the verdict becomes UNKNOWN.
 """
 
@@ -114,7 +114,7 @@ def estimate_gas(rpc: Rpc, ctx: PaymentContext, sponsor: str) -> Optional[int]:
 
 
 def read_pending_nonce(rpc: Rpc, sender: str) -> Tuple[Optional[int], str]:
-    """The sender's next nonce with block tag "pending" (contract C5). (value, why)."""
+    """The sender's next nonce with block tag "pending". (value, why)."""
     try:
         value = rpc.call("eth_getTransactionCount", [sender, "pending"])
         return int(value, 16), ""

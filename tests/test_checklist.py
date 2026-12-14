@@ -1,4 +1,4 @@
-"""FEAT-01 and FEAT-02: the checklist, the plain headline, and the decision that both share."""
+"""the checklist, the plain headline, and the decision that both share."""
 
 import json
 
@@ -11,7 +11,7 @@ from gasreef.networks import CHALLENGE_SPONSOR, REFERENCE_APP
 from gasreef.preflight import build_context, preflight
 from gasreef.probe import run_data
 
-from test_agent1_support import GWEI, make_world
+from fakes_guard import GWEI, make_world
 
 PROS = 10**18
 RUN1 = Call(REFERENCE_APP, 0, run_data(1))
@@ -26,7 +26,7 @@ def by_id(res):
     return {c["id"]: c for c in res["checks"]}
 
 
-def test_checklist_has_every_id_in_contract_order():
+def test_checklist_has_every_id_in_fixed_order():
     _, rpc, _, addr = make_world()
     res = pf(rpc, addr)
     assert (
@@ -99,7 +99,7 @@ def test_unknown_headline_prefix():
     assert h.startswith("Unknown:") and "chain id" in h
 
 
-def test_every_headline_starts_with_a_contract_prefix():
+def test_every_headline_starts_with_a_fixed_prefix():
     prefixes = ("Sponsored:", "Declined:", "App reverts:", "Rejected before inclusion:", "Unknown:")
     chain, rpc, _, addr = make_world()
     for kw in (dict(), dict(label="C"), dict(call=RUN0, gas=150_000), dict(fee=30 * GWEI)):

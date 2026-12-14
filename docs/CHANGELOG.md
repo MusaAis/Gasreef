@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.1] - 2026-12-14
+
+### Fixed
+- The web test count is the same on Node 20 and Node 22, and CI runs the web tests once.
+- The package homepage points to the web page at gasreef.vercel.app.
+
+### Changed
+- The README opens with the recorded findings.
+- Test files and code comments use names that describe what they cover.
+- A test fails if build-process labels appear in tracked files.
+
 ## [0.3.0] - 2026-12-14
 
 ### Fixed

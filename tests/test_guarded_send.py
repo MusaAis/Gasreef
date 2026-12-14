@@ -14,7 +14,7 @@ from gasreef.networks import CHALLENGE_SPONSOR, REFERENCE_APP
 from gasreef.probe import run_data
 from gasreef.rpc import RpcError
 
-from test_agent1_support import GWEI, make_world
+from fakes_guard import GWEI, make_world
 
 RUN1 = Call(REFERENCE_APP, 0, run_data(1))
 RUN0 = Call(REFERENCE_APP, 0, run_data(0))
@@ -76,7 +76,7 @@ def test_unknown_state_is_refused_not_sent():
 def test_there_is_no_way_to_force_a_send():
     params = inspect.signature(guarded_send).parameters
     assert not any("force" in p or "yes" in p or "skip" in p for p in params)
-    assert list(params) == ["rpc", "private_key", "sponsor", "call", "gas", "max_fee", "wait_seconds", "payer_data", "nonce"]  # C7: added last
+    assert list(params) == ["rpc", "private_key", "sponsor", "call", "gas", "max_fee", "wait_seconds", "payer_data", "nonce"]  # added last
 
 
 def test_node_refusal_is_reported_and_never_retried():

@@ -32,7 +32,7 @@ class SharedRules(unittest.TestCase):
             )
             self.assertEqual((got.status, got.reason), (case["status"], case["reason"]), case)
 
-    def test_checklist_cases_keep_contract_ids(self):
+    def test_checklist_cases_keep_check_ids(self):
         order = [
             "chain",
             "activated",

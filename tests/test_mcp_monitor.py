@@ -1,10 +1,10 @@
-"""gasreef-mcp: the pending nonce tag, watch status, payer_data and failed reads (BUG-03, 6.2)."""
+"""gasreef-mcp: the pending nonce tag, watch status, payer_data and failed reads."""
 import io
 import json
 
 import pytest
 
-from agent2_support import PROS, make_monitor
+from fakes_monitor import PROS, make_monitor
 
 from gasreef import mcp_server
 from gasreef.decide import Facts, predict
@@ -45,7 +45,7 @@ def nonce_tags(chain):
     return [p[1] for m, p in chain.calls if m == "eth_getTransactionCount"]
 
 
-# ---- BUG-03: the nonce is read with the block tag "pending" ----------------------------------
+# ---- the nonce is read with the block tag "pending" ----------------------------------
 
 def test_preflight_reads_the_nonce_with_the_pending_tag(world):
     chain, rpc, addr = world

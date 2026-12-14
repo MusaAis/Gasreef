@@ -1,10 +1,10 @@
-"""BUG-04: `watch` reports a blocked sponsor (contract C3, C6)."""
+"""`watch` reports a blocked sponsor."""
 import argparse
 import json
 
 import pytest
 
-from agent2_support import GWEI, PROS, make_monitor, run_watch
+from fakes_monitor import GWEI, PROS, make_monitor, run_watch
 
 from gasreef import watch, watch_cli
 from gasreef.vault import BLOCKED, OK, WARN

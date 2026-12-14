@@ -1,4 +1,4 @@
-"""Pure vault rules shared by preflight, watch and the web page (contract C3).
+"""Pure vault rules shared by preflight, watch and the web page.
 
 No network access. All amounts are integers in wei.
 """

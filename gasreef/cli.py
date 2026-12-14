@@ -58,7 +58,7 @@ def has_policy_reads(sponsor: str) -> bool:
     return sponsor.lower() not in (WARMUP_SPONSOR.lower(), CORE_SPONSOR.lower())
 
 
-OK_EXIT, FAILED_EXIT, UNCONFIRMED_EXIT, UNDETERMINED_EXIT = 0, 2, 3, 4  # contract C6
+OK_EXIT, FAILED_EXIT, UNCONFIRMED_EXIT, UNDETERMINED_EXIT = 0, 2, 3, 4
 TX_COMMANDS = ("preflight", "send", "size")  # these never exit with 1
 
 

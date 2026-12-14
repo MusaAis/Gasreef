@@ -1,4 +1,4 @@
-"""FEAT-03: the smallest safe gas limit comes from a pinned-block binary search."""
+"""the smallest safe gas limit comes from a pinned-block binary search."""
 
 import pytest
 
@@ -15,7 +15,7 @@ from gasreef.sizer import (
     size,
 )
 
-from test_agent1_support import GWEI, make_world
+from fakes_guard import GWEI, make_world
 
 RUN1 = Call(REFERENCE_APP, 0, run_data(1))
 

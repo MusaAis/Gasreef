@@ -4,7 +4,7 @@ Newline-delimited JSON-RPC 2.0, standard library only. The server offers five re
 preflight, explain, size, budget and watch. It has no send tool, loads no private key, and reads no
 .env file. Only protocol messages go to stdout; diagnostics go to stderr.
 
-A nonce that is predicted or signed is read with the block tag "pending" (contract C5).
+A nonce that is predicted or signed is read with the block tag "pending".
 """
 
 import argparse
@@ -167,7 +167,7 @@ def _verdict(v) -> dict:
 def _pending_nonce(rpc: Rpc, sender: str, supplied: Optional[int] = None) -> int:
     """The nonce a new transaction would use: the larger of the caller's and the node's pending one.
 
-    The tag is "pending" so that a transaction still waiting in the pool is counted (contract C5).
+    The tag is "pending" so that a transaction still waiting in the pool is counted.
     """
     node = int(rpc.call("eth_getTransactionCount", [sender, "pending"]), 16)
     return node if supplied is None else max(supplied, node)
@@ -212,7 +212,7 @@ def tool_preflight(rpc: Rpc, args: dict) -> dict:
         **_verdict(res["verdict"]),
         "facts": dict(res["facts"].__dict__),
     }
-    for key in ("headline", "checks"):  # present when the library returns the checklist (C4)
+    for key in ("headline", "checks"):  # present when the library returns the checklist
         if key in res:
             out[key] = res[key]
     return out

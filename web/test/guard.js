@@ -35,7 +35,7 @@ for (const c of fx.cases) test(`checklist: ${c.name}`, async () => {
   for (const x of r.checks) assert.equal(x.fix === null, x.status === "PASS", x.id);
 });
 
-test("the page runs 8 of 11 checks, in contract order", async () => {
+test("the page runs 8 of 11 checks, in checklist order", async () => {
   const r = await check(fake(fx.base), fx.sender, 1n);
   assert.equal(TOTAL_CHECKS, 11);
   assert.deepEqual(r.checks.map(x => x.id), Object.keys(fx.cases[0].checks));

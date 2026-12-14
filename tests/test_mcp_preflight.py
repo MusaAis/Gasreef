@@ -13,7 +13,7 @@ from gasreef.mcp_server import TOOLS, handle_line, serve
 from gasreef.networks import CHALLENGE_SPONSOR, REFERENCE_APP
 from gasreef.probe import run_data
 
-from test_agent1_support import GWEI, make_world
+from fakes_guard import GWEI, make_world
 
 NEED = recommend_gas(36575)
 ROOT = pathlib.Path(__file__).parent.parent

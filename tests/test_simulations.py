@@ -1,4 +1,4 @@
-"""BUG-05 and BUG-07: the second simulation uses the signed fields; payer_data is shared."""
+"""the second simulation uses the signed fields; payer_data is shared."""
 
 import pytest
 
@@ -9,7 +9,7 @@ from gasreef.networks import CHALLENGE_SPONSOR, REFERENCE_APP
 from gasreef.preflight import build_context, preflight
 from gasreef.probe import run_data
 
-from test_agent1_support import GWEI, make_world
+from fakes_guard import GWEI, make_world
 
 RUN1 = Call(REFERENCE_APP, 0, run_data(1))
 RUN0 = Call(REFERENCE_APP, 0, run_data(0))
@@ -141,7 +141,7 @@ def test_a_multi_call_request_with_data_cannot_be_simulated():
     )
 
 
-# ---- BUG-07: payer_data reaches preflight, sizing, both simulations and the signature
+# ---- payer_data reaches preflight, sizing, both simulations and the signature
 
 
 def test_payer_data_is_simulated_and_signed_unchanged():
