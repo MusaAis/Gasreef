@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.2] - 2026-12-14
+
+### Fixed
+- The package page shows the README images and links, because the publish workflow makes them absolute.
+
 ## [0.3.1] - 2026-12-14
 
 ### Fixed

@@ -18,6 +18,12 @@ jobs:
       - run: make test
       - name: Release tag matches the package version
         run: grep -qxF "version = \"${GITHUB_REF_NAME#v}\"" pyproject.toml
+      - name: Make README links absolute for the package page
+        run: |
+          B=https://github.com/MusaAis/Gasreef/blob/main
+          R=https://raw.githubusercontent.com/MusaAis/Gasreef/main
+          sed -i -E "s#src=\"docs/#src=\"$R/docs/#g; s#\]\(docs/#]($B/docs/#g; s#\]\((LICENSE|pyproject.toml)\)#]($B/\1)#g" README.md
+          if grep -nE 'src="docs/|\]\((docs/|LICENSE|pyproject)' README.md; then exit 1; fi
       - run: .venv/bin/python -m build
       - run: .venv/bin/twine check dist/*
       - uses: actions/upload-artifact@v4

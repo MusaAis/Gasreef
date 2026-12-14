@@ -73,7 +73,7 @@ More in [Architecture](docs/architecture.md).
 
 | Fact | Value |
 |---|---|
-| Version | 0.3.1 |
+| Version | 0.3.2 |
 | Tests | 502 |
 | Web tests | 87 |
 | Python | >=3.10 |
