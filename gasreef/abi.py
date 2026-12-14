@@ -1,10 +1,13 @@
 """ABI helpers: willPay(PaymentContext) encoding and small decoders."""
+
 from dataclasses import dataclass, field
 from typing import List
 
 from Crypto.Hash import keccak
 
-WILLPAY_SIGNATURE = "willPay((uint256,address,uint64,uint64,uint256,uint256,(address,uint256,bytes)[],bytes))"
+WILLPAY_SIGNATURE = (
+    "willPay((uint256,address,uint64,uint64,uint256,uint256,(address,uint256,bytes)[],bytes))"
+)
 WILLPAY_SELECTOR = "0x1e0cf379"
 ALLOWANCE_OF_SELECTOR = "0xbfd2385e"  # allowanceOf(address) -> (remaining wei, period)
 

@@ -4,10 +4,12 @@ import json
 import rlp
 from eth_keys import keys
 
-from gasreef.abi import keccak256
-from gasreef.challenge import (ALLOWED_SELECTOR, ALLOWED_TARGET, CHECK_PAYMENT, DECISIONS, MAX_GAS_LIMIT, PAUSED,
-                               QUOTA_RESERVED_TOPIC, REMAINING_BUDGET, VAULT_STATUS)
-from gasreef.networks import APP_RUN_SELECTOR, CHAIN_ID, CHALLENGE_SPONSOR, REFERENCE_APP
+from gasreef.abi import ALLOWANCE_OF_SELECTOR, WILLPAY_SELECTOR, keccak256
+from gasreef.challenge import (ALLOWED_SELECTOR, ALLOWED_TARGET, CHECK_PAYMENT, DECISIONS, LOCKED_BALANCE_OF,
+                               MAX_GAS_LIMIT, MAX_GAS_PRICE_OF, PAUSED, QUOTA_RESERVED_TOPIC, REMAINING_BUDGET,
+                               VAULT_STATUS, WITHDRAWAL_OF)
+from gasreef.networks import (APP_RUN_SELECTOR, CHAIN_ID, CHALLENGE_SPONSOR, CORE_SPONSOR, REFERENCE_APP, REGISTRY,
+                              WARMUP_SPONSOR)
 
 W = lambda v: format(v, "064x")
 
@@ -27,6 +29,16 @@ class FakeChain:
         self.bhist = {1000: dict(self.budget)}
         self.vault = 410 * 10**18
         self.vhist = {1000: self.vault}
+        # Optional switches. Every default keeps the behaviour the earlier tests rely on.
+        self.vault_cap = 20 * 10**9  # gas-price cap the vault reports
+        self.pending_exit = 0  # wei the sponsor has asked to withdraw
+        self.paused = False
+        self.unmined = {}  # address -> number of transactions known to the node but not mined
+        self.sim_gas_floor = None  # eth_call with a "gas" field below this fails with code -32015
+        self.sim_floor_by_block = {}  # block number -> floor, overrides sim_gas_floor for that block
+        self.rpc_failures = []  # rules added by fail_rpc()
+        self.eth_call_blocks = []  # (block tag, has a "gas" field) of every eth_call, in order
+        self.allowance = 10**17  # FaucetSponsor allowanceOf, wei
         self.logs = []
         self.txs, self.receipts = {}, {}
 
@@ -69,8 +81,46 @@ class FakeChain:
             calls.append((to, value, b[e + doff + 32 : e + doff + 32 + ln]))
         return chain, sender, gas, fee, calls
 
+    # ---- failure injection (additive)
+    def fail_rpc(self, method, *, code=None, message=None, timeout=False, empty=False, selector=None, to=None,
+                 field=None, without=None, skip=0, times=None):
+        """Make matching requests fail. selector: first 4 data bytes (0x..), to: call target,
+        field / without: a call parameter that must be present / absent, skip: matches to let through first.
+        timeout=True makes the transport raise; empty=True answers with no result. times limits the failures."""
+        self.rpc_failures.append({"method": method, "code": code, "message": message, "timeout": timeout, "empty": empty,
+                                  "selector": selector, "to": to, "field": field, "without": without, "skip": skip,
+                                  "times": times})
+
+    def _injected_failure(self, method, params):
+        for rule in self.rpc_failures:
+            if rule["method"] != method or rule["times"] == 0:
+                continue
+            c = params[0] if params and isinstance(params[0], dict) else {}
+            if rule["selector"] and not str(c.get("data", ""))[:10].lower() == rule["selector"].lower():
+                continue
+            if rule["to"] and str(c.get("to", "")).lower() != rule["to"].lower():
+                continue
+            if rule["field"] and rule["field"] not in c:
+                continue
+            if rule["without"] and rule["without"] in c:
+                continue
+            if rule["skip"]:
+                rule["skip"] -= 1
+                continue
+            if rule["times"] is not None:
+                rule["times"] -= 1
+            return rule
+        return None
+
     # ---- node
     def handle(self, method, params):
+        rule = self._injected_failure(method, params)
+        if rule:
+            if rule["timeout"]:
+                raise TimeoutError("injected timeout")
+            if rule["empty"]:
+                return None
+            raise InjectedError(rule["code"], rule["message"])
         if method == "eth_chainId":
             return hex(CHAIN_ID)
         if method == "eth_blockNumber":
@@ -80,7 +130,8 @@ class FakeChain:
             snap = self.hist[max(k for k in self.hist if k <= blk)]
             return hex(snap.get(params[0].lower(), 0))
         if method == "eth_getTransactionCount":
-            return hex(self.nonce.get(params[0].lower(), 0))
+            extra = self.unmined.get(params[0].lower(), 0) if len(params) > 1 and params[1] == "pending" else 0
+            return hex(self.nonce.get(params[0].lower(), 0) + extra)
         if method == "eth_getProof":
             return {"isExist": True, "balance": hex(self.bal.get(params[0].lower(), 0)), "nonce": "0x1"}
         if method == "eth_estimateGas":
@@ -88,6 +139,26 @@ class FakeChain:
         if method == "eth_call":
             c = params[0]
             to, data = c["to"].lower(), c["data"]
+            self.eth_call_blocks.append((params[1] if len(params) > 1 else None, "gas" in c))
+            if "gas" in c and (self.sim_gas_floor is not None or self.sim_floor_by_block):
+                blk = params[1] if len(params) > 1 else "latest"
+                key = int(blk, 16) if isinstance(blk, str) and blk.startswith("0x") else None
+                floor = self.sim_floor_by_block.get(key, self.sim_gas_floor)
+                if floor is not None and int(c["gas"], 16) < floor:
+                    raise InjectedError(-32015, "The execution has run out of gas.")
+            if to in (WARMUP_SPONSOR.lower(), CORE_SPONSOR.lower()):
+                if data[:10] == WILLPAY_SELECTOR:
+                    return "0x" + W(1)
+                if data[:10] == ALLOWANCE_OF_SELECTOR:
+                    return "0x" + W(self.allowance) + W(1)
+            if to == REGISTRY.lower():
+                sel = data[:10]
+                if sel == LOCKED_BALANCE_OF:
+                    return "0x" + W(self.vault)
+                if sel == MAX_GAS_PRICE_OF:
+                    return "0x" + W(self.vault_cap)
+                if sel == WITHDRAWAL_OF:
+                    return "0x" + W(self.pending_exit)
             if to == REFERENCE_APP.lower():
                 if data == APP_RUN_SELECTOR + W(0):
                     raise_revert()
@@ -98,7 +169,7 @@ class FakeChain:
                 snap = self.bhist[max(k for k in self.bhist if k <= blk)]
                 return "0x" + W(snap.get("0x" + data[34:74].lower(), 0))
             if sel == PAUSED:
-                return "0x" + W(0)
+                return "0x" + W(1 if self.paused else 0)
             if sel == ALLOWED_TARGET:
                 return "0x" + W(int(REFERENCE_APP, 16))
             if sel == ALLOWED_SELECTOR:
@@ -108,7 +179,7 @@ class FakeChain:
             if sel == VAULT_STATUS:
                 blk = self.block if params[1] == "latest" else int(params[1], 16)
                 keys_ = [k for k in self.vhist if k <= blk] or [min(self.vhist)]
-                return "0x" + W(self.vhist[max(keys_)]) + W(20 * 10**9) + W(0) + W(0)
+                return "0x" + W(self.vhist[max(keys_)]) + W(self.vault_cap) + W(self.pending_exit) + W(0)
             if sel == CHECK_PAYMENT:
                 d, r, a = self.decide(*self.parse_ctx(data)[:2][:1], *self.parse_ctx(data)[1:])
                 return "0x" + W(d) + W(r) + W(a)
@@ -168,6 +239,14 @@ class FakeChain:
             return 200, json.dumps({"result": self.handle(req["method"], req.get("params", []))})
         except RevertError:
             return 200, json.dumps({"error": {"code": 3, "message": "execution reverted: "}})
+        except InjectedError as e:
+            return 200, json.dumps({"error": {"code": e.code, "message": e.message}})
+
+
+class InjectedError(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code, self.message = code, message
 
 
 class RevertError(Exception):

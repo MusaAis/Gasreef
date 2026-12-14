@@ -2,6 +2,7 @@
 
 Usage: GASREEF_KEY=0x... python examples/guarded_send.py
 """
+
 import os
 import sys
 
@@ -18,7 +19,9 @@ call = Call(address_of(key), 0, b"")  # a self-send through the permissionless s
 result = guarded_send(rpc, key, SPONSORS["warmup"], call)
 
 print(f"state: {result.state}   sent: {result.sent}   hash: {result.hash}")
-print(f"predicted: {result.predicted.value}   observed: {result.observed and result.observed.value}")
+print(
+    f"predicted: {result.predicted.value}   observed: {result.observed and result.observed.value}"
+)
 for reason in result.reasons:
     print(f"  - {reason}")
 if result.state == "unconfirmed":

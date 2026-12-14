@@ -1,4 +1,5 @@
 """Send one sponsored transaction and wait for its receipt; take account/budget snapshots."""
+
 import time
 from typing import Dict, Optional
 
@@ -12,13 +13,15 @@ from .tx import SponsoredTx, sign
 
 
 def address_of(private_key_hex: str) -> str:
-    return keys.PrivateKey(bytes.fromhex(private_key_hex.removeprefix("0x"))).public_key.to_checksum_address()
+    return keys.PrivateKey(
+        bytes.fromhex(private_key_hex.removeprefix("0x"))
+    ).public_key.to_checksum_address()
 
 
 def snapshot(rpc: Rpc, sponsor: str, accounts: Dict[str, str]) -> dict:
     """Balances, nonces and ChallengeSponsor budgets for the labelled accounts, at one block."""
     block = int(rpc.call("eth_blockNumber"), 16)
-    snap = {"block": block, "balances": {}, "nonces": {}, "budgets": {}}
+    snap: dict = {"block": block, "balances": {}, "nonces": {}, "budgets": {}}
     for label, addr in accounts.items():
         snap["balances"][label] = int(rpc.call("eth_getBalance", [addr, hex(block)]), 16)
         snap["nonces"][label] = int(rpc.call("eth_getTransactionCount", [addr, hex(block)]), 16)
@@ -55,12 +58,33 @@ def wait_for_receipt(rpc: Rpc, tx_hash: str, wait_seconds: int = 90) -> Optional
     return None
 
 
-def send_sponsored(rpc: Rpc, private_key: str, sponsor: str, call: Call, gas: int, max_fee: int, payer_data: bytes = b"", wait_seconds: int = 90) -> dict:
+def send_sponsored(
+    rpc: Rpc,
+    private_key: str,
+    sponsor: str,
+    call: Call,
+    gas: int,
+    max_fee: int,
+    payer_data: bytes = b"",
+    wait_seconds: int = 90,
+    *,
+    nonce: Optional[int] = None,
+) -> dict:
+    """Sign and broadcast one transaction. The nonce is max(nonce, the node's next nonce, counting
+    unmined transactions). A failed nonce read raises RpcError before anything is signed."""
     sender = address_of(private_key)
-    nonce = int(rpc.call("eth_getTransactionCount", [sender, "latest"]), 16)
-    tx = SponsoredTx(CHAIN_ID, nonce, 0, max_fee, gas, call.to, call.value, call.data, sponsor, payer_data)
+    nonce = max(nonce or 0, int(rpc.call("eth_getTransactionCount", [sender, "pending"]), 16))
+    tx = SponsoredTx(
+        CHAIN_ID, nonce, 0, max_fee, gas, call.to, call.value, call.data, sponsor, payer_data
+    )
     signed = sign(tx, private_key)
-    out: dict = {"hash": signed.hash, "nonce": nonce, "send_error": None, "timeout": False, "receipt": None}
+    out: dict = {
+        "hash": signed.hash,
+        "nonce": nonce,
+        "send_error": None,
+        "timeout": False,
+        "receipt": None,
+    }
     out["send_error"] = submit(rpc, signed)
     if out["send_error"]:
         return out

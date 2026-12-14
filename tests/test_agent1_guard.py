@@ -76,7 +76,7 @@ def test_unknown_state_is_refused_not_sent():
 def test_there_is_no_way_to_force_a_send():
     params = inspect.signature(guarded_send).parameters
     assert not any("force" in p or "yes" in p or "skip" in p for p in params)
-    assert list(params) == ["rpc", "private_key", "sponsor", "call", "gas", "max_fee", "wait_seconds"]
+    assert list(params) == ["rpc", "private_key", "sponsor", "call", "gas", "max_fee", "wait_seconds", "payer_data", "nonce"]  # C7: added last
 
 
 def test_node_refusal_is_reported_and_never_retried():

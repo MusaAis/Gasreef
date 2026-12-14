@@ -1,9 +1,12 @@
 """JSON-RPC client with rate limiting and retry, built for the public RPC limits."""
+
 import json
 import re
 import time
 import urllib.error
 import urllib.request
+
+from .simclass import SimStatus, classify_sim_error
 
 
 class RpcError(Exception):
@@ -34,13 +37,20 @@ class RpcError(Exception):
         return "revert" in self.message.lower()
 
     @property
+    def sim_status(self) -> SimStatus:
+        """EXEC_FAILED when the node says the execution failed, otherwise UNKNOWN (contract C1)."""
+        return classify_sim_error(self.code if isinstance(self.code, int) else None, self.message)
+
+    @property
     def is_rate_limit(self):
         m = self.message.lower()
         return self.code == -32011 or "too fast" in m or "rate limit" in m or "cu limit" in m
 
 
 def _http(url, body, timeout):
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": "gasreef/0.1"})
+    req = urllib.request.Request(
+        url, data=body, headers={"Content-Type": "application/json", "User-Agent": "gasreef/0.1"}
+    )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, r.read().decode("utf-8", "replace")
@@ -60,7 +70,9 @@ class Rpc:
         self.requests = 0
 
     def call(self, method, params=None):
-        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or []}).encode()
+        body = json.dumps(
+            {"jsonrpc": "2.0", "id": 1, "method": method, "params": params or []}
+        ).encode()
         last_err = None
         unanswered = False
         for attempt in range(self.retries + 1):
@@ -89,8 +101,8 @@ class Rpc:
                 self.sleep(0.5 * 2**attempt)
                 continue
             if "error" in data and data["error"]:
-                e = data["error"]
-                err = RpcError(e.get("code"), e.get("message"), e.get("data"))
+                body = data["error"]
+                err = RpcError(body.get("code"), body.get("message"), body.get("data"))
                 if err.is_rate_limit and attempt < self.retries:
                     last_err = err
                     self.sleep(0.5 * 2**attempt)

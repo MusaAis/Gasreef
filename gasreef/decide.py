@@ -3,9 +3,10 @@
 Both sides use the same outcome classes, and `matches` defines when a prediction
 agrees with an observed result.
 """
+
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 
 class Outcome(str, Enum):
@@ -32,6 +33,28 @@ class Facts:
     estimated_gas: Optional[int] = None
     measured_gas: Optional[int] = None  # highest gas used in measured calls through this sponsor
     max_gas_limit: Optional[int] = None  # the sponsor's own gas-limit cap, when it has one
+    # ---- read and simulation record (contract C1). All default to "not part of these facts".
+    require_all: bool = False  # True when every read was attempted; a missing value is then UNKNOWN
+    unknown_reads: Dict[str, str] = field(
+        default_factory=dict
+    )  # check id -> why the read gave no answer
+    chain_id_seen: Optional[int] = None
+    nonce_given: Optional[int] = None
+    nonce_pending: Optional[int] = None  # the node's next nonce, counting unmined transactions
+    nonce_used: Optional[int] = None  # max(given, node's next nonce)
+    vault_status: Optional[str] = None  # OK, WARN or BLOCKED from vault.judge_vault
+    vault_reason: str = ""
+    vault_locked_wei: Optional[int] = None
+    vault_water_wei: Optional[int] = None  # an estimate: gas-price cap x gas units
+    vault_exit_wei: Optional[int] = None
+    vault_paused: Optional[bool] = None
+    vault_source: Optional[str] = None  # "sponsor" (vaultStatus) or "registry"
+    gas_units: Optional[int] = None
+    target_sim: Optional[str] = None  # SUCCEEDED, EXEC_FAILED, UNKNOWN or NOT_APPLICABLE
+    target_sim_detail: str = ""
+    sponsored_sim: Optional[str] = None  # SUCCEEDED, EXEC_FAILED or UNKNOWN
+    sponsored_sim_detail: str = ""
+    estimate_status: Optional[str] = None  # status of the eth_estimateGas read
 
 
 @dataclass
@@ -41,71 +64,39 @@ class Verdict:
     quota_charge: int = 0  # wei of sponsor quota consumed (or expected to be)
 
 
-from .gas import recommend_gas  # noqa: E402
+from .checks import CHARGE_NOTE, SPONSORED_GAS_FLOOR, evaluate, outcome_of  # noqa: E402,F401
 
 # Highest gas used by a sponsored self-send measured on Atlantic (first send in a period: 58,730).
-SPONSORED_GAS_FLOOR = 60_000
-
-CHARGE_NOTE = "quota is charged on the gas limit x maxFeePerGas ({wei} wei), not on gas used"
+# SPONSORED_GAS_FLOOR lives in checks and is re-exported here.
 
 
 def predict(f: Facts) -> Verdict:
-    if f.account_exists is False:
+    """The one decision function. It derives the verdict from the checklist (contract C4).
+
+    The first failing check names the outcome. With no failure, any unknown read gives UNKNOWN.
+    UNKNOWN is never turned into a safe-looking answer.
+    """
+    checks = evaluate(f)
+    name, deciding = outcome_of(checks)
+    outcome = Outcome(name)
+    if deciding is None:
+        warns = [n for c in checks if c.status == "WARN" for n in (c.notes or [c.detail])]
+        return Verdict(Outcome.SPONSORED_OK, [CHARGE_NOTE.format(wei=f.charge)] + warns, f.charge)
+    if outcome == Outcome.UNKNOWN:
         return Verdict(
-            Outcome.REJECTED_PRE_INCLUSION,
-            ["sender account does not exist on-chain; the node refuses it before inclusion (errcode 80004 INVALID_ACCOUNT_ADDRESS)"],
+            outcome, [c.detail for c in checks if c.status == "UNKNOWN"][:1] or [deciding.detail]
         )
-    if f.vault_cap is not None and f.max_fee is not None and f.max_fee > f.vault_cap:
-        return Verdict(
-            Outcome.REJECTED_PRE_INCLUSION,
-            [f"maxFeePerGas {f.max_fee} exceeds the payer's registry gas-price cap {f.vault_cap}; the node refuses it before inclusion (TX_SPONSOR_GASPRICE_TOO_HIGH)"],
+    if outcome != Outcome.APP_REVERT_QUOTA_BURNED:
+        return Verdict(outcome, [deciding.detail])
+    reasons = [deciding.detail, CHARGE_NOTE.format(wei=f.charge)]
+    if deciding.id != "gas-size":
+        reasons += [n for c in checks if c.status == "WARN" for n in (c.notes or [c.detail])]
+    earlier = [c for c in checks[: checks.index(deciding)] if c.status == "UNKNOWN"]
+    if earlier:
+        reasons.append(
+            f"'{earlier[0].id}' could not be read, so whether the sponsor pays is unconfirmed"
         )
-    if f.decision is not None:
-        if f.decision != "Approved":
-            return Verdict(Outcome.REJECTED_BY_SPONSOR, [f"the sponsor's checkPayment decision is {f.decision}"])
-    elif f.willpay is None:
-        return Verdict(Outcome.UNKNOWN, ["the sponsor's willPay could not be evaluated"])
-    elif f.willpay == 0:
-        return Verdict(Outcome.REJECTED_BY_SPONSOR, ["the sponsor's willPay returned reject"])
-    if f.allowance_remaining is not None and f.allowance_remaining < f.charge:
-        return Verdict(
-            Outcome.REJECTED_BY_SPONSOR,
-            [f"remaining allowance {f.allowance_remaining} wei is below the charge {f.charge} wei"],
-        )
-    reasons = [CHARGE_NOTE.format(wei=f.charge)]
-    if (f.estimated_gas or f.measured_gas) and f.gas_limit:
-        needed = max(f.estimated_gas or 0, f.measured_gas or SPONSORED_GAS_FLOOR)
-        ratio = f.gas_limit / needed
-        if f.estimated_gas and f.gas_limit < f.estimated_gas:
-            return Verdict(
-                Outcome.APP_REVERT_QUOTA_BURNED,
-                [f"gas limit {f.gas_limit} is below the estimate {f.estimated_gas}: the call would run out of gas and the reservation would still be consumed"] + reasons,
-                f.charge,
-            )
-        if f.measured_gas and f.gas_limit < f.measured_gas:
-            return Verdict(
-                Outcome.APP_REVERT_QUOTA_BURNED,
-                [f"gas limit {f.gas_limit} is below the {f.measured_gas} gas used in this sponsor's measured calls: the call risks running out of gas and the reservation would still be consumed"] + reasons,
-                f.charge,
-            )
-        if ratio > 2.0:
-            unused = int(100 * (1 - 1 / ratio))
-            if f.measured_gas:
-                suggested = recommend_gas(needed, cap=f.max_gas_limit)
-                reasons.append(
-                    f"gas limit is {ratio:.1f}x the gas this sponsor has used in measured calls (highest {f.measured_gas}, node estimate {f.estimated_gas}); "
-                    f"up to about {unused}% of the reservation is likely unused. A limit near {suggested} (1.2x) covers the measured use"
-                )
-            else:
-                suggested = max(int(f.estimated_gas * 1.2) + 1, SPONSORED_GAS_FLOOR)
-                reasons.append(
-                    f"gas limit is {ratio:.1f}x the expected need (estimate {f.estimated_gas}, sponsored sends have used up to {SPONSORED_GAS_FLOOR - 1270} gas); "
-                    f"up to about {unused}% of the reservation is likely unused. A limit near {suggested} would suffice"
-                )
-    if f.app_call_reverts:
-        reasons.insert(0, "the sponsor approves, but the call reverts: the quota charge is still consumed and the payer pays gas")
-        return Verdict(Outcome.APP_REVERT_QUOTA_BURNED, reasons, f.charge)
-    return Verdict(Outcome.SPONSORED_OK, reasons, f.charge)
+    return Verdict(outcome, reasons, f.charge)
 
 
 def classify(obs: dict, sponsor: Optional[str] = None) -> Verdict:
@@ -113,7 +104,10 @@ def classify(obs: dict, sponsor: Optional[str] = None) -> Verdict:
     err = obs.get("send_error")
     if err:
         label = err.get("errname") or err.get("message") or "unknown error"
-        return Verdict(Outcome.REJECTED_PRE_INCLUSION, [f"the node refused the transaction before inclusion: {label}"])
+        return Verdict(
+            Outcome.REJECTED_PRE_INCLUSION,
+            [f"the node refused the transaction before inclusion: {label}"],
+        )
     rc = obs.get("receipt")
     if not rc:
         return Verdict(Outcome.UNKNOWN, ["no receipt yet"])
@@ -124,21 +118,38 @@ def classify(obs: dict, sponsor: Optional[str] = None) -> Verdict:
     if events:
         charged = events[0].get("charged", 0)
         if ok:
-            return Verdict(Outcome.SPONSORED_OK, ["the sponsor logged an approval and the call succeeded; the sponsor paid the gas"], charged)
+            return Verdict(
+                Outcome.SPONSORED_OK,
+                ["the sponsor logged an approval and the call succeeded; the sponsor paid the gas"],
+                charged,
+            )
         return Verdict(
             Outcome.APP_REVERT_QUOTA_BURNED,
-            ["the sponsor logged an approval, then the call failed; the quota reservation stays consumed and the sponsor pays gas"],
+            [
+                "the sponsor logged an approval, then the call failed; the quota reservation stays"
+                " consumed and the sponsor pays gas"
+            ],
             charged,
         )
-    # No approval log. receipt.payer names the requested payer even on a decline, so it is never used
+    # No approval log. receipt.payer names the requested payer even on a decline, so it is
+    # never used
     # here: only the sender's own balance can show that the sender paid.
     delta = obs.get("sender_delta_wei")
     used, price = rc.get("gasUsed"), rc.get("effectiveGasPrice")
     if delta is not None and used and price:
         fee = int(used, 16) * int(price, 16)
         if fee and delta == -fee:
-            return Verdict(Outcome.REJECTED_INCLUDED, ["included with no sponsor approval log and the sender's balance fell by the fee: the sender paid"])
-    return Verdict(Outcome.UNKNOWN, ["no sponsor approval log, and the sender's balance change does not show who paid"])
+            return Verdict(
+                Outcome.REJECTED_INCLUDED,
+                [
+                    "included with no sponsor approval log and the sender's balance fell by the"
+                    " fee: the sender paid"
+                ],
+            )
+    return Verdict(
+        Outcome.UNKNOWN,
+        ["no sponsor approval log, and the sender's balance change does not show who paid"],
+    )
 
 
 def matches(predicted: Outcome, observed: Outcome) -> bool:

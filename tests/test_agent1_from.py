@@ -48,7 +48,7 @@ def test_from_reads_the_nonce_from_the_chain(world, capsys):
     chain, addr, _ = world
     chain.nonce[addr["A"].lower()] = 7
     run(capsys, "preflight", "--from", addr["A"], *APP)
-    assert ("eth_getTransactionCount", [addr["A"], "latest"]) in chain.calls
+    assert ("eth_getTransactionCount", [addr["A"], "pending"]) in chain.calls  # C5: block tag "pending"
     assert not chain.sent()
 
 
@@ -57,7 +57,7 @@ def test_from_keeps_the_other_flags(world, capsys):
     # a decline: C has no budget
     code, out = run(capsys, "preflight", "--from", addr["C"], *APP)
     rep = json.loads(out.out)
-    assert code == 0 and rep["outcome"] == "REJECTED_BY_SPONSOR" and rep["facts"]["decision"] == "InsufficientBudget"
+    assert code == 2 and rep["outcome"] == "REJECTED_BY_SPONSOR" and rep["facts"]["decision"] == "InsufficientBudget"  # C6: 2 = predicted failure
     # a gas limit below the node estimate
     code, out = run(capsys, "preflight", "--from", addr["A"], "--sponsor", "challenge", "--app-run", "1", "--gas", "20000", "--json")
     assert json.loads(out.out)["outcome"] == "APP_REVERT_QUOTA_BURNED"
@@ -102,4 +102,4 @@ def test_send_does_not_accept_from(world, capsys):
 def test_keyed_preflight_still_reports_a_missing_key(world, capsys):
     (world[2] / ".env").write_text("")
     code, out = run(capsys, "preflight")
-    assert code == 1 and "GASREEF_KEY_DEV is not set in .env" in out.out
+    assert code == 4 and "GASREEF_KEY_DEV is not set in .env" in out.out  # C6: 4 = could not determine

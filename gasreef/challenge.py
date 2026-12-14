@@ -4,14 +4,25 @@ Contract rules (public source in the organizers' kit): exactly one call, to the 
 allowed selector, zero value, gas limit at most maxGasLimitPerTx; each sender spends its own
 budget and approval reserves gasLimit x maxFeePerGas.
 """
+
+from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 from .abi import PaymentContext, addr_word, encode_will_pay, keccak256, parse_words
+from .networks import REGISTRY
 from .rpc import Rpc, RpcError
 
 DECISIONS = [
-    "Approved", "Paused", "WrongChain", "SenderMismatch", "NotSingleCall",
-    "WrongTarget", "NonZeroValue", "WrongSelector", "GasLimitTooHigh", "InsufficientBudget",
+    "Approved",
+    "Paused",
+    "WrongChain",
+    "SenderMismatch",
+    "NotSingleCall",
+    "WrongTarget",
+    "NonZeroValue",
+    "WrongSelector",
+    "GasLimitTooHigh",
+    "InsufficientBudget",
 ]
 
 _CTX = "(uint256,address,uint64,uint64,uint256,uint256,(address,uint256,bytes)[],bytes)"
@@ -29,6 +40,9 @@ ALLOWED_TARGET = selector("allowedTarget()")
 ALLOWED_SELECTOR = selector("allowedSelector()")
 MAX_GAS_LIMIT = selector("maxGasLimitPerTx()")
 VAULT_STATUS = selector("vaultStatus()")
+LOCKED_BALANCE_OF = selector("lockedBalanceOf(address)")  # SponsorRegistry; reads below
+MAX_GAS_PRICE_OF = selector("maxGasPriceOf(address)")
+WITHDRAWAL_OF = selector("withdrawalOf(address)")
 QUOTA_RESERVED_TOPIC = "0x" + keccak256(b"QuotaReserved(address,uint64,uint256,uint256)").hex()
 
 
@@ -52,8 +66,9 @@ def policy_config(rpc: Rpc, sponsor: str) -> Dict:
     vault = parse_words(_call(rpc, sponsor, VAULT_STATUS))
     target = w(ALLOWED_TARGET)
     sel = _call(rpc, sponsor, ALLOWED_SELECTOR)
+    paused = w(PAUSED)
     return {
-        "paused": None if w(PAUSED) is None else bool(w(PAUSED)),
+        "paused": None if paused is None else bool(paused),
         "allowed_target": None if target is None else "0x" + format(target, "040x"),
         "allowed_selector": None if not sel else "0x" + sel[2:10],
         "max_gas_limit": w(MAX_GAS_LIMIT),
@@ -96,3 +111,64 @@ def vault_status(rpc: Rpc, sponsor: str, block="latest") -> Optional[Dict]:
     if len(w) < 3:
         return None
     return {"locked_wei": w[0], "max_gas_price_wei": w[1], "pending_exit_wei": w[2]}
+
+
+@dataclass
+class VaultRead:
+    """The sponsor's vault as read from the chain (wei). `source` says which contract answered."""
+
+    locked_wei: int
+    max_gas_price_wei: int
+    pending_exit_wei: int
+    paused: Optional[bool]  # None when the pause state is not read for this source
+    source: str  # "sponsor" (vaultStatus) or "registry"
+
+
+def _registry_word(rpc: Rpc, selector_hex: str, sponsor: str) -> Tuple[Optional[int], str]:
+    try:
+        words = parse_words(
+            rpc.call(
+                "eth_call", [{"to": REGISTRY, "data": selector_hex + addr_word(sponsor)}, "latest"]
+            )
+        )
+    except RpcError as e:
+        return None, f"{selector_hex} on the registry: {e}"
+    if not words:
+        return None, f"{selector_hex} on the registry returned no value"
+    return words[0], ""
+
+
+def read_vault(
+    rpc: Rpc, sponsor: str, cfg: Optional[Dict] = None
+) -> Tuple[Optional[VaultRead], str]:
+    """Read locked balance, gas-price cap, exit amount and (where it exists) the pause flag.
+
+    With `cfg` (the result of `policy_config`) the sponsor's own `vaultStatus` and `paused` answer.
+    Without it the SponsorRegistry answers `lockedBalanceOf`, `maxGasPriceOf` and `withdrawalOf`.
+    Returns (None, why) when any needed value is missing: a missing value is never a default.
+    """
+    if cfg is not None:
+        missing = [
+            name
+            for name, key in (("vaultStatus()", "vault_locked_wei"), ("paused()", "paused"))
+            if cfg.get(key) is None
+        ]
+        if missing:
+            return None, f"{' and '.join(missing)} on the sponsor returned no value"
+        return (
+            VaultRead(
+                cfg["vault_locked_wei"],
+                cfg["vault_max_gas_price_wei"],
+                cfg["vault_pending_exit_wei"],
+                bool(cfg["paused"]),
+                "sponsor",
+            ),
+            "",
+        )
+    values = []
+    for sel in (LOCKED_BALANCE_OF, MAX_GAS_PRICE_OF, WITHDRAWAL_OF):
+        value, why = _registry_word(rpc, sel, sponsor)
+        if value is None:
+            return None, why
+        values.append(value)
+    return VaultRead(values[0], values[1], values[2], None, "registry"), ""

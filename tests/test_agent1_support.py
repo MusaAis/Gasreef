@@ -2,7 +2,7 @@
 import json
 import os
 
-from fake_chain import FakeChain, RevertError
+from fake_chain import FakeChain, InjectedError, RevertError
 
 from gasreef.abi import keccak256
 from gasreef.rpc import Rpc
@@ -70,6 +70,8 @@ class Chain(FakeChain):
             return 200, json.dumps({"error": {"code": e.code, "message": e.message}})
         except ConnectionResetError:
             raise
+        except InjectedError as e:
+            return 200, json.dumps({"error": {"code": e.code, "message": e.message}})
         except RevertError:
             return 200, json.dumps({"error": {"code": 3, "message": "execution reverted: "}})
 
