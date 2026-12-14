@@ -201,11 +201,11 @@ def size(
     """
     nonce, _, _ = resolve_nonce(rpc, sender, nonce)
     data = payer_data or b""
-    estimate = estimate_gas(
-        rpc, build_context(sender, nonce, gas, max_fee, [call], payer_data=data), sponsor
-    )
     cfg = policy_config(rpc, sponsor) if _has_policy_reads(sponsor) else {}
     gas_cap, fee_ceiling = cfg.get("max_gas_limit"), cfg.get("vault_max_gas_price_wei")
+    estimate = estimate_gas(
+        rpc, build_context(sender, nonce, gas, max_fee, [call], payer_data=data), sponsor, gas_cap
+    )
 
     adv = advise(sponsor, estimate, margin, gas_cap)
     notes: List[str] = []

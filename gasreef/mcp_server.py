@@ -200,7 +200,7 @@ def tool_preflight(rpc: Rpc, args: dict) -> dict:
         has_views = sponsor.lower() not in (WARMUP_SPONSOR.lower(), CORE_SPONSOR.lower())
         cap = policy_config(rpc, sponsor).get("max_gas_limit") if has_views else None
         margin = _number(args, "margin", 1.2, 1.0)
-        gas = advise(sponsor, estimate_gas(rpc, ctx, sponsor), margin, cap)["gas_limit"]
+        gas = advise(sponsor, estimate_gas(rpc, ctx, sponsor, cap), margin, cap)["gas_limit"]
         ctx = build_context(sender, nonce, gas, max_fee, [call], payer_data=payer_data or b"")
     res = preflight(rpc, ctx, sponsor, **_supported(preflight, **extra))
     out = {

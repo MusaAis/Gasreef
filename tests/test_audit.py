@@ -252,6 +252,7 @@ def test_failed_log_span_and_unresolved_hash_are_never_all_matched(chain):
     chain.broken = lambda m, p: m == "eth_getLogs" and "topics" in p[0]
     rep = run_audit(chain, from_block=1001, to_block=chain.block)
     assert rep["failed_log_spans"] == [[1001, chain.block]] and not rep["all_matched"]
+    assert any(x.startswith("log read failed") for x in rep["problems"])
 
 
 def test_range_is_read_in_spans_and_shows_change_outside_blocks(chain):

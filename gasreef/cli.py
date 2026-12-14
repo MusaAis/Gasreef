@@ -209,7 +209,7 @@ def _setup_send(args, env, rpc):
         cap = (
             policy_config(rpc, sponsor).get("max_gas_limit") if has_policy_reads(sponsor) else None
         )
-        adv = advise(sponsor, estimate_gas(rpc, ctx, sponsor), args.gas_margin, cap)
+        adv = advise(sponsor, estimate_gas(rpc, ctx, sponsor, cap), args.gas_margin, cap)
         args.gas = adv["gas_limit"]
         ctx = build_context(sender, nonce, args.gas, args.max_fee, calls, payer_data=payer_data)
         out = sys.stderr if getattr(args, "json", False) else sys.stdout

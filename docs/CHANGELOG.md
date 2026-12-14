@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3] - 2026-12-14
+
+### Fixed
+- The sponsored gas estimate carries a gas ceiling. On Atlantic Testnet the node reverted the estimate for run(1) without one, and the plain fallback returned 29,022 where the sponsored estimate is 44,564.
+- A revert in the sponsored estimate is no longer replaced by the plain estimate.
+- A failed log read in a range audit reports the node's reason in `problems`.
+
 ## [0.3.2] - 2026-12-14
 
 ### Fixed

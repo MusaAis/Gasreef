@@ -59,13 +59,26 @@ def _logs(
 
 def find_activity(
     rpc: Rpc, sponsor: str, start: int, end: int
-) -> Tuple[Dict[int, Set[str]], List[List[int]]]:
-    """Blocks holding the sponsor's QuotaReserved logs, and the spans that could not be read."""
+) -> Tuple[Dict[int, Set[str]], List[List[int]], List[str]]:
+    """Blocks with the sponsor's QuotaReserved logs, the spans not read, and why they failed."""
     found: Dict[int, Set[str]] = {}
     failed: List[List[int]] = []
+    reasons: List[str] = []
     for lo in range(start, end + 1, LOG_SPAN):
         hi = min(lo + LOG_SPAN - 1, end)
-        logs = _logs(rpc, sponsor, lo, hi, [QUOTA_RESERVED_TOPIC])
+        flt = {
+            "address": sponsor,
+            "fromBlock": hex(lo),
+            "toBlock": hex(hi),
+            "topics": [QUOTA_RESERVED_TOPIC],
+        }
+        try:
+            logs = rpc.call("eth_getLogs", [flt])
+        except RpcError as e:
+            logs = None
+            reason = f"log read failed: {str(e)[:140]}"
+            if reason not in reasons:
+                reasons.append(reason)
         if logs is None:
             failed.append([lo, hi])
             continue
@@ -77,7 +90,7 @@ def find_activity(
             found.setdefault(block, set())
             if tx:
                 found[block].add(tx)
-    return found, failed
+    return found, failed, reasons
 
 
 def locate(rpc: Rpc, hashes: Iterable[str]) -> Tuple[Dict[int, Set[str]], List[str]]:
@@ -313,7 +326,8 @@ def audit(
     failed_spans: List[List[int]] = []
     ranged = from_block is not None and to_block is not None
     if from_block is not None and to_block is not None:
-        found, failed_spans = find_activity(rpc, sponsor, from_block, to_block)
+        found, failed_spans, reasons = find_activity(rpc, sponsor, from_block, to_block)
+        problems.extend(reasons)
         for n, hashes in found.items():
             targets.setdefault(n, set()).update(hashes)
     located, unresolved = locate(rpc, txs)

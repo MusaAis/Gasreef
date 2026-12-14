@@ -80,9 +80,15 @@ def sponsored_params(ctx: PaymentContext, call: Call, sponsor: str) -> dict:
 
 
 def estimate_gas_checked(
-    rpc: Rpc, ctx: PaymentContext, sponsor: str
+    rpc: Rpc, ctx: PaymentContext, sponsor: str, ceiling: Optional[int] = None
 ) -> Tuple[Optional[int], SimStatus, str]:
-    """eth_estimateGas for the single call, with the payer set and then without."""
+    """eth_estimateGas for the single call, sized as a sponsored transaction.
+
+    The sponsored estimate carries a gas ceiling: `ceiling`, else the gas limit of `ctx`. Without
+    one the node applies its own default, which the sponsor's gas cap declines. A plain estimate
+    (no payer) is tried only when the node cannot take a payer at all. After a revert it is not
+    tried, because it would hide the sponsor's decision and returns a smaller number.
+    """
     if len(ctx.calls) != 1:
         return None, SimStatus.UNKNOWN, MULTI_CALL
     c = ctx.calls[0]
@@ -94,8 +100,13 @@ def estimate_gas_checked(
         "maxFeePerGas": hex(ctx.max_fee_per_gas),
         "maxPriorityFeePerGas": hex(ctx.max_priority_fee_per_gas),
     }
+    sponsored = {
+        "gas": hex(ceiling or ctx.gas),
+        "payer": sponsor,
+        "payerData": "0x" + ctx.payer_data.hex(),
+    }
     worst, why = SimStatus.UNKNOWN, ""
-    for extra in ({"payer": sponsor, "payerData": "0x" + ctx.payer_data.hex()}, {}):
+    for extra in (sponsored, {}):
         try:
             value = rpc.call("eth_estimateGas", [dict(base, **extra), "latest"])
             if isinstance(value, str) and value.startswith("0x"):
@@ -104,13 +115,15 @@ def estimate_gas_checked(
         except RpcError as e:
             why = _why(e)
             if e.sim_status is SimStatus.EXEC_FAILED:
-                worst = SimStatus.EXEC_FAILED
+                return None, SimStatus.EXEC_FAILED, why
     return None, worst, why
 
 
-def estimate_gas(rpc: Rpc, ctx: PaymentContext, sponsor: str) -> Optional[int]:
+def estimate_gas(
+    rpc: Rpc, ctx: PaymentContext, sponsor: str, ceiling: Optional[int] = None
+) -> Optional[int]:
     """eth_estimateGas for the single call, passing the payer so the node sizes a sponsored tx."""
-    return estimate_gas_checked(rpc, ctx, sponsor)[0]
+    return estimate_gas_checked(rpc, ctx, sponsor, ceiling)[0]
 
 
 def read_pending_nonce(rpc: Rpc, sender: str) -> Tuple[Optional[int], str]:
@@ -267,7 +280,9 @@ def collect_facts(
     _read_simulations(rpc, ctx, sponsor, facts)
     facts.measured_gas = measured_max(sponsor)
     if facts.decision in (None, "Approved"):
-        facts.estimated_gas, status, _ = estimate_gas_checked(rpc, ctx, sponsor)
+        facts.estimated_gas, status, _ = estimate_gas_checked(
+            rpc, ctx, sponsor, facts.max_gas_limit
+        )
         facts.estimate_status = status.value
     return facts
 
