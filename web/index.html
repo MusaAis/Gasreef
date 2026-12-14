@@ -58,18 +58,24 @@
     <button id="predict">Predict outcome</button>
   </div>
   <div class="chips"><button id="sample-address">Use a sample address</button></div>
+  <p id="check-count">The page runs 8 of 11 checks. Use the CLI for the rest.</p>
   <p id="check-status" role="status"></p>
 </div>
 <div class="out">
   <p class="empty">The prediction appears here.</p>
-  <article id="check-result" class="card" hidden><h2 id="verdict"></h2><dl id="check-facts"></dl></article>
+  <article id="check-result" class="card" hidden><small>This is the page's own verdict, not the CLI's.</small><h2 id="verdict"></h2><code id="verdict-outcome"></code><ol id="checks"></ol><dl id="check-facts"></dl></article>
 </div>
 </section>
 <section id="pool" class="view">
   <h1>Is the pool healthy?</h1>
-  <p>The sponsor vault and paused flag, read from the chain.</p>
+  <p>The sponsor vault and paused flag, read from the chain. The water level is an estimate.</p>
   <button id="read-pool">Read pool</button>
+  <details><summary>Estimate setting</summary>
+    <label for="gas-units">Gas units in the water level estimate</label>
+    <input id="gas-units" inputmode="numeric">
+  </details>
   <p id="pool-status" role="status"></p>
+  <p id="pool-verdict" class="card" hidden><strong id="pool-level"></strong> <span id="pool-reason"></span></p>
   <dl id="pool-facts" class="card"></dl>
 </section>
 <section id="proof" class="view">

@@ -1,0 +1,47 @@
+[
+ {
+  "code": 3,
+  "message": "execution reverted",
+  "status": "EXEC_FAILED"
+ },
+ {
+  "code": -32015,
+  "message": "The execution has run out of gas.",
+  "status": "EXEC_FAILED"
+ },
+ {
+  "code": -32000,
+  "message": "invalid opcode: INVALID",
+  "status": "EXEC_FAILED"
+ },
+ {
+  "code": -32000,
+  "message": "execution reverted: bad input",
+  "status": "EXEC_FAILED"
+ },
+ {
+  "code": null,
+  "message": "Out Of Gas",
+  "status": "EXEC_FAILED"
+ },
+ {
+  "code": -32603,
+  "message": "internal error",
+  "status": "UNKNOWN"
+ },
+ {
+  "code": -32005,
+  "message": "rate limit exceeded",
+  "status": "UNKNOWN"
+ },
+ {
+  "code": null,
+  "message": "timeout",
+  "status": "UNKNOWN"
+ },
+ {
+  "code": -32000,
+  "message": null,
+  "status": "UNKNOWN"
+ }
+]

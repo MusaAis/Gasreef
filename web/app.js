@@ -1,8 +1,9 @@
 import { explain, payer } from "./core.js";
-import { check, pool } from "./check.js";
+import { DEFAULT_GAS_UNITS, TOTAL_CHECKS, check, judgePool, pool } from "./check.js";
+import { makeCall } from "./rpc.js";
 const $ = id => document.getElementById(id);
 const EXPLORER = "https://atlantic.pharosscan.xyz/tx/";
-let proof, run = 0;
+let proof, run = 0, reading = null;
 
 let tokens = 8, last = Date.now();
 async function slot() {
@@ -15,15 +16,10 @@ async function slot() {
   }
 }
 
+const send = makeCall(() => $("rpc").value, { gapMs: 0 });
 async function call(method, params) {
   await slot();
-  const res = await fetch($("rpc").value, {
-    method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  });
-  const j = await res.json();
-  if (j.error) throw new Error(j.error.message);
-  return j.result;
+  return send(method, params);
 }
 
 const phrs = w => {
@@ -52,40 +48,116 @@ async function guarded(button, status, work) {
   $(button).disabled = false;
 }
 
-$("predict").onclick = () => guarded("predict", "check-status", async () => {
-  $("check-result").hidden = true;
-  const sender = $("address").value.trim(), n = $("n").value.trim();
-  if (!/^0x[0-9a-fA-F]{40}$/.test(sender) || !/^\d+$/.test(n))
-    throw new Error("Enter an address and a whole number.");
-  const r = await check(call, sender, BigInt(n));
-  list("check-facts", { "Predicted outcome": r.outcome, "Reason": r.reason,
-    "Budget": phrs(r.budget), "Reservation": phrs(r.reservation) });
-  $("check-status").textContent = "Live from the RPC";
-  $("verdict").textContent = VERDICTS[r.outcome] || "Outcome unknown";
-  $("check-result").dataset.who = r.outcome === "SPONSORED_OK" ? "sponsor" : "sender";
-  $("check-result").hidden = false;
-});
+const make = (tag, props = {}, ...children) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...children);
+  return el;
+};
 
-function showPool(p, source) {
-  list("pool-facts", { "Locked balance": phrs(p.locked),
-    "Gas-price cap": p.cap === null ? "Unknown" : `${Number(p.cap) / 1e9} gwei`,
+const gwei = w => {
+  const f = (w % 10n ** 9n).toString().padStart(9, "0").replace(/0+$/, "");
+  return `${w / 10n ** 9n}${f && "." + f} gwei`;
+};
+
+// The gas units setting. An invalid entry is an error, never a silent default.
+function gasUnits() {
+  const text = $("gas-units").value.trim();
+  if (!/^\d{1,15}$/.test(text)) throw new Error("Enter gas units as a whole number.");
+  return BigInt(text);
+}
+
+function showChecks(r) {
+  $("check-result").hidden = false;
+  $("check-result").dataset.who =
+    r.outcome === "SPONSORED_OK" ? "sponsor" : r.outcome === "UNKNOWN" ? "none" : "sender";
+  $("verdict").textContent = r.headline;
+  $("verdict-outcome").textContent = r.outcome;
+  $("checks").replaceChildren(...r.checks.map(c => {
+    const li = make("li", {}, make("strong", { textContent: c.status }),
+      make("code", { textContent: c.id }), make("p", { textContent: c.detail }));
+    li.dataset.status = c.status;
+    if (c.fix) li.append(make("p", { className: "fix", textContent: `Fix: ${c.fix}` }));
+    return li;
+  }));
+  list("check-facts", { "Budget": phrs(r.budget), "Reservation": phrs(r.reservation) });
+}
+
+$("predict").onclick = async () => {
+  $("predict").disabled = true;
+  $("check-result").hidden = true;
+  try {
+    const sender = $("address").value.trim(), n = $("n").value.trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(sender) || !/^\d{1,30}$/.test(n))
+      throw new Error("Enter an address and a whole number.");
+    const units = gasUnits();
+    $("check-status").textContent = "Reading the chain.";
+    const r = await check(call, sender, BigInt(n), { gasUnits: units });
+    showChecks(r);
+    $("check-status").textContent = r.checks.every(c => c.status === "UNKNOWN")
+      ? "Live reads failed. Recorded runs are under Proof runs." : "Live from the RPC";
+  } catch (err) {
+    $("check-status").textContent = err.message;
+  }
+  $("predict").disabled = false;
+};
+
+function showPool() {
+  if (!reading) return;
+  const { p, source } = reading;
+  let units;
+  try { units = gasUnits(); }
+  catch (err) {
+    $("pool-verdict").hidden = true;
+    $("pool-facts").replaceChildren();
+    $("pool-status").textContent = err.message;
+    return;
+  }
+  const v = judgePool(p, units);
+  $("pool-verdict").hidden = false;
+  $("pool-verdict").dataset.status = v.status;
+  $("pool-level").textContent = v.status;
+  $("pool-reason").textContent = v.reason;
+  const margin = v.water === null || p.locked === null ? null : p.locked - v.water;
+  list("pool-facts", {
+    "Locked balance": phrs(p.locked),
+    "Water level (estimate)": phrs(v.water),
+    "Margin above water level": phrs(margin),
+    "Gas-price cap": p.cap === null ? "Unknown" : gwei(p.cap),
     "Pending exit": phrs(p.exit),
-    "Paused": p.paused === null ? "Unknown" : p.paused ? "Yes" : "No" });
+    "Paused": p.paused === null ? "Unknown" : p.paused ? "Yes" : "No",
+  });
   $("pool-status").textContent = source;
 }
 
+function recordedPool() {
+  const c = proof?.config;
+  if (!c) return;
+  reading = { source: `Recorded data, not live (${proof.generated_at})`, p: {
+    locked: BigInt(c.vault_locked_wei), cap: BigInt(c.vault_max_gas_price_wei),
+    exit: BigInt(c.vault_pending_exit_wei), paused: c.paused } };
+  showPool();
+}
+
 $("read-pool").onclick = async () => {
+  reading = null;
+  $("pool-verdict").hidden = true;
   $("pool-facts").replaceChildren();
   await guarded("read-pool", "pool-status", async () => {
     const p = await pool(call);
     if (Object.values(p).every(x => x === null)) throw new Error("No pool data returned.");
-    showPool(p, "Live from the RPC");
+    reading = { p, source: "Live from the RPC" };
+    showPool();
   });
-  const c = proof?.config;
-  if (c && !$("pool-facts").children.length)
-    showPool({ locked: BigInt(c.vault_locked_wei), cap: BigInt(c.vault_max_gas_price_wei),
-      exit: BigInt(c.vault_pending_exit_wei), paused: c.paused }, "Recorded data, not live");
+  if (!reading) {
+    const error = $("pool-status").textContent;
+    recordedPool();
+    if (reading) $("pool-status").textContent = `${error} ${reading.source}`;
+  }
 };
+
+$("gas-units").value = String(DEFAULT_GAS_UNITS);
+$("gas-units").oninput = showPool;
+$("check-count").textContent = `The page runs 8 of ${TOTAL_CHECKS} checks. Use the CLI for the rest.`;
 
 function show(r, hash, source) {
   const who = payer(r.outcome);
@@ -170,11 +242,6 @@ fetch("./proof.json").then(r => r.json()).then(p => {
 
 const NAMES = { "c-spoof": "Identity spoof", "a-value": "Sends value", "a-gascap": "Over gas cap",
   "a-selector": "Wrong function", "a-revert": "App reverts", "b-control": "Approved call" };
-
-const VERDICTS = { SPONSORED_OK: "Yes, the sponsor pays",
-  APP_REVERT_QUOTA_BURNED: "Approved, but the call fails",
-  REJECTED_BY_SPONSOR: "No, the sponsor declines",
-  REJECTED_PRE_INCLUSION: "No, the node refuses it" };
 
 const views = [...document.querySelectorAll(".view")];
 let poolSeen = false;

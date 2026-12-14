@@ -89,3 +89,20 @@ details{margin-top:1.5rem;color:var(--soft);font-size:.9rem}
 }
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 @media(max-width:34rem){#pool-facts{grid-template-columns:1fr}#pool-facts dt,#pool-facts dd{grid-column:1!important}}
+label{display:block;margin:.6rem 0 .3rem}
+#check-result[data-who=none]{border:1px dashed var(--soft)}
+#verdict{font-size:1.25rem;line-height:1.35;margin:.4rem 0}
+#checks{list-style:none;padding:0;margin:1rem 0}
+#checks li{display:grid;grid-template-columns:5.4rem 1fr;column-gap:.6rem;padding:.6rem 0;border-top:1px solid var(--line)}
+#checks p{grid-column:1/-1;margin:.25rem 0 0;font-size:.9rem}
+#checks code{justify-self:start}
+#checks .fix{color:var(--ink)}
+:root{--amber:#f2bd55}
+@media(prefers-color-scheme:light){:root{--amber:#855400}}
+[data-status=PASS]>strong,[data-status=OK]>strong{color:var(--lime)}
+[data-status=WARN]>strong{color:var(--amber)}
+[data-status=FAIL]>strong,[data-status=BLOCKED]>strong{color:var(--coral)}
+[data-status=UNKNOWN]>strong{text-decoration:underline dashed}
+#pool-verdict strong{display:block;font-size:1.8rem}
+#pool-verdict[data-status=WARN]{border-color:var(--amber)}
+#pool-verdict[data-status=BLOCKED]{border-color:var(--coral)}

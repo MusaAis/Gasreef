@@ -1,0 +1,119 @@
+[
+ {
+  "cap_wei": "20000000000",
+  "locked_wei": "100000000000000000000",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "BLOCKED",
+  "reason": "locked balance is below the estimated water level"
+ },
+ {
+  "cap_wei": "20000000000",
+  "locked_wei": "0",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "BLOCKED",
+  "reason": "locked balance is 0"
+ },
+ {
+  "cap_wei": "20000000000",
+  "locked_wei": "410000000000000000000",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "WARN",
+  "reason": "locked balance is less than 5% above the estimated water level"
+ },
+ {
+  "cap_wei": "20000000000",
+  "locked_wei": "420000000000000000000",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "OK",
+  "reason": "locked balance covers the estimated water level"
+ },
+ {
+  "cap_wei": "20000000000",
+  "locked_wei": "1000000000000000000000",
+  "exit_wei": "1000000000000000000",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "BLOCKED",
+  "reason": "a sponsor exit is pending"
+ },
+ {
+  "cap_wei": "20000000000",
+  "locked_wei": "1000000000000000000000",
+  "exit_wei": "0",
+  "paused": true,
+  "min_vault_wei": null,
+  "status": "BLOCKED",
+  "reason": "registry is paused"
+ },
+ {
+  "cap_wei": "0",
+  "locked_wei": "1000000000000000000000",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "BLOCKED",
+  "reason": "gas-price cap is 0"
+ },
+ {
+  "cap_wei": "10000000000",
+  "locked_wei": "1000000000000000000000",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "OK",
+  "reason": "locked balance covers the estimated water level"
+ },
+ {
+  "cap_wei": "10000000000",
+  "locked_wei": "1000000000000000000000",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": "2000000000000000000000",
+  "status": "WARN",
+  "reason": "locked balance is below the configured minimum"
+ },
+ {
+  "cap_wei": "10000000000",
+  "locked_wei": "199990000000000000000",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "BLOCKED",
+  "reason": "locked balance is below the estimated water level"
+ },
+ {
+  "cap_wei": "10000000000",
+  "locked_wei": "200000000000000000000",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "WARN",
+  "reason": "locked balance is less than 5% above the estimated water level"
+ },
+ {
+  "cap_wei": "10000000000",
+  "locked_wei": "209900000000000000000",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "WARN",
+  "reason": "locked balance is less than 5% above the estimated water level"
+ },
+ {
+  "cap_wei": "10000000000",
+  "locked_wei": "210000000000000000000",
+  "exit_wei": "0",
+  "paused": false,
+  "min_vault_wei": null,
+  "status": "OK",
+  "reason": "locked balance covers the estimated water level"
+ }
+]

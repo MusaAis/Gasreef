@@ -1,0 +1,442 @@
+{
+ "sender": "0x1111111111111111111111111111111111111111",
+ "n": "1",
+ "base": {
+  "eth_chainId": {
+   "result": "0xa8231"
+  },
+  "eth_getTransactionCount": {
+   "result": "0x3"
+  },
+  "eth_getProof": {
+   "result": {
+    "isExist": true
+   }
+  },
+  "eth_call:0xba6e0dc6": {
+   "result": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000886c98b760000000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  },
+  "eth_call:0x41c354d9": {
+   "result": "0x0000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  },
+  "eth_call:0x24a8166e": {
+   "result": "0x00000000000000000000000000000000000000000000003635c9adc5dea0000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "eth_call:0x5c975abb": {
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "eth_call:0xa444f5e9": {
+   "result": "0x"
+  }
+ },
+ "cases": [
+  {
+   "name": "approved",
+   "answers": {},
+   "outcome": "SPONSORED_OK",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "thin vault warns only",
+   "answers": {
+    "eth_call:0x24a8166e": {
+     "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "outcome": "SPONSORED_OK",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "WARN",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "100 PROS at 20 gwei",
+   "answers": {
+    "eth_call:0x24a8166e": {
+     "result": "0x0000000000000000000000000000000000000000000000056bc75e2d6310000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "outcome": "REJECTED_PRE_INCLUSION",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "FAIL",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "exit open",
+   "answers": {
+    "eth_call:0x24a8166e": {
+     "result": "0x00000000000000000000000000000000000000000000003635c9adc5dea0000000000000000000000000000000000000000000000000000000000004a817c8000000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "outcome": "REJECTED_PRE_INCLUSION",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "FAIL",
+    "exit": "FAIL",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "fee above cap",
+   "answers": {
+    "eth_call:0x24a8166e": {
+     "result": "0x00000000000000000000000000000000000000000000003635c9adc5dea00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "outcome": "REJECTED_PRE_INCLUSION",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "FAIL",
+    "vault": "FAIL",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "wrong chain",
+   "answers": {
+    "eth_chainId": {
+     "result": "0x1"
+    }
+   },
+   "outcome": "REJECTED_PRE_INCLUSION",
+   "checks": {
+    "chain": "FAIL",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "no account",
+   "answers": {
+    "eth_getProof": {
+     "result": {
+      "isExist": false
+     }
+    }
+   },
+   "outcome": "REJECTED_PRE_INCLUSION",
+   "checks": {
+    "chain": "PASS",
+    "activated": "FAIL",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "sponsor declines",
+   "answers": {
+    "eth_call:0xba6e0dc6": {
+     "result": "0x000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000de0b6b3a7640000"
+    }
+   },
+   "outcome": "REJECTED_BY_SPONSOR",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "FAIL",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "sponsor paused",
+   "answers": {
+    "eth_call:0xba6e0dc6": {
+     "result": "0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000de0b6b3a7640000"
+    },
+    "eth_call:0x5c975abb": {
+     "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   },
+   "outcome": "REJECTED_BY_SPONSOR",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "FAIL",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "budget short",
+   "answers": {
+    "eth_call:0x41c354d9": {
+     "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   },
+   "outcome": "REJECTED_BY_SPONSOR",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "FAIL",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "target reverts",
+   "answers": {
+    "eth_call:0xa444f5e9": {
+     "error": {
+      "code": 3,
+      "message": "execution reverted"
+     }
+    }
+   },
+   "outcome": "APP_REVERT_QUOTA_BURNED",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "FAIL"
+   }
+  },
+  {
+   "name": "target runs out of gas",
+   "answers": {
+    "eth_call:0xa444f5e9": {
+     "error": {
+      "code": -32015,
+      "message": "The execution has run out of gas."
+     }
+    }
+   },
+   "outcome": "APP_REVERT_QUOTA_BURNED",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "FAIL"
+   }
+  },
+  {
+   "name": "target unreadable",
+   "answers": {
+    "eth_call:0xa444f5e9": {
+     "error": {
+      "code": -32603,
+      "message": "internal error"
+     }
+    }
+   },
+   "outcome": "UNKNOWN",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "UNKNOWN"
+   }
+  },
+  {
+   "name": "target result missing",
+   "answers": {
+    "eth_call:0xa444f5e9": {
+     "result": null
+    }
+   },
+   "outcome": "UNKNOWN",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "UNKNOWN"
+   }
+  },
+  {
+   "name": "checkPayment fails",
+   "answers": {
+    "eth_call:0xba6e0dc6": {
+     "error": {
+      "code": -32005,
+      "message": "rate limit exceeded"
+     }
+    }
+   },
+   "outcome": "UNKNOWN",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "UNKNOWN",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "checkPayment reverts",
+   "answers": {
+    "eth_call:0xba6e0dc6": {
+     "error": {
+      "code": 3,
+      "message": "execution reverted"
+     }
+    }
+   },
+   "outcome": "UNKNOWN",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "UNKNOWN",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "vault empty answer",
+   "answers": {
+    "eth_call:0x24a8166e": {
+     "result": "0x"
+    }
+   },
+   "outcome": "UNKNOWN",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "UNKNOWN",
+    "vault": "UNKNOWN",
+    "exit": "UNKNOWN",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "paused unreadable",
+   "answers": {
+    "eth_call:0x5c975abb": {
+     "error": {
+      "code": -32603,
+      "message": "internal error"
+     }
+    }
+   },
+   "outcome": "UNKNOWN",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "UNKNOWN",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "nonce unreadable",
+   "answers": {
+    "eth_getTransactionCount": {
+     "error": {
+      "code": -32603,
+      "message": "internal error"
+     }
+    }
+   },
+   "outcome": "UNKNOWN",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "UNKNOWN",
+    "quota": "PASS",
+    "target-sim": "PASS"
+   }
+  },
+  {
+   "name": "fail outranks unknown",
+   "answers": {
+    "eth_call:0x24a8166e": {
+     "result": "0x0000000000000000000000000000000000000000000000056bc75e2d6310000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "eth_call:0xa444f5e9": {
+     "error": {
+      "code": -32603,
+      "message": "internal error"
+     }
+    }
+   },
+   "outcome": "REJECTED_PRE_INCLUSION",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "fee-cap": "PASS",
+    "vault": "FAIL",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "UNKNOWN"
+   }
+  }
+ ]
+}

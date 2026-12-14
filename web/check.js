@@ -8,7 +8,8 @@ const DECISIONS = ["Approved", "Paused", "WrongChain", "SenderMismatch", "NotSin
 const word = v => v.toString(16).padStart(64, "0");
 const addr = a => "0".repeat(24) + a.slice(2).toLowerCase();
 export const words = r =>
-  r && r !== "0x" ? r.slice(2).match(/.{1,64}/g).map(h => BigInt("0x" + h)) : [];
+  typeof r === "string" && /^0x([0-9a-fA-F]{64})+$/.test(r)
+    ? r.slice(2).match(/.{64}/g).map(h => BigInt("0x" + h)) : [];
 const tail = hex => word(BigInt(hex.length / 2)) + hex.padEnd(Math.ceil(hex.length / 64) * 64, "0");
 
 export function encode(selector, sender, nonce, n) {
@@ -41,40 +42,174 @@ export function predict(f) {
   return v("SPONSORED_OK", "The sponsor approves this call.");
 }
 
-const soft = p => p.catch(() => null);
-const view = (call, data, from) =>
-  soft(call("eth_call", [{ ...(from && { from }), to: SPONSOR, data }, "latest"]));
-
-export async function pool(call) {
-  const vault = words(await view(call, SEL.vaultStatus));
-  const paused = words(await view(call, SEL.paused))[0];
-  return { locked: vault[0] ?? null, cap: vault[1] ?? null, exit: vault[2] ?? null,
-    paused: paused === undefined ? null : paused !== 0n };
+// Mirrors gasreef/simclass.py. Only an execution failure says anything about the call.
+export function classifySimError(code, message) {
+  if (code === 3 || code === -32015) return "EXEC_FAILED";
+  const text = typeof message === "string" ? message.toLowerCase() : "";
+  return ["revert", "out of gas", "invalid opcode"].some(t => text.includes(t))
+    ? "EXEC_FAILED" : "UNKNOWN";
 }
 
-export async function check(call, sender, n) {
-  const nonce = BigInt(await call("eth_getTransactionCount", [sender, "latest"]));
-  const proof = await soft(call("eth_getProof", [sender, [], "latest"]));
-  const willpay = words(await view(call, encode(SEL.willPay, sender, nonce, n), sender))[0] ?? null;
-  const cp = words(await view(call, encode(SEL.checkPayment, sender, nonce, n), sender));
-  const ok = cp.length >= 3;
-  const decision = ok ? DECISIONS[Number(cp[0])] ?? `Unknown(${cp[0]})` : null;
-  const budget = words(await view(call, SEL.budget + addr(sender)))[0] ?? null;
-  const data = SEL.run + word(n), tx = { from: sender, to: APP, data, value: "0x0" };
-  let reverts = null;
-  try { await call("eth_call", [tx, "latest"]); reverts = false; }
-  catch (e) { if (/revert/i.test(e.message)) reverts = true; }
-  let estimate = null;
-  if (decision === null || decision === "Approved") {
-    const base = { ...tx, maxFeePerGas: "0x" + MAX_FEE.toString(16), maxPriorityFeePerGas: "0x0" };
-    for (const extra of [{ payer: SPONSOR, payerData: "0x" }, {}]) {
-      const r = await soft(call("eth_estimateGas", [{ ...base, ...extra }, "latest"]));
-      if (r) { estimate = BigInt(r); break; }
-    }
+// One read with a three-way result. `parse` returns undefined for a missing or malformed value.
+async function read(call, method, params, parse) {
+  try {
+    const value = parse(await call(method, params));
+    return value === undefined
+      ? { status: "UNKNOWN", value: null, error: "missing or malformed value" }
+      : { status: "SUCCEEDED", value, error: null };
+  } catch (e) {
+    const status = e.transport ? "UNKNOWN" : classifySimError(e.code ?? null, e.message);
+    return { status, value: null, error: e.message };
   }
-  const { cap } = await pool(call);
-  const verdict = predict({ exists: proof?.isExist ?? null, cap, maxFee: MAX_FEE, gas: GAS,
-    decision, willpay: ok ? BigInt(decision === "Approved") : willpay,
-    allowance: ok ? cp[2] : null, estimate, measured: MEASURED, reverts });
-  return { ...verdict, budget, reservation: GAS * MAX_FEE };
+}
+
+const quantity = r =>
+  typeof r === "string" && /^0x[0-9a-fA-F]+$/.test(r) ? BigInt(r) : undefined;
+const atLeast = n => r => { const w = words(r); return w.length >= n ? w : undefined; };
+const view = (call, data, size, from) => read(call, "eth_call",
+  [{ ...(from && { from }), to: SPONSOR, data }, "latest"], atLeast(size));
+
+// Mirrors gasreef/vault.py. All amounts are BigInt wei.
+export const DEFAULT_GAS_UNITS = 20000000000n;
+
+export function judgeVault(lockedWei, maxGasPriceWei, pendingExitWei = 0n, paused = false,
+  gasUnits = DEFAULT_GAS_UNITS, minVaultWei = null) {
+  if (maxGasPriceWei < 0n || gasUnits < 0n) throw new RangeError("negative input");
+  const water = maxGasPriceWei * gasUnits;
+  const v = (status, reason) => ({ status, reason, water, locked: lockedWei });
+  if (paused) return v("BLOCKED", "registry is paused");
+  if (pendingExitWei > 0n) return v("BLOCKED", "a sponsor exit is pending");
+  if (maxGasPriceWei === 0n) return v("BLOCKED", "gas-price cap is 0");
+  if (lockedWei <= 0n) return v("BLOCKED", "locked balance is 0");
+  if (lockedWei < water)
+    return v("BLOCKED", "locked balance is below the estimated water level");
+  if (lockedWei * 100n < water * 105n)
+    return v("WARN", "locked balance is less than 5% above the estimated water level");
+  if (minVaultWei !== null && lockedWei < minVaultWei)
+    return v("WARN", "locked balance is below the configured minimum");
+  return v("OK", "locked balance covers the estimated water level");
+}
+
+async function readPool(call) {
+  const vault = await view(call, SEL.vaultStatus, 3);
+  const paused = await view(call, SEL.paused, 1);
+  return { vault, paused };
+}
+
+export async function pool(call) {
+  const { vault, paused } = await readPool(call);
+  const [locked = null, cap = null, exit = null] = vault.value ?? [];
+  return { locked, cap, exit, paused: paused.value ? paused.value[0] !== 0n : null };
+}
+
+// Status of a pool reading. A missing value never reads as healthy.
+export function judgePool(p, gasUnits = DEFAULT_GAS_UNITS) {
+  const unknown = { status: "UNKNOWN", reason: "a pool value could not be read",
+    water: p.cap === null ? null : p.cap * gasUnits, locked: p.locked };
+  if (p.locked === null || p.cap === null || p.exit === null) return unknown;
+  const verdict = judgeVault(p.locked, p.cap, p.exit, p.paused === true, gasUnits);
+  return p.paused === null && verdict.status !== "BLOCKED" ? unknown : verdict;
+}
+
+export const TOTAL_CHECKS = 11;
+const OUTCOME_OF = {
+  "chain": "REJECTED_PRE_INCLUSION", "activated": "REJECTED_PRE_INCLUSION",
+  "fee-cap": "REJECTED_PRE_INCLUSION", "vault": "REJECTED_PRE_INCLUSION",
+  "exit": "REJECTED_PRE_INCLUSION", "sponsor-decision": "REJECTED_BY_SPONSOR",
+  "quota": "REJECTED_BY_SPONSOR", "target-sim": "APP_REVERT_QUOTA_BURNED",
+};
+const PREFIX = {
+  REJECTED_PRE_INCLUSION: "Rejected before inclusion:",
+  REJECTED_BY_SPONSOR: "Declined:", APP_REVERT_QUOTA_BURNED: "App reverts:",
+};
+
+// Contract C4: the first FAIL decides, then any UNKNOWN blocks. WARN never blocks.
+export function overall(checks) {
+  const fail = checks.find(c => c.status === "FAIL");
+  if (fail) {
+    const outcome = OUTCOME_OF[fail.id];
+    return { outcome, reason: fail.detail, headline: `${PREFIX[outcome]} ${fail.detail}` };
+  }
+  const unknown = checks.find(c => c.status === "UNKNOWN");
+  if (unknown)
+    return { outcome: "UNKNOWN", reason: unknown.detail, headline: `Unknown: ${unknown.detail}` };
+  const reason = "Every check that the page runs allows this call.";
+  return { outcome: "SPONSORED_OK", reason, headline: `Sponsored: ${reason}` };
+}
+
+const item = (id, status, detail, fix = null) => ({ id, status, detail, fix });
+const unread = (id, what, r) =>
+  item(id, "UNKNOWN", `The ${what} could not be read: ${r.error}.`,
+    "Try again, or set another RPC URL.");
+const judge = (id, r, what, test) =>
+  r.status === "SUCCEEDED" ? test(r.value) : unread(id, what, r);
+
+export async function check(call, sender, n, { gasUnits = DEFAULT_GAS_UNITS } = {}) {
+  const chain = await read(call, "eth_chainId", [], quantity);
+  const nonce = await read(call, "eth_getTransactionCount", [sender, "pending"], quantity);
+  const account = await read(call, "eth_getProof", [sender, [], "latest"],
+    r => (typeof r?.isExist === "boolean" ? r.isExist : undefined));
+  const cp = nonce.status === "SUCCEEDED"
+    ? await view(call, encode(SEL.checkPayment, sender, nonce.value, n), 3, sender)
+    : { status: "UNKNOWN", value: null, error: `no nonce (${nonce.error})` };
+  const budgetRead = await view(call, SEL.budget + addr(sender), 1);
+  const { vault, paused } = await readPool(call);
+  const target = await read(call, "eth_call", [{ from: sender, to: APP, data: SEL.run + word(n),
+    value: "0x0", gas: "0x" + GAS.toString(16) }, "latest"],
+    r => (typeof r === "string" && r.startsWith("0x") ? r : undefined));
+
+  const reservation = GAS * MAX_FEE;
+  const budget = budgetRead.value?.[0] ?? null;
+  const [locked, cap, exit] = vault.value ?? [];
+
+  const vaultCheck = () => {
+    const isPaused = paused.value ? paused.value[0] !== 0n : null;
+    // The sponsor's paused flag is reported by sponsor-decision, not as a node rejection.
+    const x = judgeVault(locked, cap, exit, false, gasUnits);
+    const note = x.reason.includes("estimated") ? "" : " The water level is an estimate.";
+    const detail = `Vault: ${x.reason}.${note}`;
+    if (x.status === "BLOCKED") return item("vault", "FAIL", detail,
+      "Ask the sponsor to add to the vault or cancel the exit.");
+    if (isPaused === null) return unread("vault", "paused flag", paused);
+    return x.status === "WARN"
+      ? item("vault", "WARN", detail, "Ask the sponsor to add to the vault.")
+      : item("vault", "PASS", detail);
+  };
+
+  const checks = [
+    judge("chain", chain, "chain ID", id => id === 688689n
+      ? item("chain", "PASS", "The RPC serves chain 688689.")
+      : item("chain", "FAIL", `The RPC serves chain ${id}, not 688689.`,
+        "Use a Pharos Atlantic Testnet RPC URL.")),
+    judge("activated", account, "account state", exists => exists
+      ? item("activated", "PASS", "The sender account exists on-chain.")
+      : item("activated", "FAIL", "The sender account does not exist on-chain.",
+        "Send any amount to this address first.")),
+    judge("fee-cap", vault, "registry gas-price cap", () => MAX_FEE <= cap
+      ? item("fee-cap", "PASS", `maxFeePerGas ${MAX_FEE} wei is within the cap ${cap} wei.`)
+      : item("fee-cap", "FAIL", `maxFeePerGas ${MAX_FEE} wei is above the cap ${cap} wei.`,
+        "Lower maxFeePerGas.")),
+    judge("vault", vault, "sponsor vault", vaultCheck),
+    judge("exit", vault, "sponsor exit state", () => exit === 0n
+      ? item("exit", "PASS", "No sponsor exit is open.")
+      : item("exit", "FAIL", "A sponsor exit is open on the vault.",
+        "Wait for the sponsor to cancel the exit.")),
+    judge("sponsor-decision", cp, "sponsor decision", w => {
+      const d = DECISIONS[Number(w[0])] ?? `Unknown(${w[0]})`;
+      return d === "Approved"
+        ? item("sponsor-decision", "PASS", "checkPayment returns Approved.")
+        : item("sponsor-decision", "FAIL", `The sponsor's decision is ${d}.`,
+          "Change the request to match the sponsor's rules.");
+    }),
+    judge("quota", budgetRead, "remaining budget", w => w[0] >= reservation
+      ? item("quota", "PASS", "The budget covers the reservation.")
+      : item("quota", "FAIL", "The remaining budget is below the reservation.",
+        "Use an account with budget left.")),
+    target.status === "EXEC_FAILED"
+      ? item("target-sim", "FAIL", `The call fails in simulation: ${target.error}.`,
+        "Change the call so that it succeeds.")
+      : judge("target-sim", target, "target simulation",
+        () => item("target-sim", "PASS", "The call succeeds in simulation.")),
+  ];
+  return { ...overall(checks), checks, budget, reservation };
 }
