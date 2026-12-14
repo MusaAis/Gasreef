@@ -11,7 +11,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: make install
+      - name: Lint
+        run: .venv/bin/ruff check gasreef
+      - name: Types
+        run: .venv/bin/mypy
       - run: make test
+      - name: Web tests
+        run: node --test web/test/
       - run: make docs-check
       - run: make demo
       - run: make scan

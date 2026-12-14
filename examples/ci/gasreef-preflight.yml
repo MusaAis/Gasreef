@@ -1,0 +1,22 @@
+# Copy to .github/workflows/ in an app repository.
+# It reads the chain only. No key and no secret is needed.
+name: gasreef-preflight
+on: [pull_request]
+permissions:
+  contents: read
+env:
+  SENDER: "0xa948284A74a00613aa3cF1F33FEE3b359047f61C"  # your public address
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "git+https://github.com/MusaAis/Gasreef@v0.3.0"
+      - name: Stop unless the sponsor pays
+        shell: bash  # bash here stops on errors, also inside pipes
+        run: |
+          gasreef preflight --from "$SENDER" \
+            --sponsor challenge --app-run 1 --json | tee result.json
+          jq -e '.outcome == "SPONSORED_OK"' result.json

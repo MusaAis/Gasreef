@@ -4,15 +4,33 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gasreef"
-version = "0.2.0"
+version = "0.3.0"
 description = "Preflight, explain and verify Pharos native sponsored transactions"
+keywords = ["pharos", "sponsored-transactions", "gasless", "preflight"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries",
+]
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 dependencies = ["rlp>=4.0", "eth-keys>=0.5", "pycryptodome>=3.20"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "ruff==0.17.7", "mypy==2.4.1", "build>=1.2", "twine>=5"]
+
+[project.urls]
+Homepage = "https://musaais.github.io/Gasreef/"
+Repository = "https://github.com/MusaAis/Gasreef"
+Documentation = "https://github.com/MusaAis/Gasreef/tree/main/docs"
+Changelog = "https://github.com/MusaAis/Gasreef/blob/main/docs/CHANGELOG.md"
 
 [project.scripts]
 gasreef = "gasreef.cli:main"
@@ -20,3 +38,13 @@ gasreef-mcp = "gasreef.mcp_server:main"
 
 [tool.setuptools]
 packages = ["gasreef"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "B"]
+
+[tool.mypy]
+files = ["gasreef"]
+ignore_missing_imports = true
