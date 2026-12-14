@@ -45,6 +45,8 @@ class FakeChain:
     # ---- policy mirror of ChallengeSponsor._evaluate
     def decide(self, chain_id, sender, gas, max_fee, calls):
         avail = self.budget.get(sender.lower(), 0)
+        if self.paused:
+            return 1, 0, avail
         if chain_id != CHAIN_ID:
             return 2, 0, avail
         if len(calls) != 1:
@@ -185,6 +187,8 @@ class FakeChain:
                 return "0x" + W(d) + W(r) + W(a)
             return "0x"
         if method == "eth_getBlockByNumber":
+            if params[0] == "latest":
+                return {"baseFeePerGas": hex(10**9)}
             return {"timestamp": hex(1_000_000 + 2 * int(params[0], 16))}
         if method == "eth_getLogs":
             f = params[0]

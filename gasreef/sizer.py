@@ -19,6 +19,7 @@ from .networks import CORE_SPONSOR, WARMUP_SPONSOR
 from .preflight import (
     build_context,
     estimate_gas,
+    latest_base_fee,
     preflight,
     resolve_nonce,
     simulate,
@@ -104,22 +105,6 @@ class Sizing:
 
 def _has_policy_reads(sponsor: str) -> bool:
     return sponsor.lower() not in (WARMUP_SPONSOR.lower(), CORE_SPONSOR.lower())
-
-
-def latest_base_fee(rpc: Rpc) -> Optional[int]:
-    """baseFeePerGas of the latest block in wei, or None when it is missing, zero or unreadable."""
-    try:
-        block = rpc.call("eth_getBlockByNumber", ["latest", False])
-    except RpcError:
-        return None
-    raw = block.get("baseFeePerGas") if isinstance(block, dict) else None
-    if not isinstance(raw, str) or not raw.startswith("0x"):
-        return None
-    try:
-        value = int(raw, 16)
-    except ValueError:
-        return None
-    return value if value > 0 else None
 
 
 @dataclass

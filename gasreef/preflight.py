@@ -16,7 +16,7 @@ from .abi import (
     encode_will_pay,
     parse_words,
 )
-from .challenge import check_payment, policy_config, read_vault
+from .challenge import check_payment, policy_config, read_vault, remaining_budget
 from .decide import Facts, Verdict, predict
 from .gas import measured_max
 from .networks import CHAIN_ID, CORE_SPONSOR, WARMUP_SPONSOR
@@ -146,6 +146,22 @@ def resolve_nonce(
     return (given if pending is None else max(given, pending)), pending, error
 
 
+def latest_base_fee(rpc: Rpc) -> Optional[int]:
+    """baseFeePerGas of the latest block in wei, or None when it is missing, zero or unreadable."""
+    try:
+        block = rpc.call("eth_getBlockByNumber", ["latest", False])
+    except RpcError:
+        return None
+    raw = block.get("baseFeePerGas") if isinstance(block, dict) else None
+    if not isinstance(raw, str) or not raw.startswith("0x"):
+        return None
+    try:
+        value = int(raw, 16)
+    except ValueError:
+        return None
+    return value if value > 0 else None
+
+
 def _read_chain(rpc: Rpc, facts: Facts) -> None:
     try:
         facts.chain_id_seen = int(rpc.call("eth_chainId"), 16)
@@ -179,8 +195,10 @@ def _read_vault(
     if vault is None:
         facts.unknown_reads["vault"] = why
         return
+    # A sponsor's own pause is its decision (checkPayment returns Paused), not a node refusal,
+    # so it is not judged here. The web page applies the same rule.
     verdict = judge_vault(
-        vault.locked_wei, vault.max_gas_price_wei, 0, bool(vault.paused), gas_units, min_vault_wei
+        vault.locked_wei, vault.max_gas_price_wei, 0, False, gas_units, min_vault_wei
     )
     facts.vault_status, facts.vault_reason = verdict.status, verdict.reason
     facts.vault_locked_wei, facts.vault_water_wei = vault.locked_wei, verdict.water_level_wei
@@ -271,11 +289,20 @@ def collect_facts(
         if cp:
             facts.decision, facts.willpay = cp[0], 1 if cp[0] == "Approved" else 0
             facts.allowance_remaining = cp[2]
+        else:
+            # This sponsor's decision comes from checkPayment. willPay is not a substitute.
+            facts.willpay, will_error = None, "checkPayment gave no readable answer"
+            facts.allowance_remaining = remaining_budget(rpc, sponsor, ctx.sender)
+            if facts.allowance_remaining is None:
+                facts.unknown_reads["quota"] = "remainingBudgetWei gave no readable answer"
         cfg = policy_config(rpc, sponsor)
         facts.max_gas_limit = cfg.get("max_gas_limit")
     if facts.decision is None and facts.willpay is None:
         facts.unknown_reads["sponsor-decision"] = will_error or "willPay returned no value"
     _read_vault(rpc, sponsor, facts, cfg, gas_units, min_vault_wei)
+    facts.base_fee = latest_base_fee(rpc)
+    if facts.base_fee is None:
+        facts.unknown_reads["base-fee"] = "the latest block gave no usable baseFeePerGas"
 
     _read_simulations(rpc, ctx, sponsor, facts)
     facts.measured_gas = measured_max(sponsor)

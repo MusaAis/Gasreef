@@ -73,13 +73,14 @@ def test_pending_exit_is_refused_by_the_exit_check():
     assert "1 PROS" in check(res, "exit")["detail"]
 
 
-def test_paused_registry_is_refused():
+def test_a_paused_sponsor_is_declined_by_its_own_decision():
     chain, rpc, _, addr = make_world()
     chain.vault = chain.vhist[1000] = 1000 * PROS
     chain.paused = True
     res = pf(rpc, addr)
-    assert res["verdict"].outcome == Outcome.REJECTED_PRE_INCLUSION
-    assert "paused" in check(res, "vault")["detail"]
+    assert res["verdict"].outcome == Outcome.REJECTED_BY_SPONSOR
+    assert check(res, "vault")["status"] == "PASS"
+    assert "Paused" in check(res, "sponsor-decision")["detail"]
 
 
 def test_zero_gas_price_cap_is_refused():

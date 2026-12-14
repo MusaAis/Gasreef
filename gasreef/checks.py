@@ -193,6 +193,19 @@ def _fee_cap(f) -> Check:
                 f"lower the fee cap to at most {f.vault_cap} wei",
                 PRE_INCLUSION,
             )
+        if "base-fee" in f.unknown_reads:
+            note = "the latest base fee could not be read, so the fee cap is not compared with it"
+            return Check(
+                "fee-cap", WARN, note, "check the RPC endpoint and its rate limit", notes=[note]
+            )
+        if f.base_fee is not None and f.max_fee < f.base_fee:
+            return Check(
+                "fee-cap",
+                UNKNOWN,
+                f"maxFeePerGas {f.max_fee} is below the latest base fee {f.base_fee}; whether the"
+                " node accepts it is not known",
+                f"set --max-fee to at least {f.base_fee}",
+            )
         return Check(
             "fee-cap", PASS, f"maxFeePerGas {f.max_fee} is within the gas-price cap {f.vault_cap}"
         )
@@ -260,7 +273,7 @@ def _decision(f) -> Check:
         return Check("sponsor-decision", PASS, "the sponsor's checkPayment decision is Approved")
     if f.willpay is None:
         why = f.unknown_reads.get("sponsor-decision")
-        detail = "the sponsor's willPay could not be evaluated" + (f": {why}" if why else "")
+        detail = "the sponsor's decision could not be read" + (f": {why}" if why else "")
         return Check("sponsor-decision", UNKNOWN, detail, SPONSORED_SIM_FIX)
     if f.willpay == 0:
         return Check(

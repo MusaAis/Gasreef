@@ -28,6 +28,7 @@ class Facts:
     app_call_reverts: Optional[bool] = None
     decision: Optional[str] = None  # ChallengeSponsor.checkPayment decision name
     max_fee: Optional[int] = None
+    base_fee: Optional[int] = None  # baseFeePerGas of the latest block
     vault_cap: Optional[int] = None  # registry gas-price cap of the payer
     gas_limit: Optional[int] = None
     estimated_gas: Optional[int] = None
