@@ -12,20 +12,23 @@ A failed live read shows recorded data for sample transactions, labelled as reco
 ## Check an address
 
 The page predicts one `run(n)` call on ChallengeSponsor with a fixed gas limit and fee.
-It runs 8 of the 11 checks. The verdict is the page's own.
+It runs all 11 checks with the rules of the command line. Shared fixtures test both.
 
 | Check | What the page reads |
 |---|---|
 | `chain` | `eth_chainId` |
 | `activated` | `eth_getProof` for the sender |
-| `fee-cap` | The gas-price cap from `vaultStatus()` |
+| `nonce` | `eth_getTransactionCount`, counting unmined transactions |
+| `fee-cap` | The cap from `vaultStatus()` and the latest base fee |
 | `vault` | `vaultStatus()` and `paused()` |
 | `exit` | The exit amount from `vaultStatus()` |
 | `sponsor-decision` | `checkPayment` |
 | `quota` | `remainingBudgetWei` |
-| `target-sim` | `eth_call` of the target with the gas limit |
+| `target-sim` | `eth_call` of the plain call |
+| `sponsored-sim` | `eth_call` with the signed fields |
+| `gas-size` | `eth_estimateGas`, `maxGasLimitPerTx()` and measured gas |
 
-The page does not run `nonce`, `sponsored-sim` or `gas-size`. Use the command line for those.
+The page checks one fixed call. Use the command line for other calls, gas limits and fees.
 
 Any `FAIL` or `UNKNOWN` blocks the verdict. A `WARN` does not block it.
 

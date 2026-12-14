@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gasreef"
-version = "0.3.3"
+version = "0.3.4"
 description = "Preflight, explain and verify Pharos native sponsored transactions"
 keywords = ["pharos", "sponsored-transactions", "gasless", "preflight"]
 classifiers = [

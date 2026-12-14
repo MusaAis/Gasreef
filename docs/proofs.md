@@ -7,14 +7,28 @@ All results are from Pharos Atlantic Testnet (chain ID 688689) unless a row says
 | Date (UTC) | Result | Environment | Sample | Version |
 |---|---|---|---|---|
 | 2026-12-11 | Six boundary scenarios: every prediction matched, every invariant held | Atlantic Testnet, ChallengeSponsor | 6 transactions | commit `5b40528` |
+| 2026-12-14 | Six boundary scenarios: every prediction matched, every invariant held | Atlantic Testnet, ChallengeSponsor | 6 transactions | 0.3.2, commit `8b4749f` |
 | 2026-12-12 | Re-verification of that run: 0 failures, 0 skipped | Public RPC with past-block reads | 84 checks | commit `db125f9` |
 | 2026-12-12 | Measured gas receipts re-read: all match | Public RPC | 7 receipts | commit `2c86ae8` |
 | 2026-12-12 | Automatic gas limit: sponsored, status 1 | Atlantic Testnet, ChallengeSponsor | 1 transaction | commit `2c86ae8` |
 | 2026-12-12 | Pool monitor read the vault and the logs, exit 0 | Public RPC | 1 run, 5,000-block window | commit `0b77bf8` |
 
-## Recorded run
+## Latest run
 
-Source: `proof/run-20261211T174630Z.json` and [SUBMISSION_PROOF.md](../SUBMISSION_PROOF.md). The run used a gas limit of 150,000 and a maxFeePerGas of 1 gwei, so each approved call reserved 0.00015 PROS.
+Source: [`proof/run-20261214T214457Z.json`](../proof/run-20261214T214457Z.json) and [SUBMISSION_PROOF.md](../SUBMISSION_PROOF.md). The run used a gas limit of 150,000 and a maxFeePerGas of 1 gwei, so each approved call reserved 0.00015 PROS.
+
+| Step | Transaction | Outcome | Gas used | Budget change (PROS) |
+|---|---|---|---|---|
+| c-spoof | `0x1d8a32b4ee50062d1e45da8cac209db58ed9890511c8ed7856d851d4aedc1f9f` | `REJECTED_INCLUDED` | 29,120 | none |
+| a-value | `0x2cdae2c635ab1704ecf8f6611794de078636cd7a661e905beeb73867df080fbb` | `REJECTED_INCLUDED` | 27,399 | none |
+| a-gascap | `0xd57694bee4c5a6e1209c1f293279df260636b8e10b0cf1504dea4deab41be768` | `REJECTED_INCLUDED` | 28,318 | none |
+| a-selector | `0x123c197b83996453e0a2b7dbc5c4342a94b47a77783b9b59f084993496376b6f` | `REJECTED_INCLUDED` | 27,983 | none |
+| a-revert | `0xcfe41bc01b68bb03e2f82c2ffd07d11eb7a396e00a8855b7cb8f5c6da851afc4` | `APP_REVERT_QUOTA_BURNED` | 34,233 | A: -0.000150000 |
+| b-control | `0x285165724e5ac7b0fc6c96296b4c9c1a7498984ec8ad979f49389c27c51627c6` | `SPONSORED_OK` | 34,266 | B: -0.000150000 |
+
+## First run
+
+Source: [`proof/run-20261211T174630Z.json`](../proof/run-20261211T174630Z.json). It used the same gas limit and fee. The web page and `make check-proof` read this run by default.
 
 | Step | Transaction | Outcome | Gas used | Budget change (PROS) |
 |---|---|---|---|---|
@@ -58,14 +72,20 @@ Source: `proof/transactions.json`. Account A sent `run(1)` with `--auto-gas`. Th
 
 Dated table. Read with `make budget`. The first column is the snapshot at block 34433825 of the recorded run.
 
-| Account | 2026-12-11 (PROS) | 2026-12-12 (PROS) |
-|---|---|---|
-| A `0xa948284A74a00613aa3cF1F33FEE3b359047f61C` | 0.020000000 | 0.019808880 |
-| B `0xBB0e65541B385ca89021E6986842c45f82e576db` | 0.010000000 | 0.009850000 |
-| C `0xa078CA5B2ceC8249d9f58662ed7673906a75bc4a` | 0.000000000 | 0.000000000 |
+| Account | 2026-12-11 (PROS) | 2026-12-12 (PROS) | 2026-12-14 (PROS) |
+|---|---|---|---|
+| A `0xa948284A74a00613aa3cF1F33FEE3b359047f61C` | 0.020000000 | 0.019808880 | 0.019658880 |
+| B `0xBB0e65541B385ca89021E6986842c45f82e576db` | 0.010000000 | 0.009850000 | 0.009700000 |
+| C `0xa078CA5B2ceC8249d9f58662ed7673906a75bc4a` | 0.000000000 | 0.000000000 | 0.000000000 |
 
 ## Reproduce
 
-Run `make check-proof` for the recorded run and `make gas` for the receipts. Run `make demo` for the offline model, which is not the live chain.
+Run `make check-proof` for the first run and `make gas` for the receipts. Run `make demo` for the offline model, which is not the live chain.
+
+The latest run is re-read with this command.
+
+```sh
+make check-proof PROOF=proof/run-20261214T214457Z.json
+```
 
 See [Outcomes](outcomes.md) and [Fee attribution](fee-attribution.md).

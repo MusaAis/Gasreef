@@ -65,6 +65,8 @@ See: the gas limit, the fee cap, the reservation, the expected fee, and the rese
 
 A fee cap near the base fee can be refused if the base fee rises. The sized cap leaves headroom, and the output repeats this note.
 
+`preflight` and `send` default to 1 gwei. A cap below the latest base fee is `UNKNOWN` and blocks the send.
+
 The expected fee is the expected gas times the price the sponsor pays at the current base fee. It is unknown when the base fee is unreadable.
 
 ```python

@@ -11,7 +11,7 @@ Guard and audit Pharos sponsored transactions: before the send, after it, and ag
 [![ci](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml/badge.svg)](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![network](https://img.shields.io/badge/network-Pharos%20Atlantic%20Testnet-18e0f0)](https://atlantic.pharosscan.xyz)
-[![tests](https://img.shields.io/badge/tests-506%20passing-brightgreen)](docs/build.md)
+[![tests](https://img.shields.io/badge/tests-507%20passing-brightgreen)](docs/build.md)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
 
@@ -19,10 +19,10 @@ Guard and audit Pharos sponsored transactions: before the send, after it, and ag
 
 | Finding | Evidence |
 |---|---|
-| 4 of 4 declined requests were included in blocks, with status `0x0`, and the sender paid gas each time | Atlantic Testnet, 6 transactions, 2026-12-11, commit `5b40528` |
+| 4 of 4 declined requests were included in blocks, with status `0x0`, and the sender paid gas each time | Atlantic Testnet, 6 transactions, 2026-12-14, version 0.3.2 |
 | The receipt `payer` field named the sponsor on all 4 declines, so it does not show who paid | Same run |
 | Both approved calls reserved 4.38 times the receipt fee, and the reverted call reserved the same as the successful one | Same run |
-| The vault audit matched 6 of 6 blocks | Public RPC, version 0.2.0 |
+| The vault audit matched 6 of 6 blocks of the 2026-12-11 run | Public RPC, version 0.2.0 |
 
 Details and transaction hashes are in [Findings](docs/findings.md).
 
@@ -31,6 +31,18 @@ Gasreef is a Python library and command line tool for Pharos native sponsored tr
 **Web page:** [gasreef.vercel.app](https://gasreef.vercel.app/) shows who paid for a transaction. It needs no install and no key.
 
 **Demo:** `make demo` replays six boundary scenarios against an in-memory model of the sponsor. It needs no network and no wallet, and it is a model, not the live chain. The live record is in [Proofs](docs/proofs.md).
+
+## Try it in 60 seconds
+
+No key and no clone. It needs Python 3.10 or newer.
+
+| Do | See |
+|---|---|
+| `pip install gasreef` | The `gasreef` command |
+| `gasreef preflight --from 0xa948284A74a00613aa3cF1F33FEE3b359047f61C --sponsor challenge --app-run 1` | Who pays, and eleven checks. Nothing is sent |
+| `gasreef explain 0x2cdae2c635ab1704ecf8f6611794de078636cd7a661e905beeb73867df080fbb` | A recorded decline that the sender paid for |
+
+More in [Preflight checks](docs/preflight-checks.md).
 
 ## Why it matters
 
@@ -73,9 +85,9 @@ More in [Architecture](docs/architecture.md).
 
 | Fact | Value |
 |---|---|
-| Version | 0.3.3 |
-| Tests | 506 |
-| Web tests | 87 |
+| Version | 0.3.4 |
+| Tests | 507 |
+| Web tests | 93 |
 | Python | >=3.10 |
 | rlp | >=4.0 |
 | eth-keys | >=0.5 |
@@ -104,6 +116,7 @@ For any address, see [SDK](docs/sdk.md). For agents, see [MCP server](docs/mcp.m
 | Date (UTC) | Result | Environment | Sample | Version |
 |---|---|---|---|---|
 | 2026-12-11 | Every prediction matched, every invariant held | Atlantic Testnet, ChallengeSponsor | 6 transactions | commit `5b40528` |
+| 2026-12-14 | Every prediction matched, every invariant held | Atlantic Testnet, ChallengeSponsor | 6 transactions | 0.3.2 |
 | 2026-12-12 | Re-verification of that run: 0 failures | Public RPC | 84 checks | commit `db125f9` |
 | 2026-12-12 | Automatic gas limit sponsored, status 1 | Atlantic Testnet | 1 transaction | commit `2c86ae8` |
 | 2026-12-12 | Measured gas receipts re-read: all match | Public RPC | 7 receipts | commit `2c86ae8` |

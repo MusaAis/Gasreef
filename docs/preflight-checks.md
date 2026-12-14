@@ -51,10 +51,10 @@ The ids come in this order. The first failing check decides the outcome.
 | `chain` | `eth_chainId` | The node reports another chain | `REJECTED_PRE_INCLUSION` |
 | `activated` | `eth_getProof` | The sender account does not exist | `REJECTED_PRE_INCLUSION` |
 | `nonce` | `eth_getTransactionCount` | Never fails. It warns when the nonce you pass differs from the node's next nonce | |
-| `fee-cap` | The sponsor's gas-price cap | `maxFeePerGas` is above the cap | `REJECTED_PRE_INCLUSION` |
+| `fee-cap` | The sponsor's gas-price cap | `maxFeePerGas` is above the cap. `UNKNOWN` below the latest base fee. `WARN` if the base fee is unreadable | `REJECTED_PRE_INCLUSION` |
 | `vault` | The sponsor vault | The vault rule below returns `BLOCKED` | `REJECTED_PRE_INCLUSION` |
 | `exit` | The sponsor's exit amount | A sponsor exit is requested | `REJECTED_PRE_INCLUSION` |
-| `sponsor-decision` | `checkPayment` or `willPay` | The sponsor declines | `REJECTED_BY_SPONSOR` |
+| `sponsor-decision` | `checkPayment`, or `willPay` for the FaucetSponsor and TargetedSponsor | The sponsor declines | `REJECTED_BY_SPONSOR` |
 | `quota` | The sender's remaining quota | The quota is below the charge | `REJECTED_BY_SPONSOR` |
 | `target-sim` | `eth_call` of the plain call | The call reverts | `APP_REVERT_QUOTA_BURNED` |
 | `sponsored-sim` | `eth_call` with the signed fields | The call fails with the signed fields | `APP_REVERT_QUOTA_BURNED` |
@@ -96,11 +96,13 @@ The water level is an estimate: the sponsor's gas-price cap times a gas-unit cou
 
 | Status | When | Effect |
 |---|---|---|
-| `BLOCKED` | Paused, cap is 0, locked balance is 0, or locked balance is below the water level | `REJECTED_PRE_INCLUSION` |
+| `BLOCKED` | Cap is 0, locked balance is 0, or locked balance is below the water level | `REJECTED_PRE_INCLUSION` |
 | `WARN` | Locked balance is less than 5% above the water level, or below `min_vault_wei` | Listed, never blocks |
 | `OK` | Locked balance covers the water level | None |
 
 A requested sponsor exit has its own `exit` check. It blocks the send.
+
+A paused sponsor shows in `sponsor-decision` as `Paused`, with outcome `REJECTED_BY_SPONSOR`. `watch` and the web pool view show it as `BLOCKED`.
 
 Change the gas-unit count when you know the sponsor's real volume:
 
@@ -113,6 +115,7 @@ In the library, pass `gas_units=` and `min_vault_wei=` to `preflight`.
 Where the values come from:
 
 - A sponsor with ChallengeSponsor-style views answers through `vaultStatus()` and `paused()`.
+- For such a sponsor, an unreadable `checkPayment` is `UNKNOWN`. `willPay` does not replace it.
 - The other sponsors answer through SponsorRegistry: `lockedBalanceOf`, `maxGasPriceOf` and `withdrawalOf`. The pause state is not read for them, and the `vault` detail says so.
 
 A failed vault read gives `UNKNOWN` for `fee-cap`, `vault` and `exit`.

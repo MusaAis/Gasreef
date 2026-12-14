@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.4] - 2026-12-14
+
+### Fixed
+- An unreadable `checkPayment` is `UNKNOWN`. `willPay` no longer stands in for it.
+- A paused sponsor is `REJECTED_BY_SPONSOR` in the command line and on the web page.
+- A fee cap below the latest base fee is `UNKNOWN` and blocks the send.
+
+### Changed
+- The web page runs all eleven checks, tested with the same fixtures as the command line.
+- `preflight` and `send` print the checklist once, without the older facts block.
+- The README and the proof pages record the run of 2026-12-14 and the package install.
+
 ## [0.3.3] - 2026-12-14
 
 ### Fixed

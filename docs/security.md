@@ -43,7 +43,7 @@ Gasreef reads Pharos Atlantic Testnet. It sends transactions only on an explicit
 | Predictions are stored in the local record and have no external timestamp | The record keeps the block of the snapshot taken before each send. `make check-proof` re-reads the budgets at that block |
 | The vault change is a net value, so a top-up can hide spending | The reservations of the window are printed beside it |
 | The gas floor is the highest measured sample, so a limit below it is refused although a typical call may fit | `make gas` lists the samples. `--force` overrides |
-| Custom sponsors need ChallengeSponsor-style views and approval events with known signatures | Without the views, preflight falls back to `willPay`. An unknown event leaves the class `UNKNOWN` |
+| Custom sponsors need ChallengeSponsor-style views and approval events with known signatures | Without the views, preflight returns `UNKNOWN`. An unknown event leaves the class `UNKNOWN` |
 | `verify` covers the ChallengeSponsor and its reference app | The scenarios are listed in [How it works](how-it-works.md) |
 | A recorded run holds six transactions from one run | Each is re-verifiable with `make check-proof`. More scenarios are on the [roadmap](roadmap.md) |
 
