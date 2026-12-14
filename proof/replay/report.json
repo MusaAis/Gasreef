@@ -1,0 +1,477 @@
+{
+  "chain_id": 688689,
+  "failed": 0,
+  "history_available": true,
+  "passed": 85,
+  "results": [
+    {
+      "checks": [
+        {
+          "check": "tx_found",
+          "detail": "block 34433834",
+          "status": "PASS"
+        },
+        {
+          "check": "hash_recomputed",
+          "detail": "hash rebuilt from the signed fields",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_recovered",
+          "detail": "signer 0xa078CA5B2ceC8249d9f58662ed7673906a75bc4a",
+          "status": "PASS"
+        },
+        {
+          "check": "request_matches_record",
+          "detail": "gas, maxFee, call, payerData and payer equal the record",
+          "status": "PASS"
+        },
+        {
+          "check": "outcome_reclassified",
+          "detail": "REJECTED_INCLUDED (recorded REJECTED_INCLUDED)",
+          "status": "PASS"
+        },
+        {
+          "check": "prediction_matched",
+          "detail": "predicted REJECTED_BY_SPONSOR",
+          "status": "PASS"
+        },
+        {
+          "check": "block_within_snapshots",
+          "detail": "34433828 < 34433834 <= 34433836",
+          "status": "PASS"
+        },
+        {
+          "check": "fee_matches_record",
+          "detail": "gas used 29120 x price 1000000000",
+          "status": "PASS"
+        },
+        {
+          "check": "other_budgets_unchanged",
+          "detail": "",
+          "status": "PASS"
+        },
+        {
+          "check": "no_approval_log",
+          "detail": "no QuotaReserved log in the receipt",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_budget_unchanged_in_record",
+          "detail": "",
+          "status": "PASS"
+        },
+        {
+          "check": "recorded_sender_delta_is_fee",
+          "detail": "the sender paid its own gas",
+          "status": "PASS"
+        },
+        {
+          "check": "budgets_at_recorded_blocks",
+          "detail": "remainingBudgetWei matches at blocks 34433828 and 34433836",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_balance_delta_on_chain",
+          "detail": "chain -29120000000000 vs record -29120000000000",
+          "status": "PASS"
+        }
+      ],
+      "id": "c-spoof",
+      "tx": "0xb83a91a72a48bb56fa7460ffedd0a1e6804beb36c3add2d54dcf28db3b2694ce"
+    },
+    {
+      "checks": [
+        {
+          "check": "tx_found",
+          "detail": "block 34433848",
+          "status": "PASS"
+        },
+        {
+          "check": "hash_recomputed",
+          "detail": "hash rebuilt from the signed fields",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_recovered",
+          "detail": "signer 0xa948284A74a00613aa3cF1F33FEE3b359047f61C",
+          "status": "PASS"
+        },
+        {
+          "check": "request_matches_record",
+          "detail": "gas, maxFee, call, payerData and payer equal the record",
+          "status": "PASS"
+        },
+        {
+          "check": "outcome_reclassified",
+          "detail": "REJECTED_INCLUDED (recorded REJECTED_INCLUDED)",
+          "status": "PASS"
+        },
+        {
+          "check": "prediction_matched",
+          "detail": "predicted REJECTED_BY_SPONSOR",
+          "status": "PASS"
+        },
+        {
+          "check": "block_within_snapshots",
+          "detail": "34433839 < 34433848 <= 34433850",
+          "status": "PASS"
+        },
+        {
+          "check": "fee_matches_record",
+          "detail": "gas used 27399 x price 1000000000",
+          "status": "PASS"
+        },
+        {
+          "check": "other_budgets_unchanged",
+          "detail": "",
+          "status": "PASS"
+        },
+        {
+          "check": "no_approval_log",
+          "detail": "no QuotaReserved log in the receipt",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_budget_unchanged_in_record",
+          "detail": "",
+          "status": "PASS"
+        },
+        {
+          "check": "recorded_sender_delta_is_fee",
+          "detail": "the sender paid its own gas",
+          "status": "PASS"
+        },
+        {
+          "check": "budgets_at_recorded_blocks",
+          "detail": "remainingBudgetWei matches at blocks 34433839 and 34433850",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_balance_delta_on_chain",
+          "detail": "chain -27399000000000 vs record -27399000000000",
+          "status": "PASS"
+        }
+      ],
+      "id": "a-value",
+      "tx": "0x09eb62c42258bbc41fbc99d1dc85252eb37ea28d767b54a2789485eb1fb1d26f"
+    },
+    {
+      "checks": [
+        {
+          "check": "tx_found",
+          "detail": "block 34433863",
+          "status": "PASS"
+        },
+        {
+          "check": "hash_recomputed",
+          "detail": "hash rebuilt from the signed fields",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_recovered",
+          "detail": "signer 0xa948284A74a00613aa3cF1F33FEE3b359047f61C",
+          "status": "PASS"
+        },
+        {
+          "check": "request_matches_record",
+          "detail": "gas, maxFee, call, payerData and payer equal the record",
+          "status": "PASS"
+        },
+        {
+          "check": "outcome_reclassified",
+          "detail": "REJECTED_INCLUDED (recorded REJECTED_INCLUDED)",
+          "status": "PASS"
+        },
+        {
+          "check": "prediction_matched",
+          "detail": "predicted REJECTED_BY_SPONSOR",
+          "status": "PASS"
+        },
+        {
+          "check": "block_within_snapshots",
+          "detail": "34433853 < 34433863 <= 34433865",
+          "status": "PASS"
+        },
+        {
+          "check": "fee_matches_record",
+          "detail": "gas used 28318 x price 1000000000",
+          "status": "PASS"
+        },
+        {
+          "check": "other_budgets_unchanged",
+          "detail": "",
+          "status": "PASS"
+        },
+        {
+          "check": "no_approval_log",
+          "detail": "no QuotaReserved log in the receipt",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_budget_unchanged_in_record",
+          "detail": "",
+          "status": "PASS"
+        },
+        {
+          "check": "recorded_sender_delta_is_fee",
+          "detail": "the sender paid its own gas",
+          "status": "PASS"
+        },
+        {
+          "check": "budgets_at_recorded_blocks",
+          "detail": "remainingBudgetWei matches at blocks 34433853 and 34433865",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_balance_delta_on_chain",
+          "detail": "chain -28318000000000 vs record -28318000000000",
+          "status": "PASS"
+        }
+      ],
+      "id": "a-gascap",
+      "tx": "0x12128b13e70151f6d589910cf4baaca0630f1d5b2cb98c3115db1b5195a7806b"
+    },
+    {
+      "checks": [
+        {
+          "check": "tx_found",
+          "detail": "block 34433875",
+          "status": "PASS"
+        },
+        {
+          "check": "hash_recomputed",
+          "detail": "hash rebuilt from the signed fields",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_recovered",
+          "detail": "signer 0xa948284A74a00613aa3cF1F33FEE3b359047f61C",
+          "status": "PASS"
+        },
+        {
+          "check": "request_matches_record",
+          "detail": "gas, maxFee, call, payerData and payer equal the record",
+          "status": "PASS"
+        },
+        {
+          "check": "outcome_reclassified",
+          "detail": "REJECTED_INCLUDED (recorded REJECTED_INCLUDED)",
+          "status": "PASS"
+        },
+        {
+          "check": "prediction_matched",
+          "detail": "predicted REJECTED_BY_SPONSOR",
+          "status": "PASS"
+        },
+        {
+          "check": "block_within_snapshots",
+          "detail": "34433869 < 34433875 <= 34433877",
+          "status": "PASS"
+        },
+        {
+          "check": "fee_matches_record",
+          "detail": "gas used 27983 x price 1000000000",
+          "status": "PASS"
+        },
+        {
+          "check": "other_budgets_unchanged",
+          "detail": "",
+          "status": "PASS"
+        },
+        {
+          "check": "no_approval_log",
+          "detail": "no QuotaReserved log in the receipt",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_budget_unchanged_in_record",
+          "detail": "",
+          "status": "PASS"
+        },
+        {
+          "check": "recorded_sender_delta_is_fee",
+          "detail": "the sender paid its own gas",
+          "status": "PASS"
+        },
+        {
+          "check": "budgets_at_recorded_blocks",
+          "detail": "remainingBudgetWei matches at blocks 34433869 and 34433877",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_balance_delta_on_chain",
+          "detail": "chain -27983000000000 vs record -27983000000000",
+          "status": "PASS"
+        }
+      ],
+      "id": "a-selector",
+      "tx": "0x16f09c7acfd35abcc859ee55172641540da530848071e733408b9d7d237d8de3"
+    },
+    {
+      "checks": [
+        {
+          "check": "tx_found",
+          "detail": "block 34433892",
+          "status": "PASS"
+        },
+        {
+          "check": "hash_recomputed",
+          "detail": "hash rebuilt from the signed fields",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_recovered",
+          "detail": "signer 0xa948284A74a00613aa3cF1F33FEE3b359047f61C",
+          "status": "PASS"
+        },
+        {
+          "check": "request_matches_record",
+          "detail": "gas, maxFee, call, payerData and payer equal the record",
+          "status": "PASS"
+        },
+        {
+          "check": "outcome_reclassified",
+          "detail": "APP_REVERT_QUOTA_BURNED (recorded APP_REVERT_QUOTA_BURNED)",
+          "status": "PASS"
+        },
+        {
+          "check": "prediction_matched",
+          "detail": "predicted APP_REVERT_QUOTA_BURNED",
+          "status": "PASS"
+        },
+        {
+          "check": "block_within_snapshots",
+          "detail": "34433880 < 34433892 <= 34433894",
+          "status": "PASS"
+        },
+        {
+          "check": "fee_matches_record",
+          "detail": "gas used 34233 x price 1000000000",
+          "status": "PASS"
+        },
+        {
+          "check": "other_budgets_unchanged",
+          "detail": "",
+          "status": "PASS"
+        },
+        {
+          "check": "log_budget_arithmetic",
+          "detail": "charged 150000000000000, remaining 19850000000000000",
+          "status": "PASS"
+        },
+        {
+          "check": "recorded_sender_delta_zero",
+          "detail": "the sponsor paid the gas",
+          "status": "PASS"
+        },
+        {
+          "check": "budgets_at_recorded_blocks",
+          "detail": "remainingBudgetWei matches at blocks 34433880 and 34433894",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_balance_delta_on_chain",
+          "detail": "chain 0 vs record 0",
+          "status": "PASS"
+        }
+      ],
+      "id": "a-revert",
+      "tx": "0x15143c4bce7b569e83bd0bf05329555e3d49f72ebffe5bb96424a41a698319ff"
+    },
+    {
+      "checks": [
+        {
+          "check": "tx_found",
+          "detail": "block 34433908",
+          "status": "PASS"
+        },
+        {
+          "check": "hash_recomputed",
+          "detail": "hash rebuilt from the signed fields",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_recovered",
+          "detail": "signer 0xBB0e65541B385ca89021E6986842c45f82e576db",
+          "status": "PASS"
+        },
+        {
+          "check": "request_matches_record",
+          "detail": "gas, maxFee, call, payerData and payer equal the record",
+          "status": "PASS"
+        },
+        {
+          "check": "outcome_reclassified",
+          "detail": "SPONSORED_OK (recorded SPONSORED_OK)",
+          "status": "PASS"
+        },
+        {
+          "check": "prediction_matched",
+          "detail": "predicted SPONSORED_OK",
+          "status": "PASS"
+        },
+        {
+          "check": "block_within_snapshots",
+          "detail": "34433898 < 34433908 <= 34433911",
+          "status": "PASS"
+        },
+        {
+          "check": "fee_matches_record",
+          "detail": "gas used 34266 x price 1000000000",
+          "status": "PASS"
+        },
+        {
+          "check": "other_budgets_unchanged",
+          "detail": "",
+          "status": "PASS"
+        },
+        {
+          "check": "log_budget_arithmetic",
+          "detail": "charged 150000000000000, remaining 9850000000000000",
+          "status": "PASS"
+        },
+        {
+          "check": "recorded_sender_delta_zero",
+          "detail": "the sponsor paid the gas",
+          "status": "PASS"
+        },
+        {
+          "check": "budgets_at_recorded_blocks",
+          "detail": "remainingBudgetWei matches at blocks 34433898 and 34433911",
+          "status": "PASS"
+        },
+        {
+          "check": "sender_balance_delta_on_chain",
+          "detail": "chain 0 vs record 0",
+          "status": "PASS"
+        }
+      ],
+      "id": "b-control",
+      "tx": "0x58702c67f84cc78e14590c79c788cefc0acf2e5956a5f4b6337217fa545ac06d"
+    },
+    {
+      "checks": [
+        {
+          "check": "full_scenario_list",
+          "detail": "record holds 6 of 6 scenarios: c-spoof, a-value, a-gascap, a-selector, a-revert, b-control",
+          "status": "PASS"
+        },
+        {
+          "check": "snapshots_continuous",
+          "detail": "each step starts where the previous one ended",
+          "status": "PASS"
+        },
+        {
+          "check": "total_spent_equals_reservations",
+          "detail": "initial minus final budget equals the sum of logged reservations per account",
+          "status": "PASS"
+        }
+      ],
+      "id": "ledger",
+      "tx": null
+    }
+  ],
+  "skipped": 0,
+  "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+}
