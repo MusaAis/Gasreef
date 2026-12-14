@@ -24,6 +24,6 @@ test("no external script, no key input", () => {
 
 test("the check count in the page matches the guard", async () => {
   const { TOTAL_CHECKS, overall } = await import("../check.js");
-  assert.ok(read("index.html").includes(`runs 8 of ${TOTAL_CHECKS} checks`));
+  assert.ok(read("index.html").includes(`runs all ${TOTAL_CHECKS} checks`));
   assert.equal(overall([]).outcome, "SPONSORED_OK");
 });

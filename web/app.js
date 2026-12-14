@@ -157,7 +157,7 @@ $("read-pool").onclick = async () => {
 
 $("gas-units").value = String(DEFAULT_GAS_UNITS);
 $("gas-units").oninput = showPool;
-$("check-count").textContent = `The page runs 8 of ${TOTAL_CHECKS} checks. Use the CLI for the rest.`;
+$("check-count").textContent = `The page runs all ${TOTAL_CHECKS} checks on one fixed call. Use the CLI for other calls.`;
 
 function show(r, hash, source) {
   const who = payer(r.outcome);

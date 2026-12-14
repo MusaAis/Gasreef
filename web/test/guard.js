@@ -22,7 +22,8 @@ test("negative vault input throws", () =>
 
 const fx = load("predict_new.json");
 const fake = answers => async (method, params) => {
-  const key = method === "eth_call" ? `eth_call:${params[0].data.slice(0, 10)}` : method;
+  const key = method !== "eth_call" ? method
+    : params[0].payer ? "eth_call:sponsored" : `eth_call:${params[0].data.slice(0, 10)}`;
   const a = answers[key];
   if (a.error) throw Object.assign(new Error(a.error.message), { code: a.error.code });
   return a.result;
@@ -35,21 +36,22 @@ for (const c of fx.cases) test(`checklist: ${c.name}`, async () => {
   for (const x of r.checks) assert.equal(x.fix === null, x.status === "PASS", x.id);
 });
 
-test("the page runs 8 of 11 checks, in checklist order", async () => {
+test("the page runs all 11 checks, in checklist order", async () => {
   const r = await check(fake(fx.base), fx.sender, 1n);
   assert.equal(TOTAL_CHECKS, 11);
   assert.deepEqual(r.checks.map(x => x.id), Object.keys(fx.cases[0].checks));
 });
 
-test("nonce uses the pending tag and the simulation carries the gas limit", async () => {
-  const seen = {};
+test("nonce uses the pending tag; only the sponsored simulation carries gas", async () => {
+  const seen = { gas: [] };
   const inner = fake(fx.base);
   await check((m, p) => {
     if (m === "eth_getTransactionCount") seen.tag = p[1];
-    if (m === "eth_call" && p[0].data.startsWith("0xa444f5e9")) seen.gas = p[0].gas;
+    if (m === "eth_call" && p[0].data.startsWith("0xa444f5e9"))
+      seen.gas.push([p[0].gas, Boolean(p[0].payer)]);
     return inner(m, p);
   }, fx.sender, 1n);
-  assert.deepEqual(seen, { tag: "pending", gas: "0x249f0" });
+  assert.deepEqual(seen, { tag: "pending", gas: [[undefined, false], ["0x249f0", true]] });
 });
 
 test("a transport error never reads as a revert", async () => {

@@ -27,6 +27,20 @@
   },
   "eth_call:0xa444f5e9": {
    "result": "0x"
+  },
+  "eth_call:sponsored": {
+   "result": "0x"
+  },
+  "eth_call:0xac42f2d4": {
+   "result": "0x00000000000000000000000000000000000000000000000000000000000493e0"
+  },
+  "eth_getBlockByNumber": {
+   "result": {
+    "baseFeePerGas": "0x3b9aca00"
+   }
+  },
+  "eth_estimateGas": {
+   "result": "0xae14"
   }
  },
  "cases": [
@@ -37,12 +51,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -56,12 +73,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "WARN",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -75,12 +95,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "FAIL",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -94,12 +117,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
-    "vault": "FAIL",
+    "vault": "PASS",
     "exit": "FAIL",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -113,12 +139,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "FAIL",
     "vault": "FAIL",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -132,12 +161,15 @@
    "checks": {
     "chain": "FAIL",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -153,12 +185,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "FAIL",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -172,12 +207,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "FAIL",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -194,12 +232,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "FAIL",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -207,18 +248,24 @@
    "answers": {
     "eth_call:0x41c354d9": {
      "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    "eth_call:0xba6e0dc6": {
+     "result": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000886c98b7600000000000000000000000000000000000000000000000000000000000000003e8"
     }
    },
    "outcome": "REJECTED_BY_SPONSOR",
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "FAIL",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -229,18 +276,27 @@
       "code": 3,
       "message": "execution reverted"
      }
+    },
+    "eth_call:sponsored": {
+     "error": {
+      "code": 3,
+      "message": "execution reverted"
+     }
     }
    },
    "outcome": "APP_REVERT_QUOTA_BURNED",
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "FAIL"
+    "target-sim": "FAIL",
+    "sponsored-sim": "FAIL",
+    "gas-size": "WARN"
    }
   },
   {
@@ -251,18 +307,27 @@
       "code": -32015,
       "message": "The execution has run out of gas."
      }
+    },
+    "eth_call:sponsored": {
+     "error": {
+      "code": -32015,
+      "message": "The execution has run out of gas."
+     }
     }
    },
    "outcome": "APP_REVERT_QUOTA_BURNED",
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "FAIL"
+    "target-sim": "FAIL",
+    "sponsored-sim": "FAIL",
+    "gas-size": "WARN"
    }
   },
   {
@@ -279,12 +344,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "UNKNOWN"
+    "target-sim": "UNKNOWN",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -298,12 +366,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "UNKNOWN"
+    "target-sim": "UNKNOWN",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -320,12 +391,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "UNKNOWN",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -342,12 +416,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
     "sponsor-decision": "UNKNOWN",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -361,12 +438,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "UNKNOWN",
     "vault": "UNKNOWN",
     "exit": "UNKNOWN",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -383,12 +463,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
-    "fee-cap": "PASS",
+    "nonce": "PASS",
+    "fee-cap": "UNKNOWN",
     "vault": "UNKNOWN",
-    "exit": "PASS",
+    "exit": "UNKNOWN",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -405,12 +488,15 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "UNKNOWN",
     "fee-cap": "PASS",
     "vault": "PASS",
     "exit": "PASS",
-    "sponsor-decision": "UNKNOWN",
+    "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "PASS"
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
    }
   },
   {
@@ -430,12 +516,158 @@
    "checks": {
     "chain": "PASS",
     "activated": "PASS",
+    "nonce": "PASS",
     "fee-cap": "PASS",
     "vault": "FAIL",
     "exit": "PASS",
     "sponsor-decision": "PASS",
     "quota": "PASS",
-    "target-sim": "UNKNOWN"
+    "target-sim": "UNKNOWN",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
+   }
+  },
+  {
+   "name": "fee cap below base fee",
+   "answers": {
+    "eth_getBlockByNumber": {
+     "result": {
+      "baseFeePerGas": "0x77359400"
+     }
+    }
+   },
+   "outcome": "UNKNOWN",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "nonce": "PASS",
+    "fee-cap": "UNKNOWN",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
+   }
+  },
+  {
+   "name": "base fee unreadable",
+   "answers": {
+    "eth_getBlockByNumber": {
+     "error": {
+      "code": -32000,
+      "message": "busy"
+     }
+    }
+   },
+   "outcome": "SPONSORED_OK",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "nonce": "PASS",
+    "fee-cap": "WARN",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "WARN"
+   }
+  },
+  {
+   "name": "sponsored simulation runs out of gas",
+   "answers": {
+    "eth_call:sponsored": {
+     "error": {
+      "code": -32015,
+      "message": "out of gas"
+     }
+    }
+   },
+   "outcome": "APP_REVERT_QUOTA_BURNED",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "nonce": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS",
+    "sponsored-sim": "FAIL",
+    "gas-size": "WARN"
+   }
+  },
+  {
+   "name": "sponsored simulation unreadable",
+   "answers": {
+    "eth_call:sponsored": {
+     "error": {
+      "code": -32000,
+      "message": "busy"
+     }
+    }
+   },
+   "outcome": "UNKNOWN",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "nonce": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS",
+    "sponsored-sim": "UNKNOWN",
+    "gas-size": "WARN"
+   }
+  },
+  {
+   "name": "estimate above the gas limit",
+   "answers": {
+    "eth_estimateGas": {
+     "result": "0x30d40"
+    }
+   },
+   "outcome": "APP_REVERT_QUOTA_BURNED",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "nonce": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "FAIL"
+   }
+  },
+  {
+   "name": "estimate close to the gas limit",
+   "answers": {
+    "eth_estimateGas": {
+     "result": "0x186a0"
+    }
+   },
+   "outcome": "SPONSORED_OK",
+   "checks": {
+    "chain": "PASS",
+    "activated": "PASS",
+    "nonce": "PASS",
+    "fee-cap": "PASS",
+    "vault": "PASS",
+    "exit": "PASS",
+    "sponsor-decision": "PASS",
+    "quota": "PASS",
+    "target-sim": "PASS",
+    "sponsored-sim": "PASS",
+    "gas-size": "PASS"
    }
   }
  ]

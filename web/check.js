@@ -2,7 +2,7 @@
 export const SPONSOR = "0xfa219F1493D5ee63cEbC266327E40F0A299D431B";
 export const APP = "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983";
 export const GAS = 150000n, MAX_FEE = 1000000000n, MEASURED = 34266n;
-export const SEL = {"willPay": "0x1e0cf379", "checkPayment": "0xba6e0dc6", "budget": "0x41c354d9", "vaultStatus": "0x24a8166e", "paused": "0x5c975abb", "run": "0xa444f5e9"};
+export const SEL = {"willPay": "0x1e0cf379", "checkPayment": "0xba6e0dc6", "budget": "0x41c354d9", "vaultStatus": "0x24a8166e", "paused": "0x5c975abb", "run": "0xa444f5e9", "maxGas": "0xac42f2d4"};
 const DECISIONS = ["Approved", "Paused", "WrongChain", "SenderMismatch", "NotSingleCall", "WrongTarget", "NonZeroValue", "WrongSelector", "GasLimitTooHigh", "InsufficientBudget"];
 
 const word = v => v.toString(16).padStart(64, "0");
@@ -114,9 +114,11 @@ export function judgePool(p, gasUnits = DEFAULT_GAS_UNITS) {
 export const TOTAL_CHECKS = 11;
 const OUTCOME_OF = {
   "chain": "REJECTED_PRE_INCLUSION", "activated": "REJECTED_PRE_INCLUSION",
+  "nonce": "REJECTED_PRE_INCLUSION",
   "fee-cap": "REJECTED_PRE_INCLUSION", "vault": "REJECTED_PRE_INCLUSION",
   "exit": "REJECTED_PRE_INCLUSION", "sponsor-decision": "REJECTED_BY_SPONSOR",
   "quota": "REJECTED_BY_SPONSOR", "target-sim": "APP_REVERT_QUOTA_BURNED",
+  "sponsored-sim": "APP_REVERT_QUOTA_BURNED", "gas-size": "APP_REVERT_QUOTA_BURNED",
 };
 const PREFIX = {
   REJECTED_PRE_INCLUSION: "Rejected before inclusion:",
@@ -144,36 +146,108 @@ const unread = (id, what, r) =>
 const judge = (id, r, what, test) =>
   r.status === "SUCCEEDED" ? test(r.value) : unread(id, what, r);
 
+const hexQuantity = v => "0x" + v.toString(16);
+const hexData = r => (typeof r === "string" && r.startsWith("0x") ? r : undefined);
+
+// Mirrors preflight.py::estimate_gas_checked: sponsored first, then plain only if the node
+// cannot take a payer. A revert is never replaced by the plain estimate.
+async function estimateGas(call, base, ceiling) {
+  let result;
+  for (const extra of [{ gas: hexQuantity(ceiling), payer: SPONSOR, payerData: "0x" }, {}]) {
+    result = await read(call, "eth_estimateGas", [{ ...base, ...extra }, "latest"], quantity);
+    if (result.status !== "UNKNOWN") break;
+  }
+  return result;
+}
+
+// Mirrors checks.py::_gas_size.
+function gasSize(estimate, estimateFailed, budget, reservation) {
+  const needed = estimate !== null && estimate > MEASURED ? estimate : MEASURED;
+  const fail = detail => item("gas-size", "FAIL", detail, "Raise the gas limit.");
+  if (estimate !== null && GAS < estimate)
+    return fail(`Gas limit ${GAS} is below the estimate ${estimate}.`);
+  if (GAS < MEASURED) return fail(`Gas limit ${GAS} is below the measured use ${MEASURED}.`);
+  const notes = [];
+  if (GAS > needed * 2n)
+    notes.push(`The gas limit ${GAS} is more than twice the expected need ${needed}.`);
+  if (budget !== null && budget >= reservation) {
+    if (reservation * 100n / budget > 25n) notes.push("This send reserves over 25% of the budget.");
+    if ((budget - reservation) / reservation < 10n)
+      notes.push("Fewer than 10 sends of this size remain after this one.");
+  }
+  if (estimate === null && estimateFailed) notes.push("The node gave no gas estimate.");
+  return notes.length
+    ? item("gas-size", "WARN", notes.join(" "), "Lower the gas limit with `gasreef size`.")
+    : item("gas-size", "PASS", "The gas limit and the reservation are in range.");
+}
+
 export async function check(call, sender, n, { gasUnits = DEFAULT_GAS_UNITS } = {}) {
   const chain = await read(call, "eth_chainId", [], quantity);
   const nonce = await read(call, "eth_getTransactionCount", [sender, "pending"], quantity);
   const account = await read(call, "eth_getProof", [sender, [], "latest"],
     r => (typeof r?.isExist === "boolean" ? r.isExist : undefined));
-  const cp = nonce.status === "SUCCEEDED"
-    ? await view(call, encode(SEL.checkPayment, sender, nonce.value, n), 3, sender)
-    : { status: "UNKNOWN", value: null, error: `no nonce (${nonce.error})` };
+  // An unread nonce still previews with 0; the nonce check below blocks the verdict.
+  const cp = await view(call,
+    encode(SEL.checkPayment, sender, nonce.value ?? 0n, n), 3, sender);
   const budgetRead = await view(call, SEL.budget + addr(sender), 1);
   const { vault, paused } = await readPool(call);
-  const target = await read(call, "eth_call", [{ from: sender, to: APP, data: SEL.run + word(n),
-    value: "0x0", gas: "0x" + GAS.toString(16) }, "latest"],
-    r => (typeof r === "string" && r.startsWith("0x") ? r : undefined));
+  const maxGas = await view(call, SEL.maxGas, 1);
+  const baseFee = await read(call, "eth_getBlockByNumber", ["latest", false], r => {
+    const value = quantity(r?.baseFeePerGas);
+    return value === 0n ? undefined : value;
+  });
+  const plain = { from: sender, to: APP, data: SEL.run + word(n), value: "0x0" };
+  const fees = { maxFeePerGas: hexQuantity(MAX_FEE), maxPriorityFeePerGas: "0x0" };
+  const target = await read(call, "eth_call", [plain, "latest"], hexData);
+  const sponsored = await read(call, "eth_call", [{ ...plain, ...fees, gas: hexQuantity(GAS),
+    payer: SPONSOR, payerData: "0x" }, "latest"], hexData);
+  const decision = cp.value ? DECISIONS[Number(cp.value[0])] ?? `Unknown(${cp.value[0]})` : null;
+  const estimate = decision === null || decision === "Approved"
+    ? await estimateGas(call, { ...plain, ...fees }, maxGas.value?.[0] ?? GAS) : null;
 
   const reservation = GAS * MAX_FEE;
   const budget = budgetRead.value?.[0] ?? null;
   const [locked, cap, exit] = vault.value ?? [];
+  // As in the CLI, a sponsor vault is read only when its paused flag is read too.
+  const pool = vault.status === "SUCCEEDED" && paused.status !== "SUCCEEDED" ? paused : vault;
 
   const vaultCheck = () => {
-    const isPaused = paused.value ? paused.value[0] !== 0n : null;
     // The sponsor's paused flag is reported by sponsor-decision, not as a node rejection.
-    const x = judgeVault(locked, cap, exit, false, gasUnits);
+    const x = judgeVault(locked, cap, 0n, false, gasUnits); // exit has its own check
     const note = x.reason.includes("estimated") ? "" : " The water level is an estimate.";
     const detail = `Vault: ${x.reason}.${note}`;
     if (x.status === "BLOCKED") return item("vault", "FAIL", detail,
       "Ask the sponsor to add to the vault or cancel the exit.");
-    if (isPaused === null) return unread("vault", "paused flag", paused);
     return x.status === "WARN"
       ? item("vault", "WARN", detail, "Ask the sponsor to add to the vault.")
       : item("vault", "PASS", detail);
+  };
+
+  const feeCheck = () => {
+    if (MAX_FEE > cap)
+      return item("fee-cap", "FAIL", `maxFeePerGas ${MAX_FEE} wei is above the cap ${cap} wei.`,
+        "Lower maxFeePerGas.");
+    if (baseFee.status !== "SUCCEEDED")
+      return item("fee-cap", "WARN", "The base fee could not be read, so it is not compared.",
+        "Try again, or set another RPC URL.");
+    if (MAX_FEE < baseFee.value)
+      return item("fee-cap", "UNKNOWN",
+        `maxFeePerGas ${MAX_FEE} wei is below the base fee ${baseFee.value} wei.`,
+        "Use the command line with a higher --max-fee.");
+    return item("fee-cap", "PASS", `maxFeePerGas ${MAX_FEE} wei is within the cap ${cap} wei.`);
+  };
+
+  // Mirrors checks.py::_sponsored_sim.
+  const sponsoredCheck = () => {
+    if (sponsored.status === "EXEC_FAILED")
+      return item("sponsored-sim", "FAIL",
+        `The call fails with the signed fields: ${sponsored.error}.`,
+        "Check the gas limit with `gasreef size`.");
+    return judge("sponsored-sim", sponsored, "sponsored simulation", () =>
+      target.status === "EXEC_FAILED"
+        ? item("sponsored-sim", "WARN", "It succeeds while the plain call fails.",
+          "Trust the plain-call failure.")
+        : item("sponsored-sim", "PASS", "The call succeeds with the signed fields."));
   };
 
   const checks = [
@@ -185,22 +259,18 @@ export async function check(call, sender, n, { gasUnits = DEFAULT_GAS_UNITS } = 
       ? item("activated", "PASS", "The sender account exists on-chain.")
       : item("activated", "FAIL", "The sender account does not exist on-chain.",
         "Send any amount to this address first.")),
-    judge("fee-cap", vault, "registry gas-price cap", () => MAX_FEE <= cap
-      ? item("fee-cap", "PASS", `maxFeePerGas ${MAX_FEE} wei is within the cap ${cap} wei.`)
-      : item("fee-cap", "FAIL", `maxFeePerGas ${MAX_FEE} wei is above the cap ${cap} wei.`,
-        "Lower maxFeePerGas.")),
-    judge("vault", vault, "sponsor vault", vaultCheck),
-    judge("exit", vault, "sponsor exit state", () => exit === 0n
+    judge("nonce", nonce, "next nonce", v =>
+      item("nonce", "PASS", `Nonce ${v} is the next one the node expects.`)),
+    judge("fee-cap", pool, "registry gas-price cap", feeCheck),
+    judge("vault", pool, "sponsor vault", vaultCheck),
+    judge("exit", pool, "sponsor exit state", () => exit === 0n
       ? item("exit", "PASS", "No sponsor exit is open.")
       : item("exit", "FAIL", "A sponsor exit is open on the vault.",
         "Wait for the sponsor to cancel the exit.")),
-    judge("sponsor-decision", cp, "sponsor decision", w => {
-      const d = DECISIONS[Number(w[0])] ?? `Unknown(${w[0]})`;
-      return d === "Approved"
-        ? item("sponsor-decision", "PASS", "checkPayment returns Approved.")
-        : item("sponsor-decision", "FAIL", `The sponsor's decision is ${d}.`,
-          "Change the request to match the sponsor's rules.");
-    }),
+    judge("sponsor-decision", cp, "sponsor decision", () => decision === "Approved"
+      ? item("sponsor-decision", "PASS", "checkPayment returns Approved.")
+      : item("sponsor-decision", "FAIL", `The sponsor's decision is ${decision}.`,
+        "Change the request to match the sponsor's rules.")),
     judge("quota", budgetRead, "remaining budget", w => w[0] >= reservation
       ? item("quota", "PASS", "The budget covers the reservation.")
       : item("quota", "FAIL", "The remaining budget is below the reservation.",
@@ -210,6 +280,8 @@ export async function check(call, sender, n, { gasUnits = DEFAULT_GAS_UNITS } = 
         "Change the call so that it succeeds.")
       : judge("target-sim", target, "target simulation",
         () => item("target-sim", "PASS", "The call succeeds in simulation.")),
+    sponsoredCheck(),
+    gasSize(estimate?.value ?? null, estimate?.status === "UNKNOWN", budget, reservation),
   ];
   return { ...overall(checks), checks, budget, reservation };
 }
