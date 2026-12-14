@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Record an audit of the six transactions of the recorded run, then replay it with no network.
 
-Read-only: it sends nothing and needs no key. Exit 0 when the replay equals the live output and every block
-matched, 1 when the outputs are equal but a block did not match, 2 on any failure.
+Read-only: it sends nothing and needs no key. Exit 0 when the replay equals the live output and
+every block matched, 1 when the outputs are equal but a block did not match, 2 on any failure.
 """
+
 import argparse
 import contextlib
 import io
 import json
 import pathlib
-import socket
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -17,24 +17,10 @@ sys.path.insert(0, str(ROOT))
 
 from gasreef import audit_cli  # noqa: E402
 from gasreef.cli import load_env  # noqa: E402
+from gasreef.replay import no_network  # noqa: E402
 
 DEFAULT_PROOF = ROOT / "proof" / "run-20261211T174630Z.json"
 DEFAULT_OUT = ROOT / "proof" / "audit"
-
-
-@contextlib.contextmanager
-def no_network():
-    """Make every connection attempt in this process fail."""
-
-    def refuse(*a, **k):
-        raise AssertionError("network access during replay")
-
-    saved = socket.socket.connect, socket.create_connection, socket.getaddrinfo
-    socket.socket.connect, socket.create_connection, socket.getaddrinfo = refuse, refuse, refuse
-    try:
-        yield
-    finally:
-        socket.socket.connect, socket.create_connection, socket.getaddrinfo = saved
 
 
 def _audit(argv, env, transport=None):
@@ -55,8 +41,21 @@ def main(argv=None, transport=None) -> int:
     args = p.parse_args(argv)
     ev = json.loads(pathlib.Path(args.proof).read_text())
     txs = ",".join(s["tx"]["hash"] for s in ev["scenarios"] if s["tx"].get("hash"))
-    live_code, live = _audit(["--rpc", args.rpc, "--sponsor", ev["sponsor"], "--tx", txs, "--record", args.out, "--json"],
-                             load_env(), transport)
+    live_code, live = _audit(
+        [
+            "--rpc",
+            args.rpc,
+            "--sponsor",
+            ev["sponsor"],
+            "--tx",
+            txs,
+            "--record",
+            args.out,
+            "--json",
+        ],
+        load_env(),
+        transport,
+    )
     if live_code == 2:
         print("record failed")
         return 2
@@ -71,7 +70,10 @@ def main(argv=None, transport=None) -> int:
     for b in rep["blocks"]:
         print(f"block {b['block']}  {b['verdict']}")
     t = rep["totals"]
-    print(f"owed {t['owed_wei']} wei, vault change {t['vault_change_wei']} wei, reserved {t['reserved_wei']} wei")
+    print(
+        f"owed {t['owed_wei']} wei, vault change {t['vault_change_wei']} wei, "
+        f"reserved {t['reserved_wei']} wei"
+    )
     print("replay: identical to the live output")
     print(f"result: {'all matched' if rep['all_matched'] else 'not all matched'}")
     return live_code

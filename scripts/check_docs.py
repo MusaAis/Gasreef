@@ -9,6 +9,7 @@ whether a claim is true. `make check-proof` and `make gas` compare recorded numb
 import datetime
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 from typing import Dict, List, Optional
@@ -52,8 +53,9 @@ def check_text(root: pathlib.Path) -> List[str]:
     problems = []
     for f in doc_files(root):
         text, rel = f.read_text(), _rel(root, f)
+        scan = text.replace("`INFERRED`", "")
         for w in BANNED_WORDS:
-            if re.search(rf"\b{re.escape(w)}\b", text, re.I):
+            if re.search(rf"\b{re.escape(w)}\b", scan, re.I):
                 problems.append(f"{rel}: banned word '{w}'")
         for pat in PRIVATE_TERMS:
             m = re.search(pat, text, re.I)
@@ -120,6 +122,22 @@ def collect_test_count(root: pathlib.Path) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
+def collect_web_count(root: pathlib.Path) -> Optional[int]:
+    """Count the web tests. None when Node is missing, so the row is then left unchecked."""
+    if not (root / "web" / "test").is_dir() or not shutil.which("node"):
+        return None
+    out = subprocess.run(["node", "--test", "--test-reporter=tap", "web/test/"], cwd=root,
+                         capture_output=True, text=True).stdout
+    m = re.search(r"^# tests (\d+)", out, re.M)
+    return int(m.group(1)) if m else 0
+
+
+def check_web_count(facts: Dict[str, str], count: Optional[int]) -> List[str]:
+    if count is None or facts.get("Web tests") == str(count):
+        return []
+    return [f"README facts table: Web tests is {facts.get('Web tests')}, collected {count}"]
+
+
 def check_facts(root: pathlib.Path, test_count: Optional[int] = None) -> List[str]:
     problems = []
     py = root / "pyproject.toml"
@@ -148,6 +166,7 @@ def check_facts(root: pathlib.Path, test_count: Optional[int] = None) -> List[st
     for k, v in expected.items():
         if facts.get(k) != v:
             problems.append(f"README facts table: {k} is {facts.get(k)}, code says {v}")
+    problems += check_web_count(facts, collect_web_count(root))
     count = test_count if test_count is not None else collect_test_count(root)
     if str(count) != facts.get("Tests"):
         problems.append(f"README facts table: Tests is {facts.get('Tests')}, collected {count}")

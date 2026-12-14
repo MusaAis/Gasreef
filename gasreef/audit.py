@@ -1,11 +1,12 @@
 """Reconcile a sponsor's vault with the receipts, one block at a time.
 
-For block N the vault change is locked(N-1) - locked(N). The amount owed is gasUsed x effectiveGasPrice over
-the type 0x53 transactions in N that name the sponsor as payer and carry its approval log. A block is
-MATCHED only when every read succeeded, nothing else could have written to the vault, and the two are equal.
-Everything here is read-only.
+For block N the vault change is locked(N-1) - locked(N). The amount owed is gasUsed x
+effectiveGasPrice over the type 0x53 transactions in N that name the sponsor as payer and carry its
+approval log. A block is MATCHED only when every read succeeded, nothing else could have written to
+the vault, and the two are equal. Everything here is read-only.
 """
-from typing import Dict, Iterable, List, Optional, Set, Tuple
+
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 from .abi import WILLPAY_SELECTOR
 from .challenge import QUOTA_RESERVED_TOPIC, vault_status
@@ -47,14 +48,18 @@ def _read(rpc: Rpc, method: str, params: list):
         return None
 
 
-def _logs(rpc: Rpc, address: str, lo: int, hi: int, topics: Optional[list] = None) -> Optional[list]:
-    flt = {"address": address, "fromBlock": hex(lo), "toBlock": hex(hi)}
+def _logs(
+    rpc: Rpc, address: str, lo: int, hi: int, topics: Optional[list] = None
+) -> Optional[list]:
+    flt: Dict[str, Any] = {"address": address, "fromBlock": hex(lo), "toBlock": hex(hi)}
     if topics:
         flt["topics"] = topics
     return _read(rpc, "eth_getLogs", [flt])
 
 
-def find_activity(rpc: Rpc, sponsor: str, start: int, end: int) -> Tuple[Dict[int, Set[str]], List[List[int]]]:
+def find_activity(
+    rpc: Rpc, sponsor: str, start: int, end: int
+) -> Tuple[Dict[int, Set[str]], List[List[int]]]:
     """Blocks holding the sponsor's QuotaReserved logs, and the spans that could not be read."""
     found: Dict[int, Set[str]] = {}
     failed: List[List[int]] = []
@@ -90,7 +95,9 @@ def locate(rpc: Rpc, hashes: Iterable[str]) -> Tuple[Dict[int, Set[str]], List[s
 
 
 def _is_direct_will_pay(tx: dict, sponsor: str) -> bool:
-    return _low(tx.get("to")) == sponsor and (tx.get("input") or "").lower().startswith(WILLPAY_SELECTOR)
+    return _low(tx.get("to")) == sponsor and (tx.get("input") or "").lower().startswith(
+        WILLPAY_SELECTOR
+    )
 
 
 class _Block:
@@ -145,10 +152,12 @@ class _Block:
         elif rc["status"] == "0x0":
             self.declined.append(dict(row, sender_delta_wei=None, sender_paid=None))
         else:
-            self.missing.append(f"{h} succeeded with no approval log, so its payer is not established")
+            self.missing.append(
+                f"{h} succeeded with no approval log, so its payer is not established"
+            )
 
     def check_declines(self, rpc: Rpc):
-        """A sender paid only when its balance fell by exactly the fees of its declines in this block."""
+        """A sender paid only when its balance fell by exactly the fees of its declines here."""
         for sender in sorted({d["from"] for d in self.declined}):
             rows = [d for d in self.declined if d["from"] == sender]
             before = _hx(_read(rpc, "eth_getBalance", [sender, hex(self.number - 1)]))
@@ -188,8 +197,10 @@ def audit_block(rpc: Rpc, sponsor: str, number: int, expected: Iterable[str] = (
         for lg in logs:
             h = _low(lg.get("transactionHash"))
             topic = _low((lg.get("topics") or [""])[0])
-            if h not in in_block:
-                b.missing.append(f"a {name} log names a transaction that block {number} does not list")
+            if h is None or h not in in_block:
+                b.missing.append(
+                    f"a {name} log names a transaction that block {number} does not list"
+                )
                 continue
             logged.add(h)
             if name == "SponsorRegistry":
@@ -215,7 +226,10 @@ def audit_block(rpc: Rpc, sponsor: str, number: int, expected: Iterable[str] = (
     b.check_declines(rpc)
 
     if before and after:
-        for key, label in (("pending_exit_wei", "exit amount"), ("max_gas_price_wei", "gas-price cap")):
+        for key, label in (
+            ("pending_exit_wei", "exit amount"),
+            ("max_gas_price_wei", "gas-price cap"),
+        ):
             if before[key] != after[key]:
                 b.writes.append(f"the vault {label} changed in this block")
     change = before["locked_wei"] - after["locked_wei"] if before and after else None
@@ -228,10 +242,21 @@ def audit_block(rpc: Rpc, sponsor: str, number: int, expected: Iterable[str] = (
     elif change == owed:
         verdict, reasons = MATCHED, []
     else:
-        verdict, reasons = UNEXPLAINED, [f"the vault changed by {change} wei and the receipts owe {owed} wei"]
-    return {"block": number, "verdict": verdict, "reasons": reasons, "vault_change_wei": change, "owed_wei": owed,
-            "reserved_wei": sum(t["reserved_wei"] for t in b.sponsored),
-            "sponsored": b.sponsored, "declined": b.declined, "direct_reservations": b.direct}
+        verdict, reasons = (
+            UNEXPLAINED,
+            [f"the vault changed by {change} wei and the receipts owe {owed} wei"],
+        )
+    return {
+        "block": number,
+        "verdict": verdict,
+        "reasons": reasons,
+        "vault_change_wei": change,
+        "owed_wei": owed,
+        "reserved_wei": sum(t["reserved_wei"] for t in b.sponsored),
+        "sponsored": b.sponsored,
+        "declined": b.declined,
+        "direct_reservations": b.direct,
+    }
 
 
 def totals(blocks: List[dict]) -> dict:
@@ -239,15 +264,26 @@ def totals(blocks: List[dict]) -> dict:
     read = [b for b in blocks if b["verdict"] != UNKNOWN]
     owed = sum(b["owed_wei"] for b in read)
     reserved = sum(b["reserved_wei"] for b in read)
-    return {"blocks": len(blocks), "blocks_summed": len(read),
-            "verdicts": {v: sum(b["verdict"] == v for b in blocks) for v in (MATCHED, NOT_RECONCILABLE, UNEXPLAINED, UNKNOWN)},
-            "owed_wei": owed, "vault_change_wei": sum(b["vault_change_wei"] for b in read),
-            "reserved_wei": reserved,
-            "direct_reserved_wei": sum(d["reserved_wei"] for b in read for d in b["direct_reservations"]),
-            "reserved_to_owed": round(reserved / owed, 4) if owed else None}
+    return {
+        "blocks": len(blocks),
+        "blocks_summed": len(read),
+        "verdicts": {
+            v: sum(b["verdict"] == v for b in blocks)
+            for v in (MATCHED, NOT_RECONCILABLE, UNEXPLAINED, UNKNOWN)
+        },
+        "owed_wei": owed,
+        "vault_change_wei": sum(b["vault_change_wei"] for b in read),
+        "reserved_wei": reserved,
+        "direct_reserved_wei": sum(
+            d["reserved_wei"] for b in read for d in b["direct_reservations"]
+        ),
+        "reserved_to_owed": round(reserved / owed, 4) if owed else None,
+    }
 
 
-def _outside_change(rpc: Rpc, sponsor: str, start: int, end: int, blocks: List[dict]) -> Optional[int]:
+def _outside_change(
+    rpc: Rpc, sponsor: str, start: int, end: int, blocks: List[dict]
+) -> Optional[int]:
     """Vault change over the range that happened outside the audited blocks."""
     first = vault_status(rpc, sponsor, hex(start - 1))
     last = vault_status(rpc, sponsor, hex(end))
@@ -257,8 +293,14 @@ def _outside_change(rpc: Rpc, sponsor: str, start: int, end: int, blocks: List[d
     return first["locked_wei"] - last["locked_wei"] - sum(inside)
 
 
-def audit(rpc: Rpc, sponsor: str, from_block: Optional[int] = None, to_block: Optional[int] = None,
-          txs: Iterable[str] = (), blocks: Iterable[int] = ()) -> dict:
+def audit(
+    rpc: Rpc,
+    sponsor: str,
+    from_block: Optional[int] = None,
+    to_block: Optional[int] = None,
+    txs: Iterable[str] = (),
+    blocks: Iterable[int] = (),
+) -> dict:
     sponsor = sponsor.lower()
     problems: List[str] = []
     chain_id = _hx(_read(rpc, "eth_chainId", []))
@@ -270,7 +312,7 @@ def audit(rpc: Rpc, sponsor: str, from_block: Optional[int] = None, to_block: Op
     targets: Dict[int, Set[str]] = {int(n): set() for n in blocks}
     failed_spans: List[List[int]] = []
     ranged = from_block is not None and to_block is not None
-    if ranged:
+    if from_block is not None and to_block is not None:
         found, failed_spans = find_activity(rpc, sponsor, from_block, to_block)
         for n, hashes in found.items():
             targets.setdefault(n, set()).update(hashes)
@@ -279,14 +321,23 @@ def audit(rpc: Rpc, sponsor: str, from_block: Optional[int] = None, to_block: Op
         targets.setdefault(n, set()).update(hashes)
 
     rows = [audit_block(rpc, sponsor, n, targets[n]) for n in sorted(targets)]
-    outside = _outside_change(rpc, sponsor, from_block, to_block, rows) if ranged else None
+    outside = None
+    if from_block is not None and to_block is not None:
+        outside = _outside_change(rpc, sponsor, from_block, to_block, rows)
     clean = bool(rows) and all(r["verdict"] == MATCHED for r in rows)
     clean = clean and not (problems or failed_spans or unresolved) and (not ranged or outside == 0)
-    return {"sponsor": sponsor, "chain_id": CHAIN_ID,
-            "range": {"from_block": from_block, "to_block": to_block} if ranged else None,
-            "blocks": rows, "totals": totals(rows), "outside_audited_blocks_wei": outside,
-            "failed_log_spans": failed_spans, "unresolved_transactions": unresolved,
-            "problems": problems, "all_matched": clean}
+    return {
+        "sponsor": sponsor,
+        "chain_id": CHAIN_ID,
+        "range": {"from_block": from_block, "to_block": to_block} if ranged else None,
+        "blocks": rows,
+        "totals": totals(rows),
+        "outside_audited_blocks_wei": outside,
+        "failed_log_spans": failed_spans,
+        "unresolved_transactions": unresolved,
+        "problems": problems,
+        "all_matched": clean,
+    }
 
 
 def _pros(wei: Optional[int]) -> str:
@@ -298,9 +349,15 @@ def format_report(rep: dict) -> str:
     if rep["range"]:
         L.append(f"range {rep['range']['from_block']} to {rep['range']['to_block']}")
     for b in rep["blocks"]:
-        L.append(f"block {b['block']}  {b['verdict']}  vault change {_pros(b['vault_change_wei'])}, owed {_pros(b['owed_wei'])}")
+        L.append(
+            f"block {b['block']}  {b['verdict']}  vault change {_pros(b['vault_change_wei'])}, "
+            f"owed {_pros(b['owed_wei'])}"
+        )
         for t in b["sponsored"]:
-            L.append(f"  sponsored {t['hash']}  fee {_pros(t['fee_wei'])}, reserved {_pros(t['reserved_wei'])}")
+            L.append(
+                f"  sponsored {t['hash']}  fee {_pros(t['fee_wei'])}, "
+                f"reserved {_pros(t['reserved_wei'])}"
+            )
         for t in b["declined"]:
             who = "sender paid" if t["sender_paid"] else "payer not shown by the sender balance"
             L.append(f"  declined  {t['hash']}  fee {_pros(t['fee_wei'])}, {who}")
@@ -312,13 +369,19 @@ def format_report(rep: dict) -> str:
     L.extend(f"transaction not resolved: {h}" for h in rep["unresolved_transactions"])
     L.extend(f"problem: {p}" for p in rep["problems"])
     if rep["range"]:
-        L.append(f"vault change outside the audited blocks: {_pros(rep['outside_audited_blocks_wei'])}")
+        L.append(
+            f"vault change outside the audited blocks: {_pros(rep['outside_audited_blocks_wei'])}"
+        )
     t = rep["totals"]
     ratio = "n/a" if t["reserved_to_owed"] is None else f"{t['reserved_to_owed']:.2f}"
-    L.append(f"totals over {t['blocks_summed']} of {t['blocks']} blocks: owed {_pros(t['owed_wei'])}, "
-             f"vault change {_pros(t['vault_change_wei'])}")
-    L.append(f"quota reserved {_pros(t['reserved_wei'])}, reserved to owed {ratio}; "
-             f"reserved by direct calls {_pros(t['direct_reserved_wei'])}")
+    L.append(
+        f"totals over {t['blocks_summed']} of {t['blocks']} blocks: owed {_pros(t['owed_wei'])}, "
+        f"vault change {_pros(t['vault_change_wei'])}"
+    )
+    L.append(
+        f"quota reserved {_pros(t['reserved_wei'])}, reserved to owed {ratio}; "
+        f"reserved by direct calls {_pros(t['direct_reserved_wei'])}"
+    )
     L.append("verdicts: " + ", ".join(f"{k} {v}" for k, v in t["verdicts"].items()))
     L.append("result: " + ("all matched" if rep["all_matched"] else "not all matched"))
     return "\n".join(L)

@@ -97,6 +97,9 @@ def test_sponsor_argument():
 
 
 def test_watch_accepts_a_custom_address(world, capsys):
+    chain, _, _ = world
+    chain.vault = 1000 * 10**18  # above the estimated water level, so the vault is not a WARN
+    chain.vhist = {1000: chain.vault}
     custom = "0x" + "33" * 20
     assert cli.main(["watch", "--sponsor", custom, "--window", "40", "--allow-empty", "C"]) == 0
     assert custom in capsys.readouterr().out

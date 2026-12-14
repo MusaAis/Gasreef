@@ -3,6 +3,7 @@
 Runs alone as `python -m gasreef.audit_cli`, or as a subcommand added with `register(subparsers)`.
 Exit codes: 0 all matched, 1 any other result, 2 usage error, unusable record or replay miss.
 """
+
 import argparse
 import json
 import re
@@ -44,9 +45,17 @@ def _blocks(value: str) -> list:
 def add_arguments(p: argparse.ArgumentParser):
     p.add_argument("--from-block", type=_block, help="first block of a range (needs --to-block)")
     p.add_argument("--to-block", type=_block, help="last block of a range (needs --from-block)")
-    p.add_argument("--tx", type=_hashes, action="extend", default=[], help="transaction hashes (repeatable)")
-    p.add_argument("--blocks", type=_blocks, action="extend", default=[], help="block numbers, comma-separated")
-    p.add_argument("--sponsor", type=_sponsor, help="warmup, core, challenge or a 0x address (default: challenge)")
+    p.add_argument(
+        "--tx", type=_hashes, action="extend", default=[], help="transaction hashes (repeatable)"
+    )
+    p.add_argument(
+        "--blocks", type=_blocks, action="extend", default=[], help="block numbers, comma-separated"
+    )
+    p.add_argument(
+        "--sponsor",
+        type=_sponsor,
+        help="warmup, core, challenge or a 0x address (default: challenge)",
+    )
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--record", metavar="DIR", help="save every RPC answer in DIR")
     mode.add_argument("--replay", metavar="DIR", help="answer only from the record in DIR")
@@ -54,7 +63,9 @@ def add_arguments(p: argparse.ArgumentParser):
 
 
 def register(subparsers) -> argparse.ArgumentParser:
-    p = subparsers.add_parser("audit", help="reconcile the sponsor vault with the receipts (read-only)")
+    p = subparsers.add_parser(
+        "audit", help="reconcile the sponsor vault with the receipts (read-only)"
+    )
     add_arguments(p)
     return p
 
@@ -66,8 +77,13 @@ def _usage(message: str) -> int:
 
 def run(args, env, transport=None) -> int:
     """`transport` replaces the network in tests."""
-    request = {"sponsor": args.sponsor, "from_block": args.from_block, "to_block": args.to_block,
-               "txs": args.tx, "blocks": args.blocks}
+    request = {
+        "sponsor": args.sponsor,
+        "from_block": args.from_block,
+        "to_block": args.to_block,
+        "txs": args.tx,
+        "blocks": args.blocks,
+    }
     selected = bool(args.tx or args.blocks or args.from_block or args.to_block)
     recorder = None
     try:
@@ -80,7 +96,11 @@ def run(args, env, transport=None) -> int:
                 request = dict(saved, sponsor=args.sponsor or saved["sponsor"])
             rpc = Rpc("replay", max_rps=10**9, transport=replayer, sleep=lambda s: None)
         else:
-            url = PUBLIC_RPC if getattr(args, "rpc", "public") == "public" else env.get("GASREEF_RPC_URL") or PUBLIC_RPC
+            url = (
+                PUBLIC_RPC
+                if getattr(args, "rpc", "public") == "public"
+                else env.get("GASREEF_RPC_URL") or PUBLIC_RPC
+            )
             if args.record:
                 recorder = transport = Recorder(transport)
             rpc = Rpc(url, max_rps=MAX_RPS, transport=transport)
@@ -106,8 +126,16 @@ def run(args, env, transport=None) -> int:
 def main(argv=None) -> int:
     from .cli import load_env  # imported here so that cli can import this module
 
-    p = argparse.ArgumentParser(prog="python -m gasreef.audit_cli", description="Reconcile a sponsor vault with the receipts")
-    p.add_argument("--rpc", choices=["public", "env"], default="public", help="public RPC, or GASREEF_RPC_URL from .env")
+    p = argparse.ArgumentParser(
+        prog="python -m gasreef.audit_cli",
+        description="Reconcile a sponsor vault with the receipts",
+    )
+    p.add_argument(
+        "--rpc",
+        choices=["public", "env"],
+        default="public",
+        help="public RPC, or GASREEF_RPC_URL from .env",
+    )
     add_arguments(p)
     args = p.parse_args(argv)
     return run(args, load_env())

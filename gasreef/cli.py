@@ -9,11 +9,11 @@ import time
 
 from eth_keys import keys
 
-from . import audit_cli
+from . import audit_cli, watch_cli
 from . import __version__
 from .abi import ALLOWANCE_OF_SELECTOR, Call, addr_word, parse_words
 from .decide import Outcome, matches
-from .explain import explain
+from .explain import explain, format_explanation
 from .networks import APP_RUN_SELECTOR, CHAIN_ID, PUBLIC_RPC, REFERENCE_APP, SPONSORS
 from .preflight import build_context, estimate_gas, preflight, resolve_nonce
 from .vault import DEFAULT_GAS_UNITS
@@ -29,8 +29,8 @@ from .verify import default_scenarios, evaluate
 from . import proof as proofmod
 from .events import approval_events
 from .scan import scan
-from .watch import alerts as watch_alerts, collect as watch_collect, format_report as watch_report
-from .checkproof import check_run, format_report
+from .checkproof import check_run, format_report, replay_rpc
+from .replay import ReplayError
 from .decide import classify
 import datetime
 
@@ -524,31 +524,19 @@ def cmd_check_proof(args, env):
     if not paths:
         print("no proof file found (expected proof/run-*.json)")
         return 1
-    rpc = make_rpc(args, env)
     worst = 0
-    for p in paths:
-        rep = check_run(rpc, json.loads(pathlib.Path(p).read_text()), history=not args.no_history)
-        print(json.dumps(rep, indent=2) if args.json else format_report(rep, p))
-        if rep["failed"]:
-            worst = 2
+    try:
+        rpc = replay_rpc(args.replay) if args.replay else make_rpc(args, env)
+        for p in paths:
+            record = json.loads(pathlib.Path(p).read_text())
+            rep = check_run(rpc, record, history=not args.no_history)
+            print(json.dumps(rep, indent=2) if args.json else format_report(rep, p))
+            if rep["failed"]:
+                worst = 2
+    except ReplayError as e:
+        print(f"check-proof: {e}", file=sys.stderr)
+        return 2
     return worst
-
-
-def cmd_watch(args, env):
-    rpc = make_rpc(args, env)
-    acc = _accounts(env)
-    for i, a in enumerate(args.account or [], 1):
-        acc[f"X{i}"] = a
-    gas = args.gas or advise(args.sponsor, None)["gas_limit"]
-    rep = watch_collect(rpc, args.sponsor, acc, args.window, gas, args.max_fee)
-    rep["alerts"] = watch_alerts(
-        rep, args.min_calls, int(args.min_vault * 10**18), True, tuple(args.allow_empty or ())
-    )
-    print(json.dumps(rep, indent=2) if args.json else watch_report(rep))
-    if not args.json:
-        for line in rep["alerts"]:
-            print(f"ALERT: {line}")
-    return 1 if rep["alerts"] else 0
 
 
 def cmd_gas(args, env):
@@ -601,32 +589,8 @@ def cmd_explain(args, env):
         }
         print(json.dumps(out, indent=2))
         return 0
-    if "error" in out:
-        print(out["error"])
-        return 1
-    print(f"tx {out['hash']}  type {out['type']}  from {out['from']}")
-    if "status" in out:
-        print(f"status {out['status']}   payer {out.get('payer')}")
-        print(
-            f"gas limit {out['gas_limit']}   gas used {out['gas_used']}   fee by gas used x price:"
-            f" {phrs(out['fee_wei'])}"
-        )
-        q = out.get("quota")
-        if q:
-            print(
-                f"sponsor quota: charged {phrs(q['charged'])}, remaining {phrs(q['remaining'])}"
-                + (f" (period {q['period']})" if "period" in q else "")
-            )
-            print(
-                "charge equals gas limit x maxFeePerGas:"
-                f" {out.get('charge_equals_gas_limit_x_max_fee')}"
-            )
-        print(
-            f"sender balance before/after: {phrs(out.get('sender_balance_before'))} ->"
-            f" {phrs(out.get('sender_balance_after'))}"
-        )
-    _print_verdict(out["verdict"])
-    return 0
+    print(format_explanation(out))
+    return 1 if "error" in out else 0
 
 
 def cmd_send(args, env):
@@ -827,38 +791,7 @@ def main(argv=None):
     sv.add_argument("--force", action="store_true")
     sv.add_argument("--out", default="proof")
     sv.add_argument("--proof-md", default="SUBMISSION_PROOF.md")
-    sw = sub.add_parser(
-        "watch",
-        help="pool monitor: vault, budgets, burn rate, time to depletion (exit 1 on an alert)",
-    )
-    sw.add_argument(
-        "--sponsor",
-        type=sponsor_arg,
-        default="challenge",
-        help="a ChallengeSponsor-compatible sponsor",
-    )
-    sw.add_argument("--window", type=int, default=5000, help="blocks to look back")
-    sw.add_argument(
-        "--gas",
-        type=int,
-        help="gas limit per call used for 'calls left' (default: the advised limit)",
-    )
-    sw.add_argument("--max-fee", type=int, default=10**9)
-    sw.add_argument("--account", action="append", help="extra address to watch (repeatable)")
-    sw.add_argument(
-        "--min-calls", type=int, default=10, help="alert when an account has fewer calls left"
-    )
-    sw.add_argument(
-        "--min-vault", type=float, default=10.0, help="alert when the vault holds fewer PROS"
-    )
-    sw.add_argument("--alert-empty", action="store_true", help=argparse.SUPPRESS)  # now the default
-    sw.add_argument(
-        "--allow-empty",
-        action="append",
-        metavar="LABEL",
-        help="account expected to have no budget (repeatable)",
-    )
-    sw.add_argument("--json", action="store_true")
+    watch_cli.register(sub)
     sg = sub.add_parser(
         "gas",
         help=(
@@ -873,6 +806,7 @@ def main(argv=None):
     sc = sub.add_parser(
         "check-proof", help="re-verify a recorded run from chain data (no keys, sends nothing)"
     )
+    sc.add_argument("--replay", metavar="DIR", help="answer only from the record in DIR")
     sc.add_argument("files", nargs="*", help="proof/run-*.json (default: the latest)")
     sc.add_argument(
         "--no-history", action="store_true", help="skip checks that need past-block state"
@@ -903,7 +837,7 @@ def main(argv=None):
             "scan": cmd_scan,
             "check-proof": cmd_check_proof,
             "gas": cmd_gas,
-            "watch": cmd_watch,
+            "watch": watch_cli.run,
             "verify": cmd_verify,
             "explain": cmd_explain,
             "send": cmd_send,

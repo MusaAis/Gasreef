@@ -1,14 +1,30 @@
-"""Pool monitor: vault level, per-account budgets, burn rate and time to depletion for the ChallengeSponsor.
+"""Pool monitor: vault level, per-account budgets, burn rate and time to depletion.
 
-Burn comes from two readings of the sponsor's own vaultStatus (now and `window` blocks ago) and from the
-QuotaReserved logs in the same window. Everything is read-only.
+Burn comes from two readings of the sponsor's own vaultStatus (now and `window` blocks ago) and from
+the QuotaReserved logs in the same window. Everything is read-only.
+
+`evaluate` turns a report into one status (`OK`, `WARN`, `BLOCKED` or `UNKNOWN`). The vault rule is
+`vault.judge_vault`: the sponsor stops approving when the locked balance falls below the estimated
+water level, so a vault that still holds 100 PROS can be blocked.
 """
+from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-from .challenge import QUOTA_RESERVED_TOPIC, decode_quota_reserved, policy_config, remaining_budget, vault_status
+from .challenge import (
+    QUOTA_RESERVED_TOPIC,
+    decode_quota_reserved,
+    policy_config,
+    remaining_budget,
+    vault_status,
+)
 from .rpc import Rpc, RpcError
+from .vault import BLOCKED, DEFAULT_GAS_UNITS, OK, WARN, VaultVerdict, judge_vault
 
 LOG_SPAN = 1000  # eth_getLogs block span allowed by the Atlantic RPCs
+UNKNOWN = "UNKNOWN"  # a read the verdict needs failed (contract C1)
+
+# Process exit codes of the watch command (contract C6).
+EXIT_CODES = {OK: 0, WARN: 2, BLOCKED: 3, UNKNOWN: 4}
 
 
 def _p(wei) -> str:
@@ -32,11 +48,14 @@ def _timestamp(rpc: Rpc, block: int) -> Optional[int]:
 
 
 def reservations(rpc: Rpc, sponsor: str, start: int, end: int):
-    out, failed = [], 0
+    out: list = []
+    failed = 0
     for lo in range(start, end + 1, LOG_SPAN):
         hi = min(lo + LOG_SPAN - 1, end)
+        flt = {"address": sponsor, "fromBlock": hex(lo), "toBlock": hex(hi),
+               "topics": [QUOTA_RESERVED_TOPIC]}
         try:
-            logs = rpc.call("eth_getLogs", [{"address": sponsor, "fromBlock": hex(lo), "toBlock": hex(hi), "topics": [QUOTA_RESERVED_TOPIC]}])
+            logs = rpc.call("eth_getLogs", [flt])
         except RpcError:
             failed += 1
             continue
@@ -44,11 +63,14 @@ def reservations(rpc: Rpc, sponsor: str, start: int, end: int):
     return out, failed
 
 
-def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: int, gas_price: int = 10**9) -> dict:
+def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: int,
+            gas_price: int = 10**9) -> dict:
     latest = int(rpc.call("eth_blockNumber"), 16)
     start = max(0, latest - window)
     t_end, t_start = _timestamp(rpc, latest), _timestamp(rpc, start)
-    secs = t_end - t_start if t_end is not None and t_start is not None and t_end > t_start else None
+    secs = None
+    if t_end is not None and t_start is not None and t_end > t_start:
+        secs = t_end - t_start
     per_hour = (lambda wei: wei * 3600 / secs) if secs else (lambda wei: None)
     cfg = policy_config(rpc, sponsor)
     now, then = vault_status(rpc, sponsor), vault_status(rpc, sponsor, hex(start))
@@ -58,9 +80,12 @@ def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: 
         r = by_acct.setdefault(e["account"].lower(), {"count": 0, "reserved_wei": 0})
         r["count"] += 1
         r["reserved_wei"] += e["charged"]
-    vault = {"locked_wei": now and now["locked_wei"], "max_gas_price_wei": now and now["max_gas_price_wei"],
-             "pending_exit_wei": now and now["pending_exit_wei"], "paused": cfg.get("paused")}
-    burn = None
+    vault = {
+        "locked_wei": now and now["locked_wei"],
+        "max_gas_price_wei": now and now["max_gas_price_wei"],
+        "pending_exit_wei": now and now["pending_exit_wei"],
+        "paused": cfg.get("paused"),
+    }
     if now and then:
         burn = then["locked_wei"] - now["locked_wei"]
         vault["burn_wei"], vault["burn_wei_per_hour"] = burn, per_hour(burn)
@@ -72,38 +97,98 @@ def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: 
         b = remaining_budget(rpc, sponsor, addr)
         used = by_acct.get(addr.lower(), {"count": 0, "reserved_wei": 0})
         rate = per_hour(used["reserved_wei"])
-        accts.append({"label": label, "address": addr, "budget_wei": b,
-                      "calls_left": None if b is None else b // call_cost,
-                      "recent_reservations": used["count"], "recent_reserved_wei": used["reserved_wei"],
-                      "reserved_wei_per_hour": rate, "hours_to_empty": b / rate if b and rate else None})
-    return {"sponsor": sponsor, "block": latest, "window_blocks": latest - start, "window_seconds": secs,
-            "seconds_per_block": secs / (latest - start) if secs and latest > start else None,
-            "gas_per_call": gas, "gas_price_wei": gas_price, "vault": vault, "accounts": accts,
-            "reservations_in_window": len(logs), "reserved_wei_in_window": sum(e["charged"] for e in logs),
-            "log_windows_failed": failed,
-            "other_accounts": [{"address": a, **v} for a, v in sorted(by_acct.items(), key=lambda kv: -kv[1]["reserved_wei"])
-                               if a not in {x.lower() for x in accounts.values()}][:5]}
+        accts.append({
+            "label": label, "address": addr, "budget_wei": b,
+            "calls_left": None if b is None else b // call_cost,
+            "recent_reservations": used["count"], "recent_reserved_wei": used["reserved_wei"],
+            "reserved_wei_per_hour": rate,
+            "hours_to_empty": b / rate if b and rate else None,
+        })
+    watched = {x.lower() for x in accounts.values()}
+    others = sorted(by_acct.items(), key=lambda kv: -kv[1]["reserved_wei"])
+    return {
+        "sponsor": sponsor, "block": latest, "window_blocks": latest - start,
+        "window_seconds": secs,
+        "seconds_per_block": secs / (latest - start) if secs and latest > start else None,
+        "gas_per_call": gas, "gas_price_wei": gas_price, "vault": vault, "accounts": accts,
+        "reservations_in_window": len(logs),
+        "reserved_wei_in_window": sum(e["charged"] for e in logs),
+        "log_windows_failed": failed,
+        "other_accounts": [{"address": a, **v} for a, v in others if a not in watched][:5],
+    }
 
 
-def alerts(rep: dict, min_calls: int, min_vault_wei: int, alert_empty: bool = True, allow_empty=()) -> List[str]:
-    """Alert lines. Anything that could not be read is an alert: unknown is not healthy."""
-    out, v = [], rep["vault"]
-    if v.get("paused") is None:
-        out.append("the paused state could not be read")
-    elif v["paused"]:
-        out.append("the sponsor is paused")
-    if v.get("pending_exit_wei"):
-        out.append(f"the vault has a pending exit of {_p(v['pending_exit_wei'])}")
-    if v.get("locked_wei") is None:
-        out.append("the vault could not be read")
+@dataclass(frozen=True)
+class WatchResult:
+    """The monitor's verdict on one report.
+
+    `status` is OK, WARN, BLOCKED or UNKNOWN. `vault` is the `judge_vault` verdict, or None when the
+    vault could not be read. `unreadable` names every vault read that failed.
+    """
+
+    status: str
+    vault: Optional[VaultVerdict]
+    alerts: List[str] = field(default_factory=list)
+    unreadable: List[str] = field(default_factory=list)
+
+    @property
+    def exit_code(self) -> int:
+        return EXIT_CODES[self.status]
+
+    def to_dict(self) -> dict:
+        v = self.vault
+        return {
+            "status": self.status,
+            "exit_code": self.exit_code,
+            "vault_reason": v.reason if v else "the vault could not be read",
+            "water_level_wei": v.water_level_wei if v else None,
+            "water_level_is_estimate": True,
+            "unreadable": list(self.unreadable),
+            "alerts": list(self.alerts),
+        }
+
+
+def _vault_line(verdict: VaultVerdict) -> str:
+    return (f"vault {verdict.status}: {verdict.reason} (locked {_p(verdict.locked_wei)}, "
+            f"estimated water level {_p(verdict.water_level_wei)})")
+
+
+def evaluate(report: dict, *, min_vault_wei: Optional[int] = None,
+             gas_units: int = DEFAULT_GAS_UNITS, min_calls: int = 10,
+             alert_empty: bool = True, allow_empty=()) -> WatchResult:
+    """Judge a watch report. Unknown is never healthy: an unreadable vault is UNKNOWN.
+
+    The vault rule is `judge_vault`. Everything else that is wrong with the report (an account
+    budget, an unreadable burn, failed log windows) is a WARN and never hides a BLOCKED vault.
+    """
+    v = report["vault"]
+    locked, cap = v.get("locked_wei"), v.get("max_gas_price_wei")
+    pending_exit, paused = v.get("pending_exit_wei"), v.get("paused")
+    out: List[str] = []
+    unreadable = [name for name, value in (
+        ("locked balance", locked), ("gas-price cap", cap),
+        ("pending exit", pending_exit), ("paused state", paused)) if value is None]
+    verdict = None
+    if locked is not None and cap is not None:
+        verdict = judge_vault(locked, cap, pending_exit or 0, bool(paused), gas_units,
+                              min_vault_wei)
+    if verdict is not None and verdict.status == BLOCKED:
+        status = BLOCKED  # blocked whatever the unreadable parts say
+    elif unreadable:
+        status = UNKNOWN
     else:
-        if v["locked_wei"] < min_vault_wei:
-            out.append(f"vault locked {_p(v['locked_wei'])} is below {_p(min_vault_wei)}")
-        if "burn_wei" not in v:
-            out.append("the past vault balance could not be read, so burn is unknown")
-    if rep.get("log_windows_failed"):
-        out.append(f"{rep['log_windows_failed']} log windows failed, so usage is undercounted")
-    for a in rep["accounts"]:
+        status = verdict.status if verdict else UNKNOWN
+    if verdict is not None and verdict.status != OK:
+        out.append(_vault_line(verdict))
+    if paused is None:
+        out.append("the paused state could not be read")
+    if locked is None or cap is None or pending_exit is None:
+        out.append("the vault could not be read")
+    elif "burn_wei" not in v:
+        out.append("the past vault balance could not be read, so burn is unknown")
+    if report.get("log_windows_failed"):
+        out.append(f"{report['log_windows_failed']} log windows failed, so usage is undercounted")
+    for a in report.get("accounts", []):
         if a["budget_wei"] is None:
             out.append(f"{a['label']}: budget could not be read")
         elif a["budget_wei"] == 0:
@@ -111,15 +196,46 @@ def alerts(rep: dict, min_calls: int, min_vault_wei: int, alert_empty: bool = Tr
                 out.append(f"{a['label']}: no budget left")
         elif a["calls_left"] < min_calls:
             out.append(f"{a['label']}: {a['calls_left']} calls left, below {min_calls}")
-    return out
+    if status == OK and len(out) > 0:
+        status = WARN
+    return WatchResult(status, verdict, out, unreadable)
+
+
+def alerts(rep: dict, min_calls: int, min_vault_wei: Optional[int] = None,
+           alert_empty: bool = True, allow_empty=(),
+           gas_units: int = DEFAULT_GAS_UNITS) -> List[str]:
+    """Alert lines. Anything that could not be read is an alert: unknown is not healthy.
+
+    `min_vault_wei` is an extra floor on the locked balance. The main vault rule is the estimated
+    water level, not this floor.
+    """
+    return evaluate(rep, min_vault_wei=min_vault_wei, gas_units=gas_units, min_calls=min_calls,
+                    alert_empty=alert_empty, allow_empty=allow_empty).alerts
+
+
+def format_status(result: WatchResult) -> str:
+    """One line for the status, one for the estimated water level."""
+    v = result.vault
+    head = f"status: {result.status}"
+    if v is None:
+        return head + " (" + ", ".join(result.unreadable) + " could not be read)"
+    return (f"{head} ({v.reason})\n"
+            f"estimated water level: {_p(v.water_level_wei)} "
+            f"(gas-price cap x gas units; an estimate)")
 
 
 def format_report(rep: dict) -> str:
     v = rep["vault"]
     spb = rep["seconds_per_block"]
-    L = [f"sponsor {rep['sponsor']}  block {rep['block']}",
-         f"window {rep['window_blocks']} blocks" + (f" = {rep['window_seconds']} s ({spb:.2f} s/block)" if spb else " (block times unavailable)"),
-         f"vault: locked {_p(v['locked_wei'])}, gas-price cap {v['max_gas_price_wei']} wei, pending exit {_p(v['pending_exit_wei'])}, paused {v['paused']}"]
+    window = f"window {rep['window_blocks']} blocks"
+    window += (f" = {rep['window_seconds']} s ({spb:.2f} s/block)" if spb
+               else " (block times unavailable)")
+    L = [
+        f"sponsor {rep['sponsor']}  block {rep['block']}",
+        window,
+        f"vault: locked {_p(v['locked_wei'])}, gas-price cap {v['max_gas_price_wei']} wei, "
+        f"pending exit {_p(v['pending_exit_wei'])}, paused {v['paused']}",
+    ]
     if "burn_wei" in v:
         burn, rate = v["burn_wei"], v["burn_wei_per_hour"]
         sign = "-" if burn > 0 else "+" if burn < 0 else ""
@@ -129,15 +245,22 @@ def format_report(rep: dict) -> str:
         elif rate is not None:
             line += "; no net drain in the window"
         L.append(line)
-    L.append(f"quota reservations in the window: {rep['reservations_in_window']} ({_p(rep['reserved_wei_in_window'])} reserved)"
-             + (f"; {rep['log_windows_failed']} log windows failed" if rep["log_windows_failed"] else ""))
+    n_failed = rep["log_windows_failed"]
+    failed = f"; {n_failed} log windows failed" if n_failed else ""
+    L.append(f"quota reservations in the window: {rep['reservations_in_window']} "
+             f"({_p(rep['reserved_wei_in_window'])} reserved){failed}")
     for a in rep["accounts"]:
         if a["budget_wei"] == 0:
             L.append(f"  {a['label']} {a['address']}  no budget")
             continue
-        L.append(f"  {a['label']} {a['address']}  budget {_p(a['budget_wei'])} = {a['calls_left']} calls at gas {rep['gas_per_call']}; "
-                 f"{a['recent_reservations']} recent reservations; "
-                 + (f"budget empties in {_dur(a['hours_to_empty'])} at this rate" if a["hours_to_empty"] is not None else "no recent use, so no depletion estimate"))
+        if a["hours_to_empty"] is not None:
+            tail = f"budget empties in {_dur(a['hours_to_empty'])} at this rate"
+        else:
+            tail = "no recent use, so no depletion estimate"
+        L.append(f"  {a['label']} {a['address']}  budget {_p(a['budget_wei'])} = "
+                 f"{a['calls_left']} calls at gas {rep['gas_per_call']}; "
+                 f"{a['recent_reservations']} recent reservations; {tail}")
     for o in rep["other_accounts"]:
-        L.append(f"  other {o['address']}  {o['count']} reservations, {_p(o['reserved_wei'])} reserved")
+        L.append(f"  other {o['address']}  {o['count']} reservations, "
+                 f"{_p(o['reserved_wei'])} reserved")
     return "\n".join(L)

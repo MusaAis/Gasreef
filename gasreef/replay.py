@@ -1,20 +1,30 @@
 """Record the JSON-RPC traffic of an audit, then answer from the record alone.
 
-Both classes are transports for `Rpc(transport=...)`. The record holds methods, parameters and answers.
-It holds no RPC URL. Errors raised here derive from BaseException, because `Rpc.call` treats any
-Exception from a transport as a network error and would retry it instead of stopping.
+Both classes are transports for `Rpc(transport=...)`. The record holds methods, parameters and
+answers. It holds no RPC URL. Errors raised here derive from BaseException, because `Rpc.call`
+treats any Exception from a transport as a network error and would retry it instead of stopping.
 """
+
+import contextlib
 import json
 import pathlib
 import re
-from typing import Dict, List, Optional
+import socket
+from typing import Dict, Iterator, List, Optional
 
 from .rpc import _http
 
 FORMAT = 1
 RECORD_FILE = "rpc.json"
-READ_METHODS = {"eth_chainId", "eth_getBlockByNumber", "eth_getLogs", "eth_call", "eth_getTransactionByHash",
-                "eth_getTransactionReceipt", "eth_getBalance"}
+READ_METHODS = {
+    "eth_chainId",
+    "eth_getBlockByNumber",
+    "eth_getLogs",
+    "eth_call",
+    "eth_getTransactionByHash",
+    "eth_getTransactionReceipt",
+    "eth_getBalance",
+}
 MOVING_TAGS = {"latest", "pending", "safe", "finalized"}
 _URL = re.compile(r"(?i)\b(?:https?|wss?)://[^\s\"']+")
 
@@ -25,6 +35,26 @@ class ReplayError(BaseException):
 
 class ReplayMiss(ReplayError):
     """The record holds no answer for a request."""
+
+
+@contextlib.contextmanager
+def no_network() -> Iterator[None]:
+    """Make every connection attempt in this process fail, so a replay cannot reach a node."""
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("network access during replay")
+
+    saved = socket.socket.connect, socket.create_connection, socket.getaddrinfo
+    socket.socket.connect, socket.create_connection, socket.getaddrinfo = (refuse,) * 3  # type: ignore
+    try:
+        yield
+    finally:
+        socket.socket.connect, socket.create_connection, socket.getaddrinfo = saved  # type: ignore
+
+
+def has_url(text: str) -> bool:
+    """True when `text` holds a web address, such as an RPC endpoint."""
+    return _URL.search(text) is not None
 
 
 def _key(method: str, params: list) -> str:
@@ -50,7 +80,9 @@ def check_fixed(method: str, params: list):
     if method == "eth_getLogs" and not all("fromBlock" in f and "toBlock" in f for f in params):
         raise ReplayError("eth_getLogs without a fixed block span cannot be recorded")
     block_at = {"eth_call": 1, "eth_getBalance": 1, "eth_getBlockByNumber": 0}.get(method)
-    if block_at is not None and len(params) <= block_at:  # the node would default to the latest block
+    if (
+        block_at is not None and len(params) <= block_at
+    ):  # the node would default to the latest block
         raise ReplayError(f"{method} without a block number cannot be recorded")
 
 
@@ -60,7 +92,9 @@ class Recorder:
         self.entries: Dict[str, dict] = {}
 
     def _add(self, method: str, params: list, answer: dict):
-        entry = self.entries.setdefault(_key(method, params), {"method": method, "params": params, "answers": []})
+        entry = self.entries.setdefault(
+            _key(method, params), {"method": method, "params": params, "answers": []}
+        )
         entry["answers"].append(answer)
 
     def __call__(self, url, body, timeout):
@@ -85,7 +119,10 @@ class Recorder:
                 message = str(e.get("message") or "")
                 if url:
                     message = message.replace(url, "<url>")
-                return {"status": status, "error": {"code": e.get("code"), "message": _URL.sub("<url>", message)}}
+                return {
+                    "status": status,
+                    "error": {"code": e.get("code"), "message": _URL.sub("<url>", message)},
+                }
             return {"status": status, "result": data.get("result")}
         except (ValueError, AttributeError):
             return {"status": status, "raw": ""}
@@ -94,7 +131,11 @@ class Recorder:
         path = pathlib.Path(directory)
         path.mkdir(parents=True, exist_ok=True)
         out = path / RECORD_FILE
-        record = {"format": FORMAT, "request": request, "entries": [self.entries[k] for k in sorted(self.entries)]}
+        record = {
+            "format": FORMAT,
+            "request": request,
+            "entries": [self.entries[k] for k in sorted(self.entries)],
+        }
         out.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
         return out
 
@@ -109,7 +150,9 @@ class Replayer:
             if record["format"] != FORMAT:
                 raise ReplayError(f"unsupported record format {record['format']}")
             self.request: Optional[dict] = record["request"]
-            self.answers: Dict[str, List[dict]] = {_key(e["method"], e["params"]): list(e["answers"]) for e in record["entries"]}
+            self.answers: Dict[str, List[dict]] = {
+                _key(e["method"], e["params"]): list(e["answers"]) for e in record["entries"]
+            }
         except (OSError, ValueError, KeyError, TypeError) as e:
             raise ReplayError(f"cannot read the record {path}: {type(e).__name__}") from None
         self._used: Dict[str, int] = {}
@@ -123,7 +166,9 @@ class Replayer:
             raise ReplayMiss(f"the record has no answer for {method} {json.dumps(params)[:200]}")
         i = self._used.get(key, 0)
         self._used[key] = i + 1
-        a = answers[min(i, len(answers) - 1)]  # in recorded order; a repeated read gets the last answer
+        a = answers[
+            min(i, len(answers) - 1)
+        ]  # in recorded order; a repeated read gets the last answer
         if a.get("network_error"):
             raise ConnectionError("recorded network error")
         if "raw" in a:
