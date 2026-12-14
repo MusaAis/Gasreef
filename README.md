@@ -9,7 +9,7 @@ Guard and audit Pharos sponsored transactions: before the send, after it, and ag
 [![ci](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml/badge.svg)](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![network](https://img.shields.io/badge/network-Pharos%20Atlantic%20Testnet-18e0f0)](https://atlantic.pharosscan.xyz)
-[![tests](https://img.shields.io/badge/tests-236%20passing-brightgreen)](docs/build.md)
+[![tests](https://img.shields.io/badge/tests-374%20passing-brightgreen)](docs/build.md)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
 
@@ -61,7 +61,7 @@ More in [Architecture](docs/architecture.md).
 | Fact | Value |
 |---|---|
 | Version | 0.2.0 |
-| Tests | 236 |
+| Tests | 374 |
 | Python | >=3.10 |
 | rlp | >=4.0 |
 | eth-keys | >=0.5 |
@@ -100,7 +100,8 @@ Transaction hashes and the ledger are in [Proofs](docs/proofs.md).
 ## Security model
 
 - Commands run as a dry run by default. Sending needs `--yes` or `--broadcast`.
-- `send` refuses unless preflight predicts a sponsored success.
+- `send` refuses unless preflight predicts a sponsored success, unless you pass `--force`. `guarded_send` has no override.
+- A failed read or simulation is `UNKNOWN` and blocks the send.
 - `verify` stops at the first failed check, and `watch` alerts on any value it cannot read.
 - Keys are read from environment configuration and never printed or written to evidence files.
 - `make scan` checks tracked files for configured keys.

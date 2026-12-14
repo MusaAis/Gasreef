@@ -7,7 +7,9 @@ Gasreef reads Pharos Atlantic Testnet. It sends transactions only on an explicit
 | Threat | Control |
 |---|---|
 | A private key leaks through output or the repository | Keys are read from environment configuration. They are never printed or written to evidence files. `make scan` checks tracked files for configured keys and key-like assignments |
-| A transaction is broadcast by accident | Commands run as a dry run by default. Sending needs `--yes`, or `--broadcast` for `verify`. `send` refuses unless preflight predicts `SPONSORED_OK`. `--force` overrides |
+| A transaction is broadcast by accident | Commands run as a dry run by default. Sending needs `--yes`, or `--broadcast` for `verify`. `send` refuses unless preflight predicts `SPONSORED_OK`. `--force` overrides a predicted failure, never an `UNKNOWN` result. `guarded_send` has no override |
+| A failed read or simulation passes as a success | Each ends as `SUCCEEDED`, `EXEC_FAILED` or `UNKNOWN`. `UNKNOWN` blocks the send |
+| The sponsor vault is empty or exiting | Preflight refuses a blocked vault. The water level is an estimate |
 | A scenario spends a fixed budget by mistake | `verify` skips a scenario whose prediction does not fit its intent and stops at the first failed check. Preflight prints the reservation before any send |
 | Fees are attributed to the wrong party | Attribution uses the approval log, balances and sponsor budgets, not `receipt.payer`. With no approval log the class is `UNKNOWN` unless the sender's balance fell by the fee. See [Fee attribution](fee-attribution.md) |
 | A contract other than the sponsor emits an approval event | An approval log counts only when the sponsor address emitted it |

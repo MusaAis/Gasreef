@@ -6,6 +6,7 @@ Gasreef is a Python library and command line tool for Pharos native sponsored tr
 - [How it works](how-it-works.md): preflight, explain, verify, check-proof, gas advice and the pool monitor.
 - [Architecture](architecture.md): modules, data flow and trust boundaries.
 - [API](api.md): commands, functions, events and error reasons.
+- [Preflight checks](preflight-checks.md): the checklist, the vault rule and exit codes.
 - [SDK](sdk.md): keyless preflight, `size` and `guarded_send`.
 - [MCP server](mcp.md): the read-only tools for AI agents.
 - [Web page](web.md): what each view reads.

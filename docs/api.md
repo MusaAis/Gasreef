@@ -2,18 +2,18 @@
 
 ## Commands
 
-The global option `--rpc public|env` selects the public RPC or `GASREEF_RPC_URL`. An RPC error exits 1.
+The global option `--rpc public|env` selects the public RPC or `GASREEF_RPC_URL`. An RPC error exits 4 for `preflight`, `send` and `size`, and 1 for other commands.
 
 | Command | Options | Purpose | Exit codes |
 |---|---|---|---|
 | `doctor` | none | Chain ID, block, wallets, activation, faucet allowance | 0 |
 | `budget` | none | ChallengeSponsor policy, vault and account budgets | 0 |
-| `preflight` | `--key --from --sponsor --to --data --value --app-run --gas --max-fee --auto-gas --gas-margin --json` | Predict the outcome without sending | 0, 1 key missing, 2 bad address |
-| `size` | `--from --sponsor --to --data --value --app-run --gas --max-fee --gas-margin --json` | Size the gas limit and fee cap; sends nothing | 0, 2 no size recommended |
+| `preflight` | `--key --from --sponsor --to --data --value --app-run --gas --max-fee --auto-gas --gas-margin --payer-data --gas-units --json` | Predict the outcome and print the checklist | 0 success predicted, 2 failure predicted, 4 not determined |
+| `size` | `--from --sponsor --to --data --value --app-run --gas --max-fee --gas-margin --payer-data --gas-units --json` | Size the gas limit and fee cap; sends nothing | 0, 2 no size, 4 not determined |
 | `audit` | `--from-block --to-block --tx --blocks --sponsor --record --replay --json` | Reconcile the vault with the receipts | 0 all matched, 1 other result, 2 usage or replay miss |
 | `probe` | `--key --sponsor` | Ask `willPay` about request variants | 0, 1 key missing |
 | `explain HASH` | `--sponsor --json` | Explain who paid and what quota was charged | 0, 1 not found |
-| `send` | preflight options, `--yes --force` | Preflight, then send one transaction | 0, 1 key missing, 2 not sent, 3 no receipt yet |
+| `send` | preflight options, `--yes --force` | Preflight, then send one transaction | 0 success observed, 2 not a sponsored success, 3 no receipt yet, 4 not determined |
 | `verify` | `--broadcast --only --gas --max-fee --force --out --proof-md` | Run the boundary scenarios | 0 passed, 1 nothing run, 2 a check failed |
 | `check-proof` | `FILES --no-history --json` | Re-verify a recorded run | 0, 1 no file, 2 a check failed |
 | `gas` | `--margin --no-verify` | Measured gas and recommended limit | 0, 2 a receipt differs |

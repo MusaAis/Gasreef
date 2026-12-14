@@ -4,18 +4,7 @@
 
 ## Preflight
 
-`preflight` reads facts with read-only calls. Then `predict()` in `gasreef/decide.py` applies these checks in order. The first match decides.
-
-1. The sender account does not exist (`eth_getProof`, `isExist`): `REJECTED_PRE_INCLUSION`.
-2. `maxFeePerGas` is above the payer's registry gas-price cap (read for the ChallengeSponsor): `REJECTED_PRE_INCLUSION`.
-3. The sponsor's own preview declines: `REJECTED_BY_SPONSOR`. The ChallengeSponsor names the reason through `checkPayment`. Other sponsors answer through `willPay`.
-4. The remaining allowance is below the charge: `REJECTED_BY_SPONSOR`.
-5. The gas limit is below the node's gas estimate: `APP_REVERT_QUOTA_BURNED`.
-6. The gas limit is below the highest gas measured for the sponsor: `APP_REVERT_QUOTA_BURNED`.
-7. A simulation of the call (`eth_call`) reverts: `APP_REVERT_QUOTA_BURNED`.
-8. Otherwise: `SPONSORED_OK`.
-
-A preview that cannot be read returns `UNKNOWN`. Advice lines never change the outcome: the charge note and a gas limit far above the need.
+`preflight` reads facts with read-only calls and runs eleven checks. The first failing check decides. A read with no usable answer is `UNKNOWN` and blocks a send. See [Preflight checks](preflight-checks.md).
 
 ## Explain
 
