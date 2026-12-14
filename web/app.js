@@ -53,7 +53,7 @@ async function guarded(button, status, work) {
 }
 
 $("predict").onclick = () => guarded("predict", "check-status", async () => {
-  $("check-facts").replaceChildren();
+  $("check-result").hidden = true;
   const sender = $("address").value.trim(), n = $("n").value.trim();
   if (!/^0x[0-9a-fA-F]{40}$/.test(sender) || !/^\d+$/.test(n))
     throw new Error("Enter an address and a whole number.");
@@ -61,6 +61,9 @@ $("predict").onclick = () => guarded("predict", "check-status", async () => {
   list("check-facts", { "Predicted outcome": r.outcome, "Reason": r.reason,
     "Budget": phrs(r.budget), "Reservation": phrs(r.reservation) });
   $("check-status").textContent = "Live from the RPC";
+  $("verdict").textContent = VERDICTS[r.outcome] || "Outcome unknown";
+  $("check-result").dataset.who = r.outcome === "SPONSORED_OK" ? "sponsor" : "sender";
+  $("check-result").hidden = false;
 });
 
 function showPool(p, source) {
@@ -108,7 +111,7 @@ function recorded(s) {
 
 async function lookup(hash) {
   const mine = ++run;
-  $("result").hidden = true;
+  $("result").ariaBusy = "true";
   $("go").disabled = true;
   for (const b of $("samples").children) b.ariaPressed = String(b.dataset.hash === hash);
   $("status").textContent = "Reading the chain.";
@@ -118,12 +121,15 @@ async function lookup(hash) {
     const r = await explain(call, hash);
     if (mine !== run) return;
     show(r, hash, "Live from the RPC");
+    $("result").ariaBusy = "false";
     $("status").textContent = "";
     $("go").disabled = false;
   } catch (err) {
     if (mine !== run) return;
     $("go").disabled = false;
     $("status").textContent = `Live read failed: ${err.message}`;
+    $("result").hidden = true;
+    $("result").ariaBusy = "false";
     const s = proof?.scenarios.find(x => x.tx.hash === hash);
     if (s) recorded(s);
   }
@@ -135,7 +141,10 @@ $("hash").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
 fetch("./proof.json").then(r => r.json()).then(p => {
   proof = p;
   for (const s of p.scenarios) {
-    const pick = () => { $("hash").value = s.tx.hash; lookup(s.tx.hash);
+    const pick = async () => {
+      $("hash").value = s.tx.hash;
+      await lookup(s.tx.hash);
+      $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
     const b = Object.assign(document.createElement("button"),
       { textContent: NAMES[s.id] || s.id, onclick: pick });
@@ -145,16 +154,27 @@ fetch("./proof.json").then(r => r.json()).then(p => {
     const add = (tag, text) => li.appendChild(
       Object.assign(document.createElement(tag), { textContent: text }));
     li.dataset.who = payer(s.observed);
-    add("h3", s.title);
+    add("h3", NAMES[s.id] || s.id);
+    add("p", s.title);
+    add("code", s.observed);
     add("p", `Predicted ${s.predicted}`);
-    add("p", `Observed ${s.observed}`);
-    add("a", "Open in explorer").href = EXPLORER + s.tx.hash;
+    add("button", "See who paid").onclick = () => { location.hash = "#who"; pick(); };
+    add("a", "Explorer").href = EXPLORER + s.tx.hash;
     $("runs").append(li);
+  }
+  if (!$("hash").value && p.scenarios[0]) {
+    $("hash").value = p.scenarios[0].tx.hash;
+    lookup(p.scenarios[0].tx.hash);
   }
 }).catch(() => { $("status").textContent = "Recorded data did not load."; });
 
 const NAMES = { "c-spoof": "Identity spoof", "a-value": "Sends value", "a-gascap": "Over gas cap",
   "a-selector": "Wrong function", "a-revert": "App reverts", "b-control": "Approved call" };
+
+const VERDICTS = { SPONSORED_OK: "Yes, the sponsor pays",
+  APP_REVERT_QUOTA_BURNED: "Approved, but the call fails",
+  REJECTED_BY_SPONSOR: "No, the sponsor declines",
+  REJECTED_PRE_INCLUSION: "No, the node refuses it" };
 
 const views = [...document.querySelectorAll(".view")];
 let poolSeen = false;

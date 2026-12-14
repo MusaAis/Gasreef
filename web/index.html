@@ -12,16 +12,17 @@
 <body>
 <header>
   <a class="brand" href="#who"><img src="./logo.png" alt="">Gasreef</a>
-  <a class="gh" href="https://github.com/MusaAis/Gasreef">GitHub</a>
-</header>
-<nav aria-label="Views">
+  <nav aria-label="Views">
   <a href="#who">Who paid</a>
   <a href="#check">Check</a>
   <a href="#pool">Pool</a>
   <a href="#proof">Proof</a>
 </nav>
+  <a class="gh" href="https://github.com/MusaAis/Gasreef">GitHub</a>
+</header>
 <main>
 <section id="who" class="view">
+<div class="in">
   <h1>Who paid for this transaction?</h1>
   <p>Sponsored does not always mean free. Paste a hash from Pharos Atlantic Testnet.</p>
   <div class="ask">
@@ -31,6 +32,9 @@
   <p class="hint">Or try a recorded case</p>
   <div id="samples" class="chips"></div>
   <p id="status" role="status"></p>
+</div>
+<div class="out">
+  <p class="empty">Pick a case or paste a hash to see who paid.</p>
   <article id="result" class="card" hidden>
     <div class="split" aria-hidden="true"><span class="s">Sponsor</span><i></i><span class="u">Sender</span></div>
     <h2 id="headline"></h2>
@@ -42,8 +46,10 @@
   <details><summary>RPC setting</summary>
     <input id="rpc" aria-label="RPC URL" value="https://atlantic.dplabs-internal.com">
   </details>
+</div>
 </section>
 <section id="check" class="view">
+<div class="in">
   <h1>Will the sponsor pay?</h1>
   <p>Predicts a sponsored <code>run(n)</code> call. Nothing is sent. Gas limit 150000 at 1 gwei.</p>
   <div class="ask">
@@ -53,7 +59,11 @@
   </div>
   <div class="chips"><button id="sample-address">Use a sample address</button></div>
   <p id="check-status" role="status"></p>
-  <dl id="check-facts" class="card"></dl>
+</div>
+<div class="out">
+  <p class="empty">The prediction appears here.</p>
+  <article id="check-result" class="card" hidden><h2 id="verdict"></h2><dl id="check-facts"></dl></article>
+</div>
 </section>
 <section id="pool" class="view">
   <h1>Is the pool healthy?</h1>
