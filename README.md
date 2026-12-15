@@ -28,6 +28,7 @@ Gasreef is a Python library and command line tool for Pharos native sponsored tr
 | 4 of 4 declined requests were included in blocks with status `0x0`, and the sender paid gas | Atlantic Testnet, 6 transactions, 2026-12-14, version 0.3.2 |
 | The receipt `payer` field named the sponsor on all 4 declines, so it cannot show who paid | Same run |
 | Both approved calls reserved 4.38 times the receipt fee, and the reverted call reserved the same as the successful one | Same run |
+| 80 of 80 declined requests were included in blocks, and the senders paid gas | Atlantic Testnet, 20 runs, 120 transactions, 2026-12-15, commit `d5a12f8` |
 
 - A sponsor pays only for requests that match its rules. A declined request still lands in a block.
 - An approved call that reverts still spends the sponsor's reserved quota.
@@ -97,6 +98,8 @@ More in [Preflight checks](docs/preflight-checks.md), [SDK](docs/sdk.md), [MCP s
 | 2026-12-12 | Measured gas receipts re-read: all match | Public RPC | 7 receipts | commit `2c86ae8` |
 | 2026-12-13 | Vault audit of the recorded run: 6 of 6 blocks matched | Public RPC | 6 transactions | 0.2.0 |
 | 2026-12-15 | Vault audit of a 50,000-block range: 13 of 13 blocks matched, no unexplained vault change | Public RPC | 13 blocks | 0.3.4 |
+| 2026-12-15 | Six scenarios repeated 20 times: 120 of 120 predictions matched | Atlantic Testnet, ChallengeSponsor | 120 transactions | commit `d5a12f8` |
+| 2026-12-15 | Vault audit over 200,000 blocks: ChallengeSponsor 95 of 95 blocks matched | Public RPC | 95 blocks, 91 transactions | commit `d5a12f8` |
 
 Transaction hashes and the ledger are in [Proofs](docs/proofs.md).
 

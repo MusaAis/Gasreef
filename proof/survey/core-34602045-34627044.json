@@ -1,0 +1,74 @@
+{
+ "all_matched": false,
+ "blocks": [
+  {
+   "block": 34602638,
+   "declined": [],
+   "direct_reservations": [],
+   "owed_wei": 43015000000000,
+   "reasons": [
+    "the vault at block 34602637 could not be read",
+    "the vault at block 34602638 could not be read"
+   ],
+   "reserved_wei": 0,
+   "sponsored": [
+    {
+     "fee_wei": 43015000000000,
+     "from": "0x25abfc5767fd6985460e1e627da3afe282cfbe4d",
+     "hash": "0x7114102613a0c8f17d4e1f00950f5aac78b269e9132cb90b8c41f31bf876cf11",
+     "reserved_wei": 0,
+     "status": "0x1"
+    }
+   ],
+   "vault_change_wei": null,
+   "verdict": "UNKNOWN"
+  },
+  {
+   "block": 34616670,
+   "declined": [],
+   "direct_reservations": [],
+   "owed_wei": 73656000000000,
+   "reasons": [
+    "the vault at block 34616669 could not be read",
+    "the vault at block 34616670 could not be read"
+   ],
+   "reserved_wei": 0,
+   "sponsored": [
+    {
+     "fee_wei": 73656000000000,
+     "from": "0x25abfc5767fd6985460e1e627da3afe282cfbe4d",
+     "hash": "0xc52a3ab2db5c37afa9784f2f1c15afdc96b9f72834288938c0dd68454c95f782",
+     "reserved_wei": 0,
+     "status": "0x0"
+    }
+   ],
+   "vault_change_wei": null,
+   "verdict": "UNKNOWN"
+  }
+ ],
+ "chain_id": 688689,
+ "failed_log_spans": [],
+ "outside_audited_blocks_wei": null,
+ "problems": [],
+ "range": {
+  "from_block": 34602045,
+  "to_block": 34627044
+ },
+ "sponsor": "0x78e4f60a08118f57b63f063bac296cc38a4ada66",
+ "totals": {
+  "blocks": 2,
+  "blocks_summed": 0,
+  "direct_reserved_wei": 0,
+  "owed_wei": 0,
+  "reserved_to_owed": null,
+  "reserved_wei": 0,
+  "vault_change_wei": 0,
+  "verdicts": {
+   "MATCHED": 0,
+   "NOT_RECONCILABLE": 0,
+   "UNEXPLAINED": 0,
+   "UNKNOWN": 2
+  }
+ },
+ "unresolved_transactions": []
+}

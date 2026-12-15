@@ -13,6 +13,8 @@ All results are from Pharos Atlantic Testnet (chain ID 688689) unless a row says
 | 2026-12-12 | Automatic gas limit: sponsored, status 1 | Atlantic Testnet, ChallengeSponsor | 1 transaction | commit `2c86ae8` |
 | 2026-12-12 | Pool monitor read the vault and the logs, exit 0 | Public RPC | 1 run, 5,000-block window | commit `0b77bf8` |
 | 2026-12-15 | Vault audit of a 50,000-block range: 13 of 13 blocks matched | Public RPC | 13 blocks | 0.3.4 |
+| 2026-12-15 | Six boundary scenarios repeated 20 times: 120 of 120 predictions matched | Atlantic Testnet, ChallengeSponsor | 120 transactions | commit `d5a12f8` |
+| 2026-12-15 | Vault audit over 200,000 blocks: ChallengeSponsor 95 of 95 blocks matched | Public RPC | 95 blocks, 91 transactions | commit `d5a12f8` |
 
 ## Latest run
 
@@ -105,3 +107,34 @@ Source: `proof/audit-range/`. The audit read sponsor `0xfa219f1493d5ee63cebc2663
 | Exit code | 0 |
 
 Method in [Vault audit](audit.md).
+
+## Scale run
+
+Source: `proof/scale/`. The six boundary scenarios ran 20 times on 2026-12-15, from 12:58 to 17:24 UTC, with `make scale`. Each run was re-read from the chain with `check-proof` before the next run started. `make scale-summary` adds the saved runs up offline.
+
+| Measure | Value |
+|---|---|
+| Runs | 20 |
+| Transactions | 120, all with distinct hashes |
+| Senders | 3 |
+| Predictions matched | 120 of 120 |
+| Steps passed | 120 of 120 |
+| `REJECTED_INCLUDED` | 80 |
+| `APP_REVERT_QUOTA_BURNED` | 20 |
+| `SPONSORED_OK` | 20 |
+| Gas paid by the senders for the 80 declines | 0.002256400 PROS |
+| Quota reserved by the 40 approved calls | 0.006000000 PROS |
+
+## Survey
+
+Source: `proof/survey/`. `make survey` audited three sponsors over blocks 34502045 to 34702044, 200,000 blocks, in 25,000-block chunks on 2026-12-15.
+
+| Sponsor | Approval blocks | Sponsored transactions | Reverted after approval | Senders | Verdicts |
+|---|---|---|---|---|---|
+| `challenge` | 95 | 91 | 32 | 67 | `MATCHED` 95 |
+| `warmup` | 97 | 97 | 2 | 25 | `UNKNOWN` 97 |
+| `core` | 17 | 17 | 3 | 9 | `UNKNOWN` 17 |
+
+For the ChallengeSponsor, fees owed and vault change are both 0.003254181 PROS, and no vault change falls outside the audited blocks. Quota reserved is 0.079655860 PROS, 24.48 times the amount owed.
+
+The vault of the `warmup` and `core` sponsors could not be read at any audited block, so those blocks are `UNKNOWN`. Their transactions and senders are counted. The survey lists declines only in blocks that contain an approval, and it finds none. Method in [Vault audit](audit.md).

@@ -37,6 +37,8 @@ Gasreef reads Pharos Atlantic Testnet. It sends transactions only on an explicit
 | The public RPC limits request rate and log span | The client throttles and retries. Log scans run in 1,000-block spans. `--rpc env` selects another endpoint |
 | Past-block reads need an RPC that retains state | `check-proof` prints `SKIP` for those checks and still runs the receipt checks |
 | `watch` covers the ChallengeSponsor and extrapolates one window | `--window` sets the span. Alerts use thresholds, not forecasts |
+| The vault audit reads the `vaultStatus()` view of the sponsor | A block of a sponsor whose vault cannot be read is `UNKNOWN`, and the survey still counts its transactions |
+| A range audit lists declines only in blocks that contain an approval | `audit --blocks` audits chosen blocks, and `explain` classifies any single transaction |
 | The scenarios use one reference app and two call arguments | The covered arguments are listed in [Proofs](proofs.md) |
 | Atlantic Testnet only | `doctor` compares the chain ID with the expected value |
 | A prediction compares the sponsor's preview with the same sponsor's behavior | The call simulation and the node-rule checks are independent signals. The budget readings come from the contract's own state |

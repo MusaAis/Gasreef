@@ -1,0 +1,52 @@
+{
+ "all_matched": false,
+ "blocks": [
+  {
+   "block": 34537738,
+   "declined": [],
+   "direct_reservations": [],
+   "owed_wei": 71257000000000,
+   "reasons": [
+    "the vault at block 34537737 could not be read",
+    "the vault at block 34537738 could not be read"
+   ],
+   "reserved_wei": 100000000000000,
+   "sponsored": [
+    {
+     "fee_wei": 71257000000000,
+     "from": "0x9332c71d9a52458c790a488349f5a7b9784349f0",
+     "hash": "0x6023bd0a3b9b84b04cd152868a36a8761eef18bbba90a860ff9fb3896d853ccc",
+     "reserved_wei": 100000000000000,
+     "status": "0x1"
+    }
+   ],
+   "vault_change_wei": null,
+   "verdict": "UNKNOWN"
+  }
+ ],
+ "chain_id": 688689,
+ "failed_log_spans": [],
+ "outside_audited_blocks_wei": null,
+ "problems": [],
+ "range": {
+  "from_block": 34527045,
+  "to_block": 34552044
+ },
+ "sponsor": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+ "totals": {
+  "blocks": 1,
+  "blocks_summed": 0,
+  "direct_reserved_wei": 0,
+  "owed_wei": 0,
+  "reserved_to_owed": null,
+  "reserved_wei": 0,
+  "vault_change_wei": 0,
+  "verdicts": {
+   "MATCHED": 0,
+   "NOT_RECONCILABLE": 0,
+   "UNEXPLAINED": 0,
+   "UNKNOWN": 1
+  }
+ },
+ "unresolved_transactions": []
+}
