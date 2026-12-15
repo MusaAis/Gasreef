@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.5] - 2026-12-15
+
+### Added
+- `make survey` audits three sponsors over a long block range with no key and sends nothing. It reports transactions, senders and the vault arithmetic.
+- `make scale` repeats the six boundary scenarios and re-reads each round from the chain. `make scale-summary` adds the saved rounds up offline.
+
+### Fixed
+- Range audits find the approval logs of every sponsor kind, not only `QuotaReserved`.
+- The web page tries a failed live read up to two more times and names the cause of a failure.
+- The Check tab keeps the status label on one line, the Pool tab shows nine decimals, and the page glow is a plain gradient.
+
+### Changed
+- The README is restructured. It and the proof pages record the survey and the repeated runs of 2026-12-15.
+
 ## [0.3.4] - 2026-12-14
 
 ### Fixed

@@ -62,7 +62,7 @@ More in [How it works](docs/how-it-works.md).
 
 | Fact | Value |
 |---|---|
-| Version | 0.3.4 |
+| Version | 0.3.5 |
 | Tests | 517 |
 | Web tests | 98 |
 | Python | >=3.10 |

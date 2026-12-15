@@ -1,8 +1,8 @@
 # State
 
-Version: 0.3.4
-Released: 2026-12-14
-Tag: v0.3.4
+Version: 0.3.5
+Released: 2026-12-15
+Tag: v0.3.5
 Network: Pharos Atlantic Testnet (chain ID 688689)
 
 ## Shipped
@@ -10,7 +10,8 @@ Network: Pharos Atlantic Testnet (chain ID 688689)
 - Commands: `doctor`, `budget`, `preflight`, `probe`, `explain`, `send`, `verify`, `check-proof`, `gas`, `watch`, `scan`, `size`, `audit`.
 - Library: `guarded_send` and `size`. Server: `gasreef-mcp`. Web page: `web/`.
 - Sponsors: FaucetSponsor, TargetedSponsor and ChallengeSponsor, plus any `0x` sponsor address with ChallengeSponsor-style views.
-- Evidence: the recorded run, measured gas receipts and one automatic-gas transaction. See [Proofs](proofs.md).
+- Scripts: `survey.py` (read-only audit of every sponsor over a long range), `scale.sh` (repeated boundary runs) and `run_summary.py` (offline totals).
+- Evidence: the recorded runs, the survey, measured gas receipts and one automatic-gas transaction. See [Proofs](proofs.md).
 
 ## Next
 
