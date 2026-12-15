@@ -82,7 +82,7 @@ A record is one file, `rpc.json`, with every request and answer in order. It hol
 
 ## Wide survey
 
-`make survey` audits `warmup`, `core` and `challenge` over the last 200,000 blocks in chunks of 25,000. Pass `SURVEY="--sponsor core --blocks 500000"` to change it. Each chunk is saved in `proof/survey/`, and a saved chunk is skipped when the command runs again. `python3 scripts/survey.py --summary` adds up the saved chunks with no network. The totals list sponsored transactions, declines, distinct senders, the amount owed and the vault change.
+`make survey` audits `warmup`, `core` and `challenge` over the last 200,000 blocks in chunks of 25,000. Pass `SURVEY="--sponsor core --blocks 500000"` to change it. Each chunk is saved in `proof/survey/`, and a saved chunk is skipped when the command runs again. `python3 scripts/survey.py --summary` adds up the chunks of one run with no network. The totals list sponsored transactions, declines, distinct senders, the amount owed and the vault change.
 
 Range discovery reads the approval log of every sponsor kind: `QuotaReserved`, `Sponsored` and the targeted `Sponsored`.
 

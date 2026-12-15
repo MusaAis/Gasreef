@@ -3,7 +3,7 @@
 
 Sends nothing and needs no key. The range is cut into chunks. Each chunk's audit report is saved in
 the output folder, and a chunk that is already saved is skipped, so an interrupted run resumes.
-`--summary` adds up the saved chunks without touching the network.
+`--summary` adds up the chunks of one run, by default the newest, or of the range given by `--from-block` and `--to-block`. It needs no network.
 """
 
 import argparse
@@ -32,8 +32,12 @@ def summarize(reports: list) -> dict:
     sponsored, declined = [], []
     verdicts: dict = {}
     owed = change = reserved = 0
+    seen = set()
     for rep in reports:
         for row in rep["blocks"]:
+            if row["block"] in seen:  # one row per block, even when chunks overlap
+                continue
+            seen.add(row["block"])
             verdicts[row["verdict"]] = verdicts.get(row["verdict"], 0) + 1
             sponsored += row["sponsored"]
             declined += row["declined"]
@@ -58,15 +62,29 @@ def summarize(reports: list) -> dict:
     }
 
 
-def load(out: pathlib.Path, sponsor: str) -> list:
-    return [
-        json.loads(p.read_text()) for p in sorted(out.glob(f"{sponsor}-*.json"))
-    ]
+def load(out: pathlib.Path, sponsor: str, first: int, last: int) -> list:
+    """Saved chunks of one sponsor that lie inside first..last."""
+    reports = []
+    for p in sorted(out.glob(f"{sponsor}-*-*.json")):
+        lo, hi = (int(x) for x in p.stem.split("-")[1:3])
+        if first <= lo and hi <= last:
+            reports.append(json.loads(p.read_text()))
+    return reports
 
 
-def print_summary(out: pathlib.Path, names: list):
+def saved_range(out: pathlib.Path):
+    """The range of the newest run, from the file the run writes first."""
+    try:
+        meta = json.loads((out / "last-run.json").read_text())
+        return meta["first"], meta["last"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def print_summary(out: pathlib.Path, names: list, first: int, last: int):
+    print(f"range {first} to {last}")
     for name in names:
-        reports = load(out, name)
+        reports = load(out, name, first, last)
         if not reports:
             print(f"{name}: no saved chunks")
             continue
@@ -90,7 +108,11 @@ def run(args, transport=None) -> int:
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     if args.summary:
-        print_summary(out, names)
+        rng = (args.from_block, args.to_block) if args.from_block and args.to_block else saved_range(out)
+        if rng is None:
+            print("survey: pass --from-block and --to-block", file=sys.stderr)
+            return 2
+        print_summary(out, names, *rng)
         return 0
     rpc = Rpc(PUBLIC_RPC, max_rps=MAX_RPS, transport=transport)
     try:
@@ -100,6 +122,7 @@ def run(args, transport=None) -> int:
         return 2
     last = args.to_block or head
     first = last - args.blocks + 1
+    (out / "last-run.json").write_text(json.dumps({"first": first, "last": last}))
     print(f"range {first} to {last}, {args.chunk}-block chunks, read-only")
     for name in names:
         for lo, hi in chunks(first, last, args.chunk):
@@ -115,7 +138,7 @@ def run(args, transport=None) -> int:
                 f"{name} {lo}-{hi}: {t['blocks']} blocks, {t['verdicts']}, "
                 f"clean={rep['all_matched']}, {time.time() - t0:.0f} s"
             )
-    print_summary(out, names)
+    print_summary(out, names, first, last)
     return 0
 
 
@@ -123,10 +146,11 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--sponsor", choices=[*SPONSORS, "all"], default="all")
     p.add_argument("--blocks", type=int, default=200_000, help="length of the range")
-    p.add_argument("--to-block", type=int, help="last block (default: the head minus 10)")
+    p.add_argument("--to-block", type=int, help="last block of the range (default: the head minus 10)")
     p.add_argument("--chunk", type=int, default=25_000)
     p.add_argument("--out", default=str(ROOT / "proof" / "survey"))
     p.add_argument("--summary", action="store_true", help="add up saved chunks, no network")
+    p.add_argument("--from-block", type=int, help="with --summary: first block of the run to add up")
     args = p.parse_args(argv)
     if args.blocks < 1 or args.chunk < 1:
         p.error("--blocks and --chunk are 1 or more")

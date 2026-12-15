@@ -9,8 +9,12 @@ survey = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(survey)
 
 
-def row(verdict, sponsored=(), declined=(), owed=10, change=10):
+_BLOCK = iter(range(1, 10_000))
+
+
+def row(verdict, sponsored=(), declined=(), owed=10, change=10, block=None):
     return {
+        "block": next(_BLOCK) if block is None else block,
         "verdict": verdict, "sponsored": list(sponsored), "declined": list(declined),
         "owed_wei": owed, "reserved_wei": owed * 2, "vault_change_wei": change,
     }
@@ -42,11 +46,37 @@ def test_summary_adds_up_senders_declines_and_wei():
     assert s["outside_wei"] == 3 and s["chunks_not_clean"] == 1
 
 
-def test_a_saved_chunk_is_skipped_and_summary_needs_no_network(tmp_path, capsys):
-    (tmp_path / "challenge-1-10.json").write_text(json.dumps(report([row("MATCHED", [tx("0xa")])])))
-    args = survey.argparse.Namespace(sponsor="challenge", out=str(tmp_path), summary=True)
+def test_overlapping_chunks_count_each_block_once():
+    a = report([row("MATCHED", [tx("0xa")], block=5), row("MATCHED", [tx("0xb")], block=6)])
+    b = report([row("MATCHED", [tx("0xb")], block=6), row("MATCHED", [tx("0xc")], block=7)])
+    s = survey.summarize([a, b])
+    assert s["blocks"] == 3 and s["sponsored"] == 3 and s["senders"] == 3
+
+
+def _args(tmp_path, **kw):
+    base = dict(sponsor="challenge", out=str(tmp_path), summary=True, from_block=None, to_block=None)
+    return survey.argparse.Namespace(**{**base, **kw})
+
+
+def test_summary_reads_only_the_chunks_inside_the_range(tmp_path, capsys):
+    inside = report([row("MATCHED", [tx("0xa")])])
+    other = report([row("MATCHED", [tx("0xb")]), row("MATCHED", [tx("0xc")])])
+    (tmp_path / "challenge-11-20.json").write_text(json.dumps(inside))
+    (tmp_path / "challenge-5-14.json").write_text(json.dumps(other))
+    args = _args(tmp_path, from_block=11, to_block=20)
     assert survey.run(args) == 0
     assert "1 sponsored transactions" in capsys.readouterr().out
+
+
+def test_summary_without_a_range_or_a_saved_run_asks_for_one(tmp_path):
+    assert survey.run(_args(tmp_path)) == 2
+
+
+def test_summary_defaults_to_the_newest_run(tmp_path, capsys):
+    (tmp_path / "last-run.json").write_text(json.dumps({"first": 1, "last": 10}))
+    (tmp_path / "challenge-1-10.json").write_text(json.dumps(report([row("MATCHED", [tx("0xa")])])))
+    assert survey.run(_args(tmp_path)) == 0
+    assert "range 1 to 10" in capsys.readouterr().out
 
 
 def test_an_unreadable_head_ends_with_exit_2(tmp_path):
