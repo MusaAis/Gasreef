@@ -60,7 +60,7 @@ def _logs(
 def find_activity(
     rpc: Rpc, sponsor: str, start: int, end: int
 ) -> Tuple[Dict[int, Set[str]], List[List[int]], List[str]]:
-    """Blocks with the sponsor's QuotaReserved logs, the spans not read, and why they failed."""
+    """Blocks with an approval log of the sponsor, the spans not read, and why they failed."""
     found: Dict[int, Set[str]] = {}
     failed: List[List[int]] = []
     reasons: List[str] = []
@@ -70,7 +70,7 @@ def find_activity(
             "address": sponsor,
             "fromBlock": hex(lo),
             "toBlock": hex(hi),
-            "topics": [QUOTA_RESERVED_TOPIC],
+            "topics": [sorted(APPROVAL_TOPICS)],
         }
         try:
             logs = rpc.call("eth_getLogs", [flt])

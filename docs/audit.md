@@ -80,13 +80,18 @@ The totals cover the blocks that were read in full. They give fees owed, vault c
 
 A record is one file, `rpc.json`, with every request and answer in order. It holds no RPC URL. Recording refuses moving block tags and any method that is not a read. A replay answers only from the file, and a missing answer stops the command.
 
+## Wide survey
+
+`make survey` audits `warmup`, `core` and `challenge` over the last 200,000 blocks in chunks of 25,000. Pass `SURVEY="--sponsor core --blocks 500000"` to change it. Each chunk is saved in `proof/survey/`, and a saved chunk is skipped when the command runs again. `python3 scripts/survey.py --summary` adds up the saved chunks with no network. The totals list sponsored transactions, declines, distinct senders, the amount owed and the vault change.
+
+Range discovery reads the approval log of every sponsor kind: `QuotaReserved`, `Sponsored` and the targeted `Sponsored`.
+
 ## Limits
 
 | Limit | What bounds it |
 |---|---|
 | A write from an inner call that emits no log is not visible | It changes the vault figure, so the block is `UNEXPLAINED` unless the writes cancel exactly |
 | Range discovery misses a block that holds only declines | Pass `--tx` or `--blocks` |
-| Range discovery reads only `QuotaReserved` logs | Other sponsors are audited through `--tx` or `--blocks` |
 | A balance that moved for a second reason hides who paid a decline | The line says that the balance does not show the payer |
 | Past-block reads need an RPC that retains state | A failed read gives `UNKNOWN` |
 | The RPC endpoint is trusted for every answer | A replay repeats the arithmetic on recorded answers. It does not prove them |

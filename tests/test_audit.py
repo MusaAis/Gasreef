@@ -28,6 +28,13 @@ OTHER = "0x" + "77" * 20
 PRICE = 10**9
 
 
+def _topic_match(first, wanted):
+    """JSON-RPC: the first topic position is one value or a list of alternatives."""
+    if not wanted or wanted[0] is None:
+        return True
+    return first in wanted[0] if isinstance(wanted[0], list) else first == wanted[0]
+
+
 class AuditChain(FakeChain):
     """FakeChain with full blocks, filtered logs, extra writes and failing reads."""
 
@@ -95,7 +102,7 @@ class AuditChain(FakeChain):
             assert hi - lo < 1000
             return [l for l in self.logs if lo <= int(l["blockNumber"], 16) <= hi
                     and l["address"].lower() == f["address"].lower()
-                    and (not f.get("topics") or l["topics"][0] == f["topics"][0])]
+                    and _topic_match(l["topics"][0], f.get("topics"))]
         if method == "eth_call" and params[0]["data"][:10] == VAULT_STATUS:
             blk = int(params[1], 16)
             res = super().handle(method, params)
@@ -420,3 +427,10 @@ def test_record_script_reports_a_failed_record(tmp_path, chain, monkeypatch, cap
 def test_module_entry_point(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert audit_cli.main(["--replay", str(tmp_path)]) == 2
+
+
+def test_range_finds_the_approval_logs_of_every_sponsor_kind(chain):
+    topic = A.SPONSORED_TOPIC
+    chain.plain(1500, CHALLENGE_SPONSOR, logs=[(CHALLENGE_SPONSOR, topic, "0x" + W(1))])
+    rep = run_audit(chain, from_block=1001, to_block=2000)
+    assert [b["block"] for b in rep["blocks"]] == [1500]

@@ -39,6 +39,7 @@ Select the endpoint with `make watch RPC=env`. The default is `RPC=public`.
 | `make budget` | ChallengeSponsor policy and budgets | optional | no |
 | `make verify` | Predicts the six scenarios | yes | no |
 | `make verify-broadcast` | Sends the six scenarios | yes | yes |
+| `make survey` | Audits every sponsor over a long block range, read-only | no | no |
 | `make scan` | Secret scan | optional | no |
 | `make docs-check` | Docs check | no | no |
 
