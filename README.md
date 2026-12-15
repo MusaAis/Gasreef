@@ -96,6 +96,7 @@ More in [Preflight checks](docs/preflight-checks.md), [SDK](docs/sdk.md), [MCP s
 | 2026-12-12 | Automatic gas limit sponsored, status 1 | Atlantic Testnet | 1 transaction | commit `2c86ae8` |
 | 2026-12-12 | Measured gas receipts re-read: all match | Public RPC | 7 receipts | commit `2c86ae8` |
 | 2026-12-13 | Vault audit of the recorded run: 6 of 6 blocks matched | Public RPC | 6 transactions | 0.2.0 |
+| 2026-12-15 | Vault audit of a 50,000-block range: 13 of 13 blocks matched, no unexplained vault change | Public RPC | 13 blocks | 0.3.4 |
 
 Transaction hashes and the ledger are in [Proofs](docs/proofs.md).
 
@@ -115,7 +116,6 @@ Threat model, trust and scope in [Security](docs/security.md).
 
 - Pool monitor for the FaucetSponsor and the TargetedSponsor.
 - More gas samples across reference-app calls.
-- A recorded vault audit over a range of blocks.
 - The concurrent-request scenario from the challenge starter kit.
 - `--json` output for `verify` and `check-proof`.
 - Network profiles for other Pharos networks, including mainnet.

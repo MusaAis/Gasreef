@@ -12,6 +12,7 @@ All results are from Pharos Atlantic Testnet (chain ID 688689) unless a row says
 | 2026-12-12 | Measured gas receipts re-read: all match | Public RPC | 7 receipts | commit `2c86ae8` |
 | 2026-12-12 | Automatic gas limit: sponsored, status 1 | Atlantic Testnet, ChallengeSponsor | 1 transaction | commit `2c86ae8` |
 | 2026-12-12 | Pool monitor read the vault and the logs, exit 0 | Public RPC | 1 run, 5,000-block window | commit `0b77bf8` |
+| 2026-12-15 | Vault audit of a 50,000-block range: 13 of 13 blocks matched | Public RPC | 13 blocks | 0.3.4 |
 
 ## Latest run
 
@@ -89,3 +90,18 @@ make check-proof PROOF=proof/run-20261214T214457Z.json
 ```
 
 See [Outcomes](outcomes.md) and [Fee attribution](fee-attribution.md).
+
+## Range audit
+
+Source: `proof/audit-range/`. The audit read sponsor `0xfa219f1493d5ee63cebc266327e40f0a299d431b` from block 34610418 to block 34660417 on chain 688689.
+
+| Measure | Value |
+|---|---|
+| Blocks with sponsored transactions | 13 |
+| Verdicts | MATCHED 13, NOT_RECONCILABLE 0, UNEXPLAINED 0, UNKNOWN 0 |
+| Vault change and amount owed, summed | 0.000445260 PROS each |
+| Vault change outside the audited blocks | 0.000000000 PROS |
+| Quota reserved against amount owed | 0.009132900 PROS, a ratio of 20.51 |
+| Exit code | 0 |
+
+Method in [Vault audit](audit.md).
