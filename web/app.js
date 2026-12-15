@@ -25,7 +25,7 @@ async function call(method, params) {
 const phrs = w => {
   if (w === null) return "Unknown";
   const a = w < 0n ? -w : w;
-  const f = (a % 10n ** 18n).toString().padStart(18, "0").replace(/0+$/, "");
+  const f = (a % 10n ** 18n).toString().padStart(18, "0").slice(0, 9).replace(/0+$/, "");
   return `${w < 0n ? "-" : ""}${a / 10n ** 18n}${f && "." + f} PROS`;
 };
 
