@@ -15,73 +15,49 @@ Guard and audit Pharos sponsored transactions: before the send, after it, and ag
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
 
-## What the chain recorded
+Gasreef is a Python library and command line tool for Pharos native sponsored transactions (type `0x53`). It predicts who pays before a send, explains what the chain recorded, and re-verifies recorded runs from chain data.
 
-| Finding | Evidence |
-|---|---|
-| 4 of 4 declined requests were included in blocks, with status `0x0`, and the sender paid gas each time | Atlantic Testnet, 6 transactions, 2026-12-14, version 0.3.2 |
-| The receipt `payer` field named the sponsor on all 4 declines, so it does not show who paid | Same run |
-| Both approved calls reserved 4.38 times the receipt fee, and the reverted call reserved the same as the successful one | Same run |
-| The vault audit matched 6 of 6 blocks of the 2026-12-11 run | Public RPC, version 0.2.0 |
+**Web page:** [gasreef.vercel.app](https://gasreef.vercel.app/) shows who paid for a transaction, with no install and no key.
 
-Details and transaction hashes are in [Findings](docs/findings.md).
-
-Gasreef is a Python library and command line tool for Pharos native sponsored transactions (type `0x53`). It predicts the outcome of a request, explains what the chain recorded, and re-verifies recorded runs from chain data.
-
-**Web page:** [gasreef.vercel.app](https://gasreef.vercel.app/) shows who paid for a transaction. It needs no install and no key.
-
-**Demo:** `make demo` replays six boundary scenarios against an in-memory model of the sponsor. It needs no network and no wallet, and it is a model, not the live chain. The live record is in [Proofs](docs/proofs.md).
-
-## Try it in 60 seconds
-
-No key and no clone. It needs Python 3.10 or newer.
-
-| Do | See |
-|---|---|
-| `pip install gasreef` | The `gasreef` command |
-| `gasreef preflight --from 0xa948284A74a00613aa3cF1F33FEE3b359047f61C --sponsor challenge --app-run 1` | Who pays, and eleven checks. Nothing is sent |
-| `gasreef explain 0x2cdae2c635ab1704ecf8f6611794de078636cd7a661e905beeb73867df080fbb` | A recorded decline that the sender paid for |
-
-More in [Preflight checks](docs/preflight-checks.md).
+**Demo:** `make demo` replays six boundary scenarios against an in-memory model of the sponsor. It is a model, not the live chain.
 
 ## Why it matters
 
-- A sponsor pays only for requests that match its rules. A declined request still lands in a block, and the sender pays its own gas.
+| Finding | Evidence |
+|---|---|
+| 4 of 4 declined requests were included in blocks with status `0x0`, and the sender paid gas | Atlantic Testnet, 6 transactions, 2026-12-14, version 0.3.2 |
+| The receipt `payer` field named the sponsor on all 4 declines, so it cannot show who paid | Same run |
+| Both approved calls reserved 4.38 times the receipt fee, and the reverted call reserved the same as the successful one | Same run |
+
+- A sponsor pays only for requests that match its rules. A declined request still lands in a block.
 - An approved call that reverts still spends the sponsor's reserved quota.
-- The receipt's `payer` field names the sponsor even for declined requests, so it cannot say who paid.
 - Gasreef answers "who pays" before sending and proves the answer afterwards.
 
-More in [Fee attribution](docs/fee-attribution.md).
+Transaction hashes in [Findings](docs/findings.md). Method in [Fee attribution](docs/fee-attribution.md).
 
 ## How it works
 
 <p align="center"><img src="docs/assets/how-it-works.svg" alt="Gasreef flow from request to preflight, send, explain and verify" width="420"></p>
 
-- **Preflight** reads the sponsor's own preview, account state and a call simulation, then predicts an outcome class.
-- **Explain** classifies the receipt from the approval log, balances and sponsor budgets.
-- **Verify** sends boundary scenarios and checks that budgets obey their invariants.
-- **Check-proof** re-reads a recorded run from chain data.
-- **Size** finds a gas limit and fee cap that the sponsor approves.
-- **Guarded send** signs only after a sponsored success is predicted.
+- **Preflight** reads the sponsor's preview, account state and a call simulation, then predicts an outcome class.
+- **Guarded send** signs only after a sponsored success is predicted. **Size** finds a gas limit the sponsor approves.
+- **Explain** classifies a receipt from the approval log, balances and sponsor budgets.
+- **Verify** and **check-proof** send boundary scenarios and re-read recorded runs.
 - **Audit** compares the sponsor vault with the receipts, block by block.
-- **MCP server** gives AI agents read-only tools, with no key.
+- **Watch** tracks the vault level. The **MCP server** gives AI agents read-only tools, with no key.
 
 More in [How it works](docs/how-it-works.md).
 
-## How each technology is used
+## Technology
 
 | Technology | Use in Gasreef |
 |---|---|
-| Native sponsored transactions (type `0x53`) | Built, signed and verified locally; the hash and signer are recomputed from the fields |
+| Sponsored transactions (type `0x53`) | Built, signed and verified locally; hash and signer are recomputed |
 | ChallengeSponsor `checkPayment` | Names the reason a request is declined before it is sent |
-| ChallengeSponsor `remainingBudgetWei` | Gives per-account budget readings at any block, the basis of the invariants |
+| ChallengeSponsor `remainingBudgetWei` | Gives per-account budgets at any block, the basis of the invariants |
 | `QuotaReserved` and `Sponsored` logs | Mark an approval and its charge; a decline has none |
 | Registry and `vaultStatus` | Supply the gas-price cap and the vault level that `watch` tracks |
-| JSON-RPC (`eth_call`, `eth_getLogs`, `eth_getProof`, `eth_estimateGas`) | Read state at any block, scan logs, check account existence and estimate gas |
-
-More in [Architecture](docs/architecture.md).
-
-## Project facts
+| JSON-RPC | Reads state at any block, scans logs and estimates gas |
 
 | Fact | Value |
 |---|---|
@@ -93,23 +69,22 @@ More in [Architecture](docs/architecture.md).
 | eth-keys | >=0.5 |
 | pycryptodome | >=3.20 |
 
-Network: Pharos Atlantic Testnet, chain ID 688689. More in [Build](docs/build.md).
+Network: Pharos Atlantic Testnet, chain ID 688689. More in [Architecture](docs/architecture.md) and [Build](docs/build.md).
 
 ## Quick start
 
+No account and no key. Python 3.10 or newer.
+
 | Do | See |
 |---|---|
+| `pip install gasreef` | The `gasreef` command |
+| `gasreef explain 0x2cdae2c635ab1704ecf8f6611794de078636cd7a661e905beeb73867df080fbb` | A decline that the sender paid for |
 | `make install` | A `.venv` folder with the package |
-| `make try` | A keyless preflight and an explained transaction, read live |
+| `make try` | A keyless preflight with eleven checks, nothing sent |
 | `make test` | All tests pass |
-| `make demo` | Six scenarios, each ending in "checks all passed" (model run) |
 | `make check-proof` | A summary line with 0 FAIL, read from the public RPC |
-| `make gas` | One PASS line per measured receipt |
-| `make watch` | Vault level, burn rate and alerts |
 
-The steps above need no account. Accounts for `make verify` are described in [Deployment](docs/deployment.md).
-
-For any address, see [SDK](docs/sdk.md). For agents, see [MCP server](docs/mcp.md).
+More in [Preflight checks](docs/preflight-checks.md), [SDK](docs/sdk.md), [MCP server](docs/mcp.md) and [Deployment](docs/deployment.md).
 
 ## Verified results
 
@@ -147,7 +122,7 @@ Threat model, trust and scope in [Security](docs/security.md).
 
 Details in [Roadmap](docs/roadmap.md).
 
-## Disclosure, license and model
+## Prior code, license and model
 
 - Independent implementation: Gasreef is written in Python from scratch. It does not copy source code from the challenge starter kit. It uses the sponsor contracts' public interfaces and the published challenge rules.
 - Credits: the challenge publishes the sponsor and registry addresses. The `checkPayment` decision names come from the ChallengeSponsor contract source. One approval-log topic comes from the starter kit's topic list.
