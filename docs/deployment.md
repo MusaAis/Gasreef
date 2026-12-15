@@ -40,6 +40,9 @@ Select the endpoint with `make watch RPC=env`. The default is `RPC=public`.
 | `make verify` | Predicts the six scenarios | yes | no |
 | `make verify-broadcast` | Sends the six scenarios | yes | yes |
 | `make survey` | Audits every sponsor over a long block range, read-only | no | no |
+| `make scale` | Dry run of repeated rounds of the six scenarios | yes | no |
+| `make scale ROUNDS=2 BROADCAST=1` | Sends two rounds and re-reads each from the chain | yes | yes |
+| `make check-scale` | Re-verifies every saved round | no | no |
 | `make scan` | Secret scan | optional | no |
 | `make docs-check` | Docs check | no | no |
 
@@ -52,6 +55,7 @@ Select the endpoint with `make watch RPC=env`. The default is `RPC=public`.
 | Command | Transactions | Who pays |
 |---|---|---|
 | `make verify-broadcast` | Six: four declines, one approved revert, one control | The sender pays gas for each decline. The sponsor pays for the revert and the control and spends one reservation of A and one of B |
+| `make scale ROUNDS=N BROADCAST=1` | Six per round, stops at the first failed check | As for `make verify-broadcast`, N times. Each round reserves 0.00015 PROS for A and for B |
 | `gasreef send --yes` | One | Depends on the predicted outcome, printed before sending |
 
 Every send prints its prediction first. Challenge budgets are fixed, so run `make budget` before and after a broadcast.

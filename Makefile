@@ -3,7 +3,7 @@ BIN := $(VENV)/bin
 RPC ?= public
 PROOF ?= proof/run-20261211T174630Z.json
 
-.PHONY: web-test reproduce record-proof repro audit-replay try size audit-record install test demo check-proof gas watch budget verify verify-broadcast scan docs-check survey
+.PHONY: web-test reproduce record-proof repro audit-replay try size audit-record install test demo check-proof gas watch budget verify verify-broadcast scan docs-check survey scale check-scale
 
 install:
 	python3 -m venv $(VENV)
@@ -70,3 +70,9 @@ record-proof:
 
 survey:
 	$(BIN)/python scripts/survey.py $(SURVEY)
+
+scale:
+	sh scripts/scale.sh $(ROUNDS)
+
+check-scale:
+	$(BIN)/gasreef --rpc $(RPC) check-proof $$(ls proof/scale/run-*.json)
