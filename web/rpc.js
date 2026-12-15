@@ -1,10 +1,10 @@
 // Queued JSON-RPC client: one request at a time, at most two per second.
-// A timeout or a network failure is tried once more. The message names which of the two happened.
+// A timeout or a network failure is tried again, twice at most, with a growing wait. The message names which of the two happened.
 // A failure that is not a JSON-RPC error is marked `transport`, so it never reads as a revert.
 const transport = message => Object.assign(new Error(message), { transport: true });
 
 export function makeCall(url, { fetcher = (...a) => fetch(...a), gapMs = 500,
-  timeoutMs = 20000, retries = 1 } = {}) {
+  timeoutMs = 20000, retries = 2, backoffMs = 700 } = {}) {
   let queue = Promise.resolve();
 
   async function attempt(method, params) {
@@ -35,6 +35,7 @@ export function makeCall(url, { fetcher = (...a) => fetch(...a), gapMs = 500,
         break;
       } catch (e) {
         if (e.final || n >= retries) throw transport(`request failed (${e.message})`);
+        await new Promise(r => setTimeout(r, backoffMs * (n + 1)));
       }
     }
     if (body?.error)

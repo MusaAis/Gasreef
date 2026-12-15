@@ -63,7 +63,7 @@ More in [How it works](docs/how-it-works.md).
 |---|---|
 | Version | 0.3.4 |
 | Tests | 517 |
-| Web tests | 96 |
+| Web tests | 98 |
 | Python | >=3.10 |
 | rlp | >=4.0 |
 | eth-keys | >=0.5 |

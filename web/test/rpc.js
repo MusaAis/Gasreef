@@ -41,7 +41,7 @@ test("a hung request ends as a transport error that names the wait", async () =>
 
 test("one retry recovers from a single network failure", async () => {
   let n = 0;
-  const call = makeCall(() => "http://rpc.invalid", { gapMs: 0, fetcher: async (...a) => {
+  const call = makeCall(() => "http://rpc.invalid", { gapMs: 0, backoffMs: 1, fetcher: async (...a) => {
     if (n++ === 0) throw new Error("offline");
     return reply({ result: "ok" })(...a);
   } });
@@ -57,4 +57,21 @@ test("an HTTP error is not retried", async () => {
   } });
   await assert.rejects(call("m", []), e => e.transport && /HTTP 429/.test(e.message));
   assert.equal(n, 1);
+});
+
+test("two network failures in a row are still recovered", async () => {
+  let n = 0;
+  const call = makeCall(() => "http://rpc.invalid", { gapMs: 0, backoffMs: 1, fetcher: async (...a) => {
+    if (n++ < 2) throw new Error("Load failed");
+    return reply({ result: "ok" })(...a);
+  } });
+  assert.equal(await call("m", []), "ok");
+  assert.equal(n, 3);
+});
+
+test("a third failure is reported with its own message", async () => {
+  const call = makeCall(() => "http://rpc.invalid", { gapMs: 0, backoffMs: 1, fetcher: async () => {
+    throw new Error("Load failed");
+  } });
+  await assert.rejects(call("m", []), e => e.transport && /Load failed/.test(e.message));
 });
