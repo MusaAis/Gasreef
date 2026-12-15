@@ -43,6 +43,7 @@ Select the endpoint with `make watch RPC=env`. The default is `RPC=public`.
 | `make scale` | Dry run of repeated rounds of the six scenarios | yes | no |
 | `make scale ROUNDS=2 BROADCAST=1` | Sends two rounds and re-reads each from the chain | yes | yes |
 | `make check-scale` | Re-verifies every saved round | no | no |
+| `make scale-summary` | Adds up the saved rounds offline | no | no |
 | `make scan` | Secret scan | optional | no |
 | `make docs-check` | Docs check | no | no |
 
