@@ -1,0 +1,81 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "addresses": {
+     "challenge": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+     "core": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66",
+     "reference_app": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+     "registry": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+     "warmup": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+    },
+    "chain_id": 688689,
+    "check_ids": [
+     "chain",
+     "activated",
+     "nonce",
+     "fee-cap",
+     "vault",
+     "exit",
+     "sponsor-decision",
+     "quota",
+     "target-sim",
+     "sponsored-sim",
+     "gas-size"
+    ],
+    "check_statuses": [
+     "PASS",
+     "WARN",
+     "FAIL",
+     "UNKNOWN"
+    ],
+    "decisions": [
+     "Approved",
+     "Paused",
+     "WrongChain",
+     "SenderMismatch",
+     "NotSingleCall",
+     "WrongTarget",
+     "NonZeroValue",
+     "WrongSelector",
+     "GasLimitTooHigh",
+     "InsufficientBudget"
+    ],
+    "outcomes": [
+     "SPONSORED_OK",
+     "REJECTED_BY_SPONSOR",
+     "REJECTED_PRE_INCLUSION",
+     "REJECTED_INCLUDED",
+     "APP_REVERT_QUOTA_BURNED",
+     "NOT_SPONSORED",
+     "UNKNOWN"
+    ],
+    "selectors": {
+     "allowance_of": "0xbfd2385e",
+     "allowed_selector": "0xe0615b01",
+     "allowed_target": "0x73a8c682",
+     "app_run": "0xa444f5e9",
+     "check_payment": "0xba6e0dc6",
+     "granted": "0x85aa6e09",
+     "locked_balance_of": "0x59355736",
+     "max_gas_limit": "0xac42f2d4",
+     "max_gas_price_of": "0xf96f3820",
+     "paused": "0x5c975abb",
+     "remaining_budget": "0x41c354d9",
+     "vault_status": "0x24a8166e",
+     "will_pay": "0x1e0cf379",
+     "withdrawal_of": "0x14bf9d2b"
+    },
+    "topics": {
+     "quota_reserved": "0x4efe7c07b1c032b2c32c584cfba83ea44201aebdfc312825258a9961cceba599",
+     "sponsored": "0x7aeb3a6fc5527c1e9210b99d13a68b8456610b8d2d24aa64cf8ae060a911f372",
+     "targeted_sponsored": "0xb0cea34ae7776e233b4853d167b84e1b3c2cf280c406f3686b704fe85a9cf47b"
+    }
+   },
+   "input": {},
+   "name": "constants"
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}

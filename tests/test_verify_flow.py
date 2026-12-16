@@ -50,6 +50,25 @@ def test_verify_dry_run_sends_nothing(world, capsys):
     assert "dry run only" in out and "c-spoof" in out and not chain.txs
 
 
+def test_sizing_evidence_set_is_a_dry_run(world, capsys):
+    chain, _, _ = world
+    assert cli.main(["verify", "--set", "sizing"]) == 0
+    out = capsys.readouterr().out
+    assert "sizing-default: predicted SPONSORED_OK" in out
+    assert "sizing-sized: predicted SPONSORED_OK" in out
+    assert "dry run only" in out and not chain.txs
+
+
+def test_extended_evidence_set_records_each_prediction_before_sends(world, capsys):
+    chain, _, _ = world
+    assert cli.main(["verify", "--set", "extended"]) == 0
+    out = capsys.readouterr().out
+    assert "extended-run-2: predicted SPONSORED_OK" in out
+    assert "extended-low-gas: predicted APP_REVERT_QUOTA_BURNED" in out
+    assert "extended-fee-cap: predicted REJECTED_PRE_INCLUSION" in out
+    assert "dry run only" in out and not chain.txs
+
+
 def test_verify_broadcast_end_to_end(world, capsys):
     chain, addr, tmp = world
     code = cli.main(

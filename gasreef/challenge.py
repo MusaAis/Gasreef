@@ -58,14 +58,14 @@ def remaining_budget(rpc: Rpc, sponsor: str, account: str, block="latest") -> Op
     return words[0] if words else None
 
 
-def policy_config(rpc: Rpc, sponsor: str) -> Dict:
+def policy_config(rpc: Rpc, sponsor: str, block="latest") -> Dict:
     def w(sel):
-        words = parse_words(_call(rpc, sponsor, sel))
+        words = parse_words(_call(rpc, sponsor, sel, block))
         return words[0] if words else None
 
-    vault = parse_words(_call(rpc, sponsor, VAULT_STATUS))
+    vault = parse_words(_call(rpc, sponsor, VAULT_STATUS, block))
     target = w(ALLOWED_TARGET)
-    sel = _call(rpc, sponsor, ALLOWED_SELECTOR)
+    sel = _call(rpc, sponsor, ALLOWED_SELECTOR, block)
     paused = w(PAUSED)
     return {
         "paused": None if paused is None else bool(paused),
@@ -124,11 +124,13 @@ class VaultRead:
     source: str  # "sponsor" (vaultStatus) or "registry"
 
 
-def _registry_word(rpc: Rpc, selector_hex: str, sponsor: str) -> Tuple[Optional[int], str]:
+def _registry_word(
+    rpc: Rpc, selector_hex: str, sponsor: str, block="latest"
+) -> Tuple[Optional[int], str]:
     try:
         words = parse_words(
             rpc.call(
-                "eth_call", [{"to": REGISTRY, "data": selector_hex + addr_word(sponsor)}, "latest"]
+                "eth_call", [{"to": REGISTRY, "data": selector_hex + addr_word(sponsor)}, block]
             )
         )
     except RpcError as e:
@@ -139,7 +141,7 @@ def _registry_word(rpc: Rpc, selector_hex: str, sponsor: str) -> Tuple[Optional[
 
 
 def read_vault(
-    rpc: Rpc, sponsor: str, cfg: Optional[Dict] = None
+    rpc: Rpc, sponsor: str, cfg: Optional[Dict] = None, block="latest"
 ) -> Tuple[Optional[VaultRead], str]:
     """Read locked balance, gas-price cap, exit amount and (where it exists) the pause flag.
 
@@ -167,7 +169,7 @@ def read_vault(
         )
     values = []
     for sel in (LOCKED_BALANCE_OF, MAX_GAS_PRICE_OF, WITHDRAWAL_OF):
-        value, why = _registry_word(rpc, sel, sponsor)
+        value, why = _registry_word(rpc, sel, sponsor, block)
         if value is None:
             return None, why
         values.append(value)
