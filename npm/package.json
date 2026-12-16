@@ -1,0 +1,34 @@
+{
+  "name": "gasreef",
+  "version": "0.4.0",
+  "description": "Read-only tools for predicting and auditing sponsored transactions on Pharos Atlantic",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./cli": "./src/cli.js"
+  },
+  "bin": {
+    "gasreef": "./bin/gasreef.mjs",
+    "gasreef-mcp": "./bin/gasreef-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "fixtures/shared/constants.json",
+    "fixtures/shared/mcp_tools.json",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js test/monitor/*.test.js",
+    "parity": "node --test test/core-parity.test.js test/commands-parity.test.js test/preflight.test.js test/evidence.test.js test/mcp.test.js"
+  },
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "@noble/curves": "1.9.7"
+  }
+}
