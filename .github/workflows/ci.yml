@@ -26,3 +26,40 @@ jobs:
       - run: make docs-check
       - run: make demo
       - run: make scan
+  npm:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Vendor copies match web
+        run: node scripts/sync_web.mjs --check
+      - name: Lock file matches package.json
+        run: npm ci --dry-run --ignore-scripts
+        working-directory: npm
+      - name: Install
+        run: npm ci
+        working-directory: npm
+      - name: npm tests
+        run: npm test
+        working-directory: npm
+  node:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 22]
+    defaults:
+      run:
+        working-directory: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci
+      - run: npm test
+      - run: npm run parity
