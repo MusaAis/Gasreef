@@ -13,7 +13,7 @@ All results are from Pharos Atlantic Testnet (chain ID 688689) unless a row says
 | 2026-12-12 | Automatic gas limit: sponsored, status 1 | Atlantic Testnet, ChallengeSponsor | 1 transaction | commit `2c86ae8` |
 | 2026-12-12 | Pool monitor read the vault and the logs, exit 0 | Public RPC | 1 run, 5,000-block window | commit `0b77bf8` |
 | 2026-12-15 | Vault audit of a 50,000-block range: 13 of 13 blocks matched | Public RPC | 13 blocks | 0.3.4 |
-| 2026-12-15 | Six boundary scenarios repeated 20 times: 120 of 120 predictions matched | Atlantic Testnet, ChallengeSponsor | 120 transactions | commit `d5a12f8` |
+| 2026-12-15 | Six boundary scenarios, 20 rounds, 3 accounts: predictions matched in 120 of 120 transactions | Atlantic Testnet, ChallengeSponsor | 120 transactions | commit `d5a12f8` |
 | 2026-12-15 | Vault audit over 200,000 blocks: ChallengeSponsor 95 of 95 blocks matched | Public RPC | 95 blocks, 91 transactions | commit `d5a12f8` |
 
 ## Latest run

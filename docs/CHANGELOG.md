@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.0] - 2026-12-16
+
+### Added
+- A Node package in `npm/` with the read-only commands, an API and an MCP server.
+- `watch` reads the FaucetSponsor and the TargetedSponsor, and can pin every read to one block.
+- `scripts/record_watch.py` records a monitor run for replay.
+
+### Changed
+- The README states the sample size of the reservation and repeatability results.
+
 ## [0.3.5] - 2026-12-15
 
 ### Added

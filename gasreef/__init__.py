@@ -1,6 +1,6 @@
 """Gasreef: preflight, explain and verify Pharos native sponsored transactions."""
 
-__version__ = "0.3.5"
+__version__ = "0.4.0"
 
 from .abi import Call, PaymentContext  # noqa: E402
 from .decide import Facts, Outcome, Verdict, classify, matches, predict  # noqa: E402
