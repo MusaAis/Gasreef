@@ -3,16 +3,21 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - run: make install
+      - name: Lock files
+        run: make lock-check
       - name: Lint
-        run: .venv/bin/ruff check gasreef
+        run: .venv/bin/ruff check .
       - name: Types
         run: .venv/bin/mypy
       - run: make test
