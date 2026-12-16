@@ -15,8 +15,12 @@ _BLOCK = iter(range(1, 10_000))
 def row(verdict, sponsored=(), declined=(), owed=10, change=10, block=None):
     return {
         "block": next(_BLOCK) if block is None else block,
-        "verdict": verdict, "sponsored": list(sponsored), "declined": list(declined),
-        "owed_wei": owed, "reserved_wei": owed * 2, "vault_change_wei": change,
+        "verdict": verdict,
+        "sponsored": list(sponsored),
+        "declined": list(declined),
+        "owed_wei": owed,
+        "reserved_wei": owed * 2,
+        "vault_change_wei": change,
     }
 
 
@@ -35,8 +39,11 @@ def test_chunks_cover_the_range_without_overlap():
 
 def test_summary_adds_up_senders_declines_and_wei():
     a = report([row("MATCHED", [tx("0xa"), tx("0xb", "0x0")]), row("UNKNOWN", [tx("0xc")])])
-    b = report([row("MATCHED", [tx("0xa")], [{"from": "0xd", "sender_paid": True}])],
-               outside=3, clean=False)
+    b = report(
+        [row("MATCHED", [tx("0xa")], [{"from": "0xd", "sender_paid": True}])],
+        outside=3,
+        clean=False,
+    )
     s = survey.summarize([a, b])
     assert s["blocks"] == 3 and s["verdicts"] == {"MATCHED": 2, "UNKNOWN": 1}
     assert s["sponsored"] == 4 and s["reverted_after_approval"] == 1
@@ -54,7 +61,9 @@ def test_overlapping_chunks_count_each_block_once():
 
 
 def _args(tmp_path, **kw):
-    base = dict(sponsor="challenge", out=str(tmp_path), summary=True, from_block=None, to_block=None)
+    base = dict(
+        sponsor="challenge", out=str(tmp_path), summary=True, from_block=None, to_block=None
+    )
     return survey.argparse.Namespace(**{**base, **kw})
 
 

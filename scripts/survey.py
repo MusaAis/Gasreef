@@ -3,7 +3,8 @@
 
 Sends nothing and needs no key. The range is cut into chunks. Each chunk's audit report is saved in
 the output folder, and a chunk that is already saved is skipped, so an interrupted run resumes.
-`--summary` adds up the chunks of one run, by default the newest, or of the range given by `--from-block` and `--to-block`. It needs no network.
+`--summary` adds up the chunks of one run, by default the newest, or of the range given by
+`--from-block` and `--to-block`. It needs no network.
 """
 
 import argparse
@@ -108,7 +109,11 @@ def run(args, transport=None) -> int:
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     if args.summary:
-        rng = (args.from_block, args.to_block) if args.from_block and args.to_block else saved_range(out)
+        rng = (
+            (args.from_block, args.to_block)
+            if args.from_block and args.to_block
+            else saved_range(out)
+        )
         if rng is None:
             print("survey: pass --from-block and --to-block", file=sys.stderr)
             return 2
@@ -146,11 +151,15 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--sponsor", choices=[*SPONSORS, "all"], default="all")
     p.add_argument("--blocks", type=int, default=200_000, help="length of the range")
-    p.add_argument("--to-block", type=int, help="last block of the range (default: the head minus 10)")
+    p.add_argument(
+        "--to-block", type=int, help="last block of the range (default: the head minus 10)"
+    )
     p.add_argument("--chunk", type=int, default=25_000)
     p.add_argument("--out", default=str(ROOT / "proof" / "survey"))
     p.add_argument("--summary", action="store_true", help="add up saved chunks, no network")
-    p.add_argument("--from-block", type=int, help="with --summary: first block of the run to add up")
+    p.add_argument(
+        "--from-block", type=int, help="with --summary: first block of the run to add up"
+    )
     args = p.parse_args(argv)
     if args.blocks < 1 or args.chunk < 1:
         p.error("--blocks and --chunk are 1 or more")

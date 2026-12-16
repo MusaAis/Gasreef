@@ -1,4 +1,4 @@
-"""Shared vectors for the simulation classifier and the vault rule. The web page runs the same cases."""
+"""Shared vectors for the simulation classifier and the vault rule, also run by the web page."""
 
 from decimal import Decimal
 

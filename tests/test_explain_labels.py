@@ -1,4 +1,5 @@
 """explain labels every conclusion VERIFIED, INFERRED or UNOBSERVABLE."""
+
 import io
 import json
 import pathlib
@@ -27,8 +28,11 @@ def h(n):
 
 
 def quota_log(sponsor=CHALLENGE_SPONSOR, charged=150_000 * GWEI, remaining=10**15):
-    return {"address": sponsor, "topics": [QUOTA_RESERVED_TOPIC, "0x" + "00" * 12 + SENDER[2:],
-                                           "0x" + W(4)], "data": "0x" + W(charged) + W(remaining)}
+    return {
+        "address": sponsor,
+        "topics": [QUOTA_RESERVED_TOPIC, "0x" + "00" * 12 + SENDER[2:], "0x" + W(4)],
+        "data": "0x" + W(charged) + W(remaining),
+    }
 
 
 class TxChain:
@@ -40,15 +44,43 @@ class TxChain:
         self.balance_fail = set()
         self.methods = []
 
-    def add(self, n, *, sender=SENDER, to=APP, value=0, status="0x1", logs=(), block=100,
-            gas_used=30_000, price=GWEI, payer=UNKNOWN_SPONSOR, kind="0x53", before=10**18,
-            after=None, others=()):
+    def add(
+        self,
+        n,
+        *,
+        sender=SENDER,
+        to=APP,
+        value=0,
+        status="0x1",
+        logs=(),
+        block=100,
+        gas_used=30_000,
+        price=GWEI,
+        payer=UNKNOWN_SPONSOR,
+        kind="0x53",
+        before=10**18,
+        after=None,
+        others=(),
+    ):
         tx_hash = h(n)
-        self.txs[tx_hash] = {"hash": tx_hash, "type": kind, "from": sender, "to": to,
-                             "value": hex(value), "gas": hex(150_000), "maxFeePerGas": hex(GWEI)}
-        self.receipts[tx_hash] = {"status": status, "type": kind, "payer": payer,
-                                  "blockNumber": hex(block), "gasUsed": hex(gas_used),
-                                  "effectiveGasPrice": hex(price), "logs": list(logs)}
+        self.txs[tx_hash] = {
+            "hash": tx_hash,
+            "type": kind,
+            "from": sender,
+            "to": to,
+            "value": hex(value),
+            "gas": hex(150_000),
+            "maxFeePerGas": hex(GWEI),
+        }
+        self.receipts[tx_hash] = {
+            "status": status,
+            "type": kind,
+            "payer": payer,
+            "blockNumber": hex(block),
+            "gasUsed": hex(gas_used),
+            "effectiveGasPrice": hex(price),
+            "logs": list(logs),
+        }
         self.balances[(sender.lower(), block - 1)] = before
         self.balances[(sender.lower(), block)] = before if after is None else after
         self.blocks[block] = [self.txs[tx_hash], *others]
@@ -89,7 +121,8 @@ def chain():
     return TxChain()
 
 
-# ---- VERIFIED --------------------------------------------------------------------------------------
+# ---- VERIFIED -----------------------------------------------------------------------------------
+
 
 def test_an_approval_log_makes_the_conclusions_verified(chain):
     tx = chain.add(1, logs=[quota_log()], payer=CHALLENGE_SPONSOR)
@@ -121,8 +154,9 @@ def test_an_ordinary_transaction_is_verified_as_sender_paid(chain):
 
 def test_a_decline_shows_the_sender_paid_from_the_balance(chain):
     fee = 29_120 * GWEI
-    tx = chain.add(4, status="0x0", gas_used=29_120, before=10**18, after=10**18 - fee,
-                   payer=CHALLENGE_SPONSOR)
+    tx = chain.add(
+        4, status="0x0", gas_used=29_120, before=10**18, after=10**18 - fee, payer=CHALLENGE_SPONSOR
+    )
     out = explain(chain.rpc(), tx, CHALLENGE_SPONSOR)
     assert out["verdict"].outcome == Outcome.REJECTED_INCLUDED and out["sender_delta_wei"] == -fee
     ev = by_fact(out)
@@ -140,7 +174,8 @@ def test_a_decline_by_an_unknown_sponsor_cannot_show_the_quota(chain):
     assert ev["quota_charge"]["label"] == UNOBSERVABLE
 
 
-# ---- INFERRED ---------------------------------------------------------------------------------------
+# ---- INFERRED -----------------------------------------------------------------------------------
+
 
 def test_a_successful_call_with_no_log_and_an_unchanged_balance_is_inferred(chain):
     tx = chain.add(6)
@@ -169,7 +204,8 @@ def test_a_rising_balance_is_not_a_fee_paid_by_the_sender(chain):
     assert explain(chain.rpc(), tx)["verdict"].outcome == Outcome.SPONSORED_OK
 
 
-# ---- stays UNKNOWN ----------------------------------------------------------------------------------
+# ---- stays UNKNOWN ------------------------------------------------------------------------------
+
 
 def test_another_transaction_from_the_sender_in_the_block_keeps_it_unknown(chain):
     tx = chain.add(10, others=[{"hash": h(99), "from": SENDER, "to": OTHER}])
@@ -180,7 +216,9 @@ def test_another_transaction_from_the_sender_in_the_block_keeps_it_unknown(chain
 
 
 def test_a_transfer_to_the_sender_in_the_block_keeps_it_unknown(chain):
-    tx = chain.add(11, others=[{"hash": h(98), "from": OTHER, "to": SENDER.upper().replace("X", "x")}])
+    tx = chain.add(
+        11, others=[{"hash": h(98), "from": OTHER, "to": SENDER.upper().replace("X", "x")}]
+    )
     assert explain(chain.rpc(), tx)["verdict"].outcome == Outcome.UNKNOWN
 
 
@@ -235,16 +273,23 @@ def test_no_receipt_is_unobservable_so_far(chain):
     assert explain(chain.rpc(), h(404))["error"] == "transaction not found"
 
 
-# ---- UNOBSERVABLE -----------------------------------------------------------------------------------
+# ---- UNOBSERVABLE -------------------------------------------------------------------------------
+
 
 def test_a_targeted_sponsor_log_carries_no_quota_amount(chain):
-    log = {"address": CORE_SPONSOR, "topics": [TARGETED_SPONSORED_TOPIC, "0x" + "00" * 12 + SENDER[2:]],
-           "data": "0x"}
+    log = {
+        "address": CORE_SPONSOR,
+        "topics": [TARGETED_SPONSORED_TOPIC, "0x" + "00" * 12 + SENDER[2:]],
+        "data": "0x",
+    }
     tx = chain.add(19, logs=[log], payer=CORE_SPONSOR)
     out = explain(chain.rpc(), tx, CORE_SPONSOR)
     ev = by_fact(out)
     assert ev["payer"]["label"] == VERIFIED
-    assert ev["quota_charge"]["label"] == UNOBSERVABLE and ev["quota_charge"]["conclusion"] == "unknown"
+    assert (
+        ev["quota_charge"]["label"] == UNOBSERVABLE
+        and ev["quota_charge"]["conclusion"] == "unknown"
+    )
 
 
 def test_a_sponsor_without_a_log_hides_its_quota_charge(chain):
@@ -252,11 +297,16 @@ def test_a_sponsor_without_a_log_hides_its_quota_charge(chain):
     assert ev["quota_charge"]["label"] == UNOBSERVABLE
 
 
-# ---- the evidence field and its text ---------------------------------------------------------------
+# ---- the evidence field and its text ------------------------------------------------------------
+
 
 def test_every_result_labels_every_conclusion(chain):
-    hashes = [chain.add(30, logs=[quota_log()], payer=CHALLENGE_SPONSOR), chain.add(31),
-              chain.add(32, status="0x0"), chain.add(33, kind="0x2")]
+    hashes = [
+        chain.add(30, logs=[quota_log()], payer=CHALLENGE_SPONSOR),
+        chain.add(31),
+        chain.add(32, status="0x0"),
+        chain.add(33, kind="0x2"),
+    ]
     for tx in hashes:
         out = explain(chain.rpc(), tx)
         assert out["evidence"] and all(e["label"] in LABELS for e in out["evidence"])
@@ -272,23 +322,36 @@ def test_the_text_shows_the_label_and_keeps_the_old_lines(chain):
     assert "VERIFIED      payer: sponsor" in text
     inferred = format_explanation(explain(chain.rpc(), chain.add(41)))
     assert "INFERRED      payer: sponsor" in inferred and "UNOBSERVABLE  quota_charge" in inferred
-    assert format_explanation({"hash": "0x1", "error": "transaction not found"}) \
+    assert (
+        format_explanation({"hash": "0x1", "error": "transaction not found"})
         == "transaction not found"
+    )
 
 
 def test_the_mcp_explain_tool_returns_the_evidence(chain):
     tx = chain.add(42)
     out = io.StringIO()
-    line = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                       "params": {"name": "explain", "arguments": {"hash": tx}}})
+    line = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": "explain", "arguments": {"hash": tx}},
+        }
+    )
     mcp_server.serve([line], out, chain.rpc())
     body = json.loads(json.loads(out.getvalue())["result"]["content"][0]["text"])
     assert body["verdict"]["outcome"] == "SPONSORED_OK"
-    assert body["evidence"][1] == {"fact": "payer", "conclusion": "sponsor", "label": "INFERRED",
-                                   "basis": body["evidence"][1]["basis"]}
+    assert body["evidence"][1] == {
+        "fact": "payer",
+        "conclusion": "sponsor",
+        "label": "INFERRED",
+        "basis": body["evidence"][1]["basis"],
+    }
 
 
-# ---- the six recorded transactions keep their results ------------------------------------------------
+# ---- the six recorded transactions keep their results -------------------------------------------
+
 
 def _recorded():
     ev = json.loads((ROOT / "proof" / "run-20261211T174630Z.json").read_text())
@@ -305,21 +368,46 @@ def test_recorded_explain_results_do_not_change(s):
         logs.append(quota_log(a["sponsor"], a["charged"], a["remaining"]))
         logs[-1]["topics"][1] = "0x" + "00" * 12 + a["account"][2:]
         logs[-1]["topics"][2] = "0x" + W(a["nonce"])
-    chain.add(1, sender=rec["from"], to=s["call"]["to"], value=s["call"]["value"],
-              status=rec["status"], logs=logs, block=block, gas_used=rec["gas_used"],
-              price=rec["effective_gas_price"], payer=rec["payer"],
-              before=rec["sender_balance_before"], after=rec["sender_balance_after"])
+    chain.add(
+        1,
+        sender=rec["from"],
+        to=s["call"]["to"],
+        value=s["call"]["value"],
+        status=rec["status"],
+        logs=logs,
+        block=block,
+        gas_used=rec["gas_used"],
+        price=rec["effective_gas_price"],
+        payer=rec["payer"],
+        before=rec["sender_balance_before"],
+        after=rec["sender_balance_after"],
+    )
     tx_hash = h(1)
-    chain.txs[tx_hash].update(hash=s["tx"]["hash"], gas=hex(s["gas"]), maxFeePerGas=hex(s["max_fee"]))
+    chain.txs[tx_hash].update(
+        hash=s["tx"]["hash"], gas=hex(s["gas"]), maxFeePerGas=hex(s["max_fee"])
+    )
     chain.txs[s["tx"]["hash"]] = chain.txs.pop(tx_hash)
     chain.receipts[s["tx"]["hash"]] = chain.receipts.pop(tx_hash)
     out = explain(chain.rpc(), s["tx"]["hash"], s["sponsor"] if "sponsor" in s else None)
     assert out["verdict"].outcome.value == rec["outcome"] == s["observed"]
-    for key in ("status", "payer", "gas_limit", "gas_used", "effective_gas_price", "fee_wei",
-                "sender_balance_before", "sender_balance_after", "sender_delta_wei"):
+    for key in (
+        "status",
+        "payer",
+        "gas_limit",
+        "gas_used",
+        "effective_gas_price",
+        "fee_wei",
+        "sender_balance_before",
+        "sender_balance_after",
+        "sender_delta_wei",
+    ):
         assert out[key] == rec[key], key
-    assert out.get("charge_equals_gas_limit_x_max_fee") == rec.get("charge_equals_gas_limit_x_max_fee")
+    assert out.get("charge_equals_gas_limit_x_max_fee") == rec.get(
+        "charge_equals_gas_limit_x_max_fee"
+    )
     assert (out["quota"] or {}).get("charged") == (rec["quota"] or {}).get("charged")
-    assert all(e["label"] == VERIFIED or e["label"] == INFERRED or e["label"] == UNOBSERVABLE
-               for e in out["evidence"])
+    assert all(
+        e["label"] == VERIFIED or e["label"] == INFERRED or e["label"] == UNOBSERVABLE
+        for e in out["evidence"]
+    )
     assert by_fact(out)["outcome"]["label"] == VERIFIED  # an existing result stays verified

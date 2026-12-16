@@ -45,7 +45,10 @@ def main(argv=None) -> int:
         return 1
     s = summarize([json.loads(pathlib.Path(f).read_text()) for f in files])
     print(f"{s['runs']} runs from {s['first']} to {s['last']}, chain {s['chains']}")
-    print(f"{s['transactions']} transactions ({s['distinct_hashes']} distinct hashes), {s['senders']} senders")
+    print(
+        f"{s['transactions']} transactions ({s['distinct_hashes']} distinct hashes), "
+        f"{s['senders']} senders"
+    )
     print(f"{s['passed']} passed, {s['prediction_matched']} predictions matched")
     print(f"outcomes {s['outcomes']}")
     print(

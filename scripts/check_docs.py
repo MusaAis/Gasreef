@@ -3,9 +3,11 @@
 
 Checks: banned words, process and private terms, sentence length, command length, README length and
 section links, relative links, transaction hashes, version and test-count facts, and release tags.
-Coverage notes for each check are in docs/build.md. The checks read text and names; they do not judge
-whether a claim is true. `make check-proof` and `make gas` compare recorded numbers with the chain.
+Coverage notes for each check are in docs/build.md. The checks read text and names; they do not
+judge whether a claim is true. `make check-proof` and `make gas` compare recorded numbers
+with the chain.
 """
+
 import datetime
 import pathlib
 import re
@@ -14,10 +16,34 @@ import subprocess
 import sys
 from typing import Dict, List, Optional
 
-BANNED_WORDS = ["reported", "inferred", "untested", "not yet verified", "to be measured", "pending", "TODO", "placeholder"]
-PRIVATE_TERMS = [r"\bwe\b", r"\bour\b", r"\bours\b", r"\bowner\b", r"\bphones?\b", r"\blaptops?\b", r"\bdeadlines?\b",
-                 r"\busage limits?\b", r"\bMusa\b", r"musa-ais", r"HANDOFF", r"PRIVATE_PLAN", r"RULES\.md", r"builder-log",
-                 r"passphrase", r"ubuntu@"]
+BANNED_WORDS = [
+    "reported",
+    "inferred",
+    "untested",
+    "not yet verified",
+    "to be measured",
+    "pending",
+    "TODO",
+    "placeholder",
+]
+PRIVATE_TERMS = [
+    r"\bwe\b",
+    r"\bour\b",
+    r"\bours\b",
+    r"\bowner\b",
+    r"\bphones?\b",
+    r"\blaptops?\b",
+    r"\bdeadlines?\b",
+    r"\busage limits?\b",
+    r"\bMusa\b",
+    r"musa-ais",
+    r"HANDOFF",
+    r"PRIVATE_PLAN",
+    r"RULES\.md",
+    r"builder-log",
+    r"passphrase",
+    r"ubuntu@",
+]
 MAX_WORDS = 25
 README_MAX_WORDS = 1500
 MAX_COMMAND_CHARS = 64
@@ -68,7 +94,9 @@ def check_text(root: pathlib.Path) -> List[str]:
             if lang in ("sh", "bash", "console"):
                 for line in body.splitlines():
                     if len(line) > MAX_COMMAND_CHARS:
-                        problems.append(f"{rel}: command over {MAX_COMMAND_CHARS} characters: '{line[:40]}...'")
+                        problems.append(
+                            f"{rel}: command over {MAX_COMMAND_CHARS} characters: '{line[:40]}...'"
+                        )
     readme = root / "README.md"
     if readme.exists():
         text = readme.read_text()
@@ -77,7 +105,9 @@ def check_text(root: pathlib.Path) -> List[str]:
             problems.append(f"README.md: {n} words, limit {README_MAX_WORDS}")
         for sec in re.split(r"^## ", text, flags=re.M)[1:]:
             if "](docs/" not in sec:
-                problems.append(f"README.md: section '{sec.splitlines()[0]}' has no link into docs/")
+                problems.append(
+                    f"README.md: section '{sec.splitlines()[0]}' has no link into docs/"
+                )
     return problems
 
 
@@ -104,7 +134,9 @@ def check_hashes(root: pathlib.Path) -> List[str]:
     for f in doc_files(root):
         for h in sorted(set(HASH.findall(f.read_text()))):
             if h.lower() not in allowed:
-                problems.append(f"{_rel(root, f)}: hash {h[:12]}... is not in proof/ or gasreef/gas.py")
+                problems.append(
+                    f"{_rel(root, f)}: hash {h[:12]}... is not in proof/ or gasreef/gas.py"
+                )
     return problems
 
 
@@ -117,7 +149,12 @@ def changelog_entries(text: str) -> List[tuple]:
 
 
 def collect_test_count(root: pathlib.Path) -> Optional[int]:
-    out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"], cwd=root, capture_output=True, text=True).stdout
+    out = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    ).stdout
     m = re.search(r"(\d+) tests? collected", out)
     return int(m.group(1)) if m else None
 
@@ -126,8 +163,12 @@ def collect_web_count(root: pathlib.Path) -> Optional[int]:
     """Count the web tests. None when Node is missing, so the row is then left unchecked."""
     if not (root / "web" / "test").is_dir() or not shutil.which("node"):
         return None
-    out = subprocess.run(["node", "--test", "--test-reporter=tap", "web/test/index.js"], cwd=root,
-                         capture_output=True, text=True).stdout
+    out = subprocess.run(
+        ["node", "--test", "--test-reporter=tap", "web/test/index.js"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    ).stdout
     m = re.search(r"^# tests (\d+)", out, re.M)
     return int(m.group(1)) if m else 0
 
@@ -146,22 +187,35 @@ def check_facts(root: pathlib.Path, test_count: Optional[int] = None) -> List[st
     pyt = py.read_text()
     version = (_first(r'^version\s*=\s*"([^"]+)"', pyt) or [None, None])[1]
     requires = (_first(r'^requires-python\s*=\s*"([^"]+)"', pyt) or [None, None])[1]
-    deps = dict(re.findall(r'"([A-Za-z0-9_.-]+)\s*([<>=!~][^"]*)"', (re.search(r"dependencies\s*=\s*\[(.*?)\]", pyt, re.S) or [None, ""])[1]))
+    deps = dict(
+        re.findall(
+            r'"([A-Za-z0-9_.-]+)\s*([<>=!~][^"]*)"',
+            (re.search(r"dependencies\s*=\s*\[(.*?)\]", pyt, re.S) or [None, ""])[1],
+        )
+    )
     init = root / "gasreef" / "__init__.py"
     if init.exists():
         iv = (_first(r'__version__\s*=\s*"([^"]+)"', init.read_text()) or [None, None])[1]
         if iv != version:
-            problems.append(f"gasreef/__init__.py version {iv} differs from pyproject version {version}")
+            problems.append(
+                f"gasreef/__init__.py version {iv} differs from pyproject version {version}"
+            )
     cl = root / "docs" / "CHANGELOG.md"
     entries = changelog_entries(cl.read_text()) if cl.exists() else []
     if not entries or entries[0][0] != version:
-        problems.append(f"CHANGELOG top version {entries[0][0] if entries else None} differs from pyproject version {version}")
+        problems.append(
+            f"CHANGELOG top version {entries[0][0] if entries else None} "
+            f"differs from pyproject version {version}"
+        )
     st = root / "docs" / "STATE.md"
     sv = (_first(r"^Version:\s*(\S+)", st.read_text()) or [None, None])[1] if st.exists() else None
     if sv != version:
         problems.append(f"docs/STATE.md version {sv} differs from pyproject version {version}")
     readme = (root / "README.md").read_text() if (root / "README.md").exists() else ""
-    facts: Dict[str, str] = {k.strip(): v.strip() for k, v in re.findall(r"^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$", readme, re.M)}
+    facts: Dict[str, str] = {
+        k.strip(): v.strip()
+        for k, v in re.findall(r"^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$", readme, re.M)
+    }
     expected = {"Version": version, "Python": requires, **deps}
     for k, v in expected.items():
         if facts.get(k) != v:
@@ -177,14 +231,21 @@ def check_facts(root: pathlib.Path, test_count: Optional[int] = None) -> List[st
 
 
 def check_tags(root: pathlib.Path) -> List[str]:
-    r = subprocess.run(["git", "for-each-ref", "refs/tags", "--format=%(refname:short) %(creatordate:unix)"], cwd=root, capture_output=True, text=True)
+    r = subprocess.run(
+        ["git", "for-each-ref", "refs/tags", "--format=%(refname:short) %(creatordate:unix)"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
     if r.returncode != 0:
         return []
     tags = {}
     for line in r.stdout.splitlines():
         name, ts = line.split()
         if re.fullmatch(r"v\d+\.\d+\.\d+", name):
-            tags[name[1:]] = datetime.datetime.fromtimestamp(int(ts), datetime.timezone.utc).strftime("%Y-%m-%d")
+            tags[name[1:]] = datetime.datetime.fromtimestamp(
+                int(ts), datetime.timezone.utc
+            ).strftime("%Y-%m-%d")
     if not tags:
         return []
     problems = []
@@ -192,7 +253,9 @@ def check_tags(root: pathlib.Path) -> List[str]:
     entries = dict(changelog_entries(cl.read_text())) if cl.exists() else {}
     for ver, date in tags.items():
         if entries.get(ver) != date:
-            problems.append(f"CHANGELOG date for {ver} is {entries.get(ver)}, tag v{ver} is dated {date} (UTC)")
+            problems.append(
+                f"CHANGELOG date for {ver} is {entries.get(ver)}, tag v{ver} is dated {date} (UTC)"
+            )
     latest = max(tags, key=lambda v: tuple(int(x) for x in v.split(".")))
     top = changelog_entries(cl.read_text())[0][0] if entries else None
     st = root / "docs" / "STATE.md"
@@ -203,11 +266,21 @@ def check_tags(root: pathlib.Path) -> List[str]:
 
 
 def run_all(root: pathlib.Path, test_count: Optional[int] = None) -> List[str]:
-    return check_text(root) + check_links(root) + check_hashes(root) + check_facts(root, test_count) + check_tags(root)
+    return (
+        check_text(root)
+        + check_links(root)
+        + check_hashes(root)
+        + check_facts(root, test_count)
+        + check_tags(root)
+    )
 
 
 def main(argv: List[str]) -> int:
-    root = pathlib.Path(argv[1]).resolve() if len(argv) > 1 else pathlib.Path(__file__).resolve().parent.parent
+    root = (
+        pathlib.Path(argv[1]).resolve()
+        if len(argv) > 1
+        else pathlib.Path(__file__).resolve().parent.parent
+    )
     problems = run_all(root)
     for p in problems:
         print(f"FAIL  {p}")

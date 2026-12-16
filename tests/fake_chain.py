@@ -1,17 +1,37 @@
 """A small in-memory model of the ChallengeSponsor and node, for testing the verify flow offline."""
+
 import json
 
 import rlp
 from eth_keys import keys
 
 from gasreef.abi import ALLOWANCE_OF_SELECTOR, WILLPAY_SELECTOR, keccak256
-from gasreef.challenge import (ALLOWED_SELECTOR, ALLOWED_TARGET, CHECK_PAYMENT, DECISIONS, LOCKED_BALANCE_OF,
-                               MAX_GAS_LIMIT, MAX_GAS_PRICE_OF, PAUSED, QUOTA_RESERVED_TOPIC, REMAINING_BUDGET,
-                               VAULT_STATUS, WITHDRAWAL_OF)
-from gasreef.networks import (APP_RUN_SELECTOR, CHAIN_ID, CHALLENGE_SPONSOR, CORE_SPONSOR, REFERENCE_APP, REGISTRY,
-                              WARMUP_SPONSOR)
+from gasreef.challenge import (
+    ALLOWED_SELECTOR,
+    ALLOWED_TARGET,
+    CHECK_PAYMENT,
+    LOCKED_BALANCE_OF,
+    MAX_GAS_LIMIT,
+    MAX_GAS_PRICE_OF,
+    PAUSED,
+    QUOTA_RESERVED_TOPIC,
+    REMAINING_BUDGET,
+    VAULT_STATUS,
+    WITHDRAWAL_OF,
+)
+from gasreef.networks import (
+    APP_RUN_SELECTOR,
+    CHAIN_ID,
+    CHALLENGE_SPONSOR,
+    CORE_SPONSOR,
+    REFERENCE_APP,
+    REGISTRY,
+    WARMUP_SPONSOR,
+)
 
-W = lambda v: format(v, "064x")
+
+def W(v):
+    return format(v, "064x")
 
 
 def words(data_hex):
@@ -35,7 +55,8 @@ class FakeChain:
         self.paused = False
         self.unmined = {}  # address -> number of transactions known to the node but not mined
         self.sim_gas_floor = None  # eth_call with a "gas" field below this fails with code -32015
-        self.sim_floor_by_block = {}  # block number -> floor, overrides sim_gas_floor for that block
+        # block number -> floor, overrides sim_gas_floor for that block
+        self.sim_floor_by_block = {}
         self.rpc_failures = []  # rules added by fail_rpc()
         self.eth_call_blocks = []  # (block tag, has a "gas" field) of every eth_call, in order
         self.allowance = 10**17  # FaucetSponsor allowanceOf, wei
@@ -67,9 +88,18 @@ class FakeChain:
 
     def parse_ctx(self, data_hex):
         b = bytes.fromhex(data_hex[10:])
-        w = lambda i: int.from_bytes(b[32 * i : 32 * i + 32], "big")
+
+        def w(i):
+            return int.from_bytes(b[32 * i : 32 * i + 32], "big")
+
         t = 32  # tuple starts after the offset word
-        chain, sender, nonce, gas, fee = w(1), "0x" + b[32 * 2 + 12 : 32 * 3].hex(), w(3), w(4), w(5)
+        chain, sender, _nonce, gas, fee = (
+            w(1),
+            "0x" + b[32 * 2 + 12 : 32 * 3].hex(),
+            w(3),
+            w(4),
+            w(5),
+        )
         calls_at = t + int.from_bytes(b[t + 32 * 6 : t + 32 * 7], "big")
         n = int.from_bytes(b[calls_at : calls_at + 32], "big")
         calls = []
@@ -84,21 +114,50 @@ class FakeChain:
         return chain, sender, gas, fee, calls
 
     # ---- failure injection (additive)
-    def fail_rpc(self, method, *, code=None, message=None, timeout=False, empty=False, selector=None, to=None,
-                 field=None, without=None, skip=0, times=None):
+    def fail_rpc(
+        self,
+        method,
+        *,
+        code=None,
+        message=None,
+        timeout=False,
+        empty=False,
+        selector=None,
+        to=None,
+        field=None,
+        without=None,
+        skip=0,
+        times=None,
+    ):
         """Make matching requests fail. selector: first 4 data bytes (0x..), to: call target,
-        field / without: a call parameter that must be present / absent, skip: matches to let through first.
-        timeout=True makes the transport raise; empty=True answers with no result. times limits the failures."""
-        self.rpc_failures.append({"method": method, "code": code, "message": message, "timeout": timeout, "empty": empty,
-                                  "selector": selector, "to": to, "field": field, "without": without, "skip": skip,
-                                  "times": times})
+        field / without: a call parameter that must be present / absent, skip: matches to let
+        through first. timeout=True makes the transport raise; empty=True answers with no result.
+        times limits the failures."""
+        self.rpc_failures.append(
+            {
+                "method": method,
+                "code": code,
+                "message": message,
+                "timeout": timeout,
+                "empty": empty,
+                "selector": selector,
+                "to": to,
+                "field": field,
+                "without": without,
+                "skip": skip,
+                "times": times,
+            }
+        )
 
     def _injected_failure(self, method, params):
         for rule in self.rpc_failures:
             if rule["method"] != method or rule["times"] == 0:
                 continue
             c = params[0] if params and isinstance(params[0], dict) else {}
-            if rule["selector"] and not str(c.get("data", ""))[:10].lower() == rule["selector"].lower():
+            if (
+                rule["selector"]
+                and not str(c.get("data", ""))[:10].lower() == rule["selector"].lower()
+            ):
                 continue
             if rule["to"] and str(c.get("to", "")).lower() != rule["to"].lower():
                 continue
@@ -132,10 +191,18 @@ class FakeChain:
             snap = self.hist[max(k for k in self.hist if k <= blk)]
             return hex(snap.get(params[0].lower(), 0))
         if method == "eth_getTransactionCount":
-            extra = self.unmined.get(params[0].lower(), 0) if len(params) > 1 and params[1] == "pending" else 0
+            extra = (
+                self.unmined.get(params[0].lower(), 0)
+                if len(params) > 1 and params[1] == "pending"
+                else 0
+            )
             return hex(self.nonce.get(params[0].lower(), 0) + extra)
         if method == "eth_getProof":
-            return {"isExist": True, "balance": hex(self.bal.get(params[0].lower(), 0)), "nonce": "0x1"}
+            return {
+                "isExist": True,
+                "balance": hex(self.bal.get(params[0].lower(), 0)),
+                "nonce": "0x1",
+            }
         if method == "eth_estimateGas":
             return hex(36575)
         if method == "eth_call":
@@ -181,7 +248,13 @@ class FakeChain:
             if sel == VAULT_STATUS:
                 blk = self.block if params[1] == "latest" else int(params[1], 16)
                 keys_ = [k for k in self.vhist if k <= blk] or [min(self.vhist)]
-                return "0x" + W(self.vhist[max(keys_)]) + W(self.vault_cap) + W(self.pending_exit) + W(0)
+                return (
+                    "0x"
+                    + W(self.vhist[max(keys_)])
+                    + W(self.vault_cap)
+                    + W(self.pending_exit)
+                    + W(0)
+                )
             if sel == CHECK_PAYMENT:
                 d, r, a = self.decide(*self.parse_ctx(data)[:2][:1], *self.parse_ctx(data)[1:])
                 return "0x" + W(d) + W(r) + W(a)
@@ -194,7 +267,7 @@ class FakeChain:
             f = params[0]
             lo, hi = int(f["fromBlock"], 16), int(f["toBlock"], 16)
             assert hi - lo < 1000
-            return [l for l in self.logs if lo <= int(l["blockNumber"], 16) <= hi]
+            return [g for g in self.logs if lo <= int(g["blockNumber"], 16) <= hi]
         if method == "eth_sendRawTransaction":
             return self.send(bytes.fromhex(params[0][2:]))
         if method == "eth_getTransactionByHash":
@@ -205,12 +278,29 @@ class FakeChain:
 
     def send(self, raw):
         f = rlp.decode(raw[1:])
-        n = lambda x: int.from_bytes(x, "big")
-        chain, nonce, tip, fee, gas, to, value, data = n(f[0]), n(f[1]), n(f[2]), n(f[3]), n(f[4]), "0x" + f[5].hex(), n(f[6]), f[7]
+
+        def n(x):
+            return int.from_bytes(x, "big")
+
+        chain, nonce, tip, fee, gas, to, value, data = (
+            n(f[0]),
+            n(f[1]),
+            n(f[2]),
+            n(f[3]),
+            n(f[4]),
+            "0x" + f[5].hex(),
+            n(f[6]),
+            f[7],
+        )
         h = "0x" + keccak256(raw).hex()
         from gasreef.tx import TX_TYPE
+
         sig = keys.Signature(vrs=(n(f[11]), n(f[12]), n(f[13])))
-        sender = sig.recover_public_key_from_msg_hash(keccak256(bytes([TX_TYPE]) + rlp.encode(f[:11]))).to_checksum_address().lower()
+        sender = (
+            sig.recover_public_key_from_msg_hash(keccak256(bytes([TX_TYPE]) + rlp.encode(f[:11])))
+            .to_checksum_address()
+            .lower()
+        )
         d, reserve, avail = self.decide(chain, sender, gas, fee, [(to, value, data)])
         approved = d == 0
         reverts = approved and data == bytes.fromhex(APP_RUN_SELECTOR[2:]) + (0).to_bytes(32, "big")
@@ -219,7 +309,17 @@ class FakeChain:
         logs = []
         if approved:
             self.budget[sender] = avail - reserve
-            logs.append({"address": CHALLENGE_SPONSOR, "topics": [QUOTA_RESERVED_TOPIC, "0x" + "00" * 12 + sender[2:], "0x" + W(nonce)], "data": "0x" + W(reserve) + W(avail - reserve)})
+            logs.append(
+                {
+                    "address": CHALLENGE_SPONSOR,
+                    "topics": [
+                        QUOTA_RESERVED_TOPIC,
+                        "0x" + "00" * 12 + sender[2:],
+                        "0x" + W(nonce),
+                    ],
+                    "data": "0x" + W(reserve) + W(avail - reserve),
+                }
+            )
         else:
             self.bal[sender] -= used * 10**9
         self.bhist[self.block] = dict(self.budget)
@@ -229,12 +329,35 @@ class FakeChain:
             self.logs.append(dict(logs[-1], blockNumber=hex(self.block)))
         self.nonce[sender] += 1
         self.hist[self.block] = dict(self.bal)
-        self.txs[h] = {"hash": h, "type": "0x53", "from": sender, "gas": hex(gas), "maxFeePerGas": hex(fee), "nonce": hex(nonce),
-                       "chainId": hex(chain), "maxPriorityFeePerGas": hex(tip), "to": to, "value": hex(value), "input": "0x" + data.hex(),
-                       "payer": "0x" + f[9].hex(), "payerData": "0x" + f[10].hex(), "v": hex(n(f[11])), "r": hex(n(f[12])), "s": hex(n(f[13]))}
-        self.receipts[h] = {"status": "0x0" if (reverts or not approved) else "0x1", "gasUsed": hex(used), "effectiveGasPrice": hex(10**9),
-                            "type": "0x53", "from": sender, "to": to, "blockNumber": hex(self.block), "logs": logs,
-                            "payer": CHALLENGE_SPONSOR.lower()}
+        self.txs[h] = {
+            "hash": h,
+            "type": "0x53",
+            "from": sender,
+            "gas": hex(gas),
+            "maxFeePerGas": hex(fee),
+            "nonce": hex(nonce),
+            "chainId": hex(chain),
+            "maxPriorityFeePerGas": hex(tip),
+            "to": to,
+            "value": hex(value),
+            "input": "0x" + data.hex(),
+            "payer": "0x" + f[9].hex(),
+            "payerData": "0x" + f[10].hex(),
+            "v": hex(n(f[11])),
+            "r": hex(n(f[12])),
+            "s": hex(n(f[13])),
+        }
+        self.receipts[h] = {
+            "status": "0x0" if (reverts or not approved) else "0x1",
+            "gasUsed": hex(used),
+            "effectiveGasPrice": hex(10**9),
+            "type": "0x53",
+            "from": sender,
+            "to": to,
+            "blockNumber": hex(self.block),
+            "logs": logs,
+            "payer": CHALLENGE_SPONSOR.lower(),
+        }
         return h
 
     def transport(self, url, body, timeout):

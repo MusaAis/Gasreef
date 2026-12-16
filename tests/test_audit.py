@@ -12,7 +12,6 @@ from gasreef import audit_cli
 from gasreef.abi import WILLPAY_SELECTOR
 from gasreef.challenge import QUOTA_RESERVED_TOPIC, VAULT_STATUS
 from gasreef.networks import APP_RUN_SELECTOR, CHAIN_ID, CHALLENGE_SPONSOR, REFERENCE_APP, REGISTRY
-from gasreef.probe import run_data
 from gasreef.replay import RECORD_FILE, Recorder, Replayer, ReplayError, ReplayMiss, check_fixed
 from gasreef.rpc import Rpc
 from gasreef.runner import address_of
@@ -68,11 +67,25 @@ class AuditChain(FakeChain):
     def plain(self, block, to, data="0x", logs=(), status="0x1"):
         """An ordinary transaction, with optional (address, topic, data) logs."""
         h = "0x" + os.urandom(32).hex()
-        entries = [{"address": a, "topics": [t, "0x" + W(int(OTHER, 16)), "0x" + W(1)], "data": d,
-                    "blockNumber": hex(block), "transactionHash": h} for a, t, d in logs]
+        entries = [
+            {
+                "address": a,
+                "topics": [t, "0x" + W(int(OTHER, 16)), "0x" + W(1)],
+                "data": d,
+                "blockNumber": hex(block),
+                "transactionHash": h,
+            }
+            for a, t, d in logs
+        ]
         self.txs[h] = {"hash": h, "type": "0x2", "from": OTHER, "to": to, "input": data}
-        self.receipts[h] = {"status": status, "type": "0x2", "blockNumber": hex(block), "logs": entries,
-                            "gasUsed": "0x5208", "effectiveGasPrice": hex(PRICE)}
+        self.receipts[h] = {
+            "status": status,
+            "type": "0x2",
+            "blockNumber": hex(block),
+            "logs": entries,
+            "gasUsed": "0x5208",
+            "effectiveGasPrice": hex(PRICE),
+        }
         self.logs.extend(entries)
         self.place(block, h)
         self.block = max(self.block, block)
@@ -95,14 +108,21 @@ class AuditChain(FakeChain):
             raise RuntimeError("down")
         if method == "eth_getBlockByNumber" and len(params) > 1 and params[1]:
             n = int(params[0], 16)
-            return {"number": params[0], "transactions": [self.txs[h] for h in self.in_block.get(n, [])]}
+            return {
+                "number": params[0],
+                "transactions": [self.txs[h] for h in self.in_block.get(n, [])],
+            }
         if method == "eth_getLogs":
             f = params[0]
             lo, hi = int(f["fromBlock"], 16), int(f["toBlock"], 16)
             assert hi - lo < 1000
-            return [l for l in self.logs if lo <= int(l["blockNumber"], 16) <= hi
-                    and l["address"].lower() == f["address"].lower()
-                    and _topic_match(l["topics"][0], f.get("topics"))]
+            return [
+                g
+                for g in self.logs
+                if lo <= int(g["blockNumber"], 16) <= hi
+                and g["address"].lower() == f["address"].lower()
+                and _topic_match(g["topics"][0], f.get("topics"))
+            ]
         if method == "eth_call" and params[0]["data"][:10] == VAULT_STATUS:
             blk = int(params[1], 16)
             res = super().handle(method, params)
@@ -114,7 +134,9 @@ class AuditChain(FakeChain):
         try:
             return super().transport(url, body, timeout)
         except RuntimeError:
-            return 200, json.dumps({"error": {"code": -32000, "message": f"state unavailable at {url}"}})
+            return 200, json.dumps(
+                {"error": {"code": -32000, "message": f"state unavailable at {url}"}}
+            )
 
 
 @pytest.fixture
@@ -142,7 +164,9 @@ def test_matched_success_and_revert(chain):
     assert [b["verdict"] for b in rep["blocks"]] == [A.MATCHED, A.MATCHED]
     t = rep["totals"]
     assert t["owed_wei"] == t["vault_change_wei"] == (36575 + 30000) * PRICE
-    assert t["reserved_wei"] == 2 * 150000 * PRICE and t["reserved_to_owed"] == round(300000 / 66575, 4)
+    assert t["reserved_wei"] == 2 * 150000 * PRICE and t["reserved_to_owed"] == round(
+        300000 / 66575, 4
+    )
     assert rep["outside_audited_blocks_wei"] == 0 and rep["all_matched"]
 
 
@@ -154,7 +178,9 @@ def test_vault_written_by_another_transaction(chain):
     assert b["verdict"] == A.NOT_RECONCILABLE and "SponsorRegistry" in b["reasons"][0]
 
 
-@pytest.mark.parametrize("address,word", [(REGISTRY, "SponsorRegistry"), (CHALLENGE_SPONSOR, "not an approval")])
+@pytest.mark.parametrize(
+    "address,word", [(REGISTRY, "SponsorRegistry"), (CHALLENGE_SPONSOR, "not an approval")]
+)
 def test_log_from_registry_or_sponsor_marks_a_possible_write(chain, address, word):
     _, block = chain.send_call("B")
     chain.plain(block, OTHER, logs=[(address, "0x" + "ab" * 32, "0x")])
@@ -184,7 +210,9 @@ def test_decline_inside_a_block_is_excluded(chain):
     declined, _ = chain.send_call("C", block=block)
     b = only(run_audit(chain, blocks=[block]))
     assert b["verdict"] == A.MATCHED and b["owed_wei"] == 36575 * PRICE
-    assert [d["hash"] for d in b["declined"]] == [declined] and b["declined"][0]["sender_paid"] is True
+    assert [d["hash"] for d in b["declined"]] == [declined] and b["declined"][0][
+        "sender_paid"
+    ] is True
 
 
 def test_decline_without_a_matching_balance_fall_is_not_called_sender_paid(chain):
@@ -207,8 +235,14 @@ def test_direct_will_pay_is_listed_and_settles_nothing(chain):
     h = chain.direct_will_pay(block)
     rep = run_audit(chain, blocks=[block])
     b = only(rep)
-    assert b["verdict"] == A.MATCHED and b["owed_wei"] == 36575 * PRICE and b["reserved_wei"] == 150000 * PRICE
-    assert b["direct_reservations"] == [{"hash": h, "reserved_wei": 10**14, "direct_will_pay": True}]
+    assert (
+        b["verdict"] == A.MATCHED
+        and b["owed_wei"] == 36575 * PRICE
+        and b["reserved_wei"] == 150000 * PRICE
+    )
+    assert b["direct_reservations"] == [
+        {"hash": h, "reserved_wei": 10**14, "direct_will_pay": True}
+    ]
     assert rep["totals"]["direct_reserved_wei"] == 10**14
     assert "reserved, nothing settled" in A.format_report(rep)
 
@@ -228,7 +262,11 @@ def test_success_without_approval_log_is_unknown(chain):
 
 
 def _is_vault(offset):
-    return lambda block: lambda m, p: m == "eth_call" and p[0]["data"] == VAULT_STATUS and int(p[1], 16) == block + offset
+    return lambda block: (
+        lambda m, p: (
+            m == "eth_call" and p[0]["data"] == VAULT_STATUS and int(p[1], 16) == block + offset
+        )
+    )
 
 
 FAILURES = {
@@ -255,7 +293,11 @@ def test_any_failed_read_gives_unknown(chain, name):
 def test_failed_log_span_and_unresolved_hash_are_never_all_matched(chain):
     h, block = chain.send_call("B")
     rep = run_audit(chain, txs=[h, "0x" + "00" * 32])
-    assert only(rep)["verdict"] == A.MATCHED and rep["unresolved_transactions"] and not rep["all_matched"]
+    assert (
+        only(rep)["verdict"] == A.MATCHED
+        and rep["unresolved_transactions"]
+        and not rep["all_matched"]
+    )
     chain.broken = lambda m, p: m == "eth_getLogs" and "topics" in p[0]
     rep = run_audit(chain, from_block=1001, to_block=chain.block)
     assert rep["failed_log_spans"] == [[1001, chain.block]] and not rep["all_matched"]
@@ -317,12 +359,16 @@ def test_exit_codes(chain, capsys):
     assert json.loads(capsys.readouterr().out)["blocks"][0]["verdict"] == A.UNEXPLAINED
 
 
-@pytest.mark.parametrize("argv", [[], ["--from-block", "5"], ["--from-block", "9", "--to-block", "5"]])
+@pytest.mark.parametrize(
+    "argv", [[], ["--from-block", "5"], ["--from-block", "9", "--to-block", "5"]]
+)
 def test_usage_errors_return_2(chain, argv, capsys):
     assert cli(argv, chain) == 2 and "audit:" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("argv", [["--blocks", "0"], ["--tx", "0x12"], ["--record", "a", "--replay", "b"]])
+@pytest.mark.parametrize(
+    "argv", [["--blocks", "0"], ["--tx", "0x12"], ["--record", "a", "--replay", "b"]]
+)
 def test_parser_rejects_bad_values(argv):
     with pytest.raises(SystemExit) as e:
         parse(argv)
@@ -355,7 +401,9 @@ def test_replay_miss_is_an_error(chain, tmp_path, capsys, offline):
     out = capsys.readouterr()
     assert out.out == "" and "no answer" in out.err
     with pytest.raises(ReplayMiss):
-        Rpc("replay", transport=Replayer(d), sleep=lambda s: None).call("eth_getBalance", [OTHER, "0x1"])
+        Rpc("replay", transport=Replayer(d), sleep=lambda s: None).call(
+            "eth_getBalance", [OTHER, "0x1"]
+        )
 
 
 def test_missing_or_broken_record_returns_2(tmp_path, capsys):
@@ -368,14 +416,17 @@ def test_missing_or_broken_record_returns_2(tmp_path, capsys):
     assert "holds no request" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("method,params", [
-    ("eth_getBalance", [OTHER, "latest"]),
-    ("eth_call", [{"to": OTHER}, "pending"]),
-    ("eth_call", [{"to": OTHER}]),
-    ("eth_getLogs", [{"address": OTHER}]),
-    ("eth_blockNumber", []),
-    ("eth_sendRawTransaction", ["0x00"]),
-])
+@pytest.mark.parametrize(
+    "method,params",
+    [
+        ("eth_getBalance", [OTHER, "latest"]),
+        ("eth_call", [{"to": OTHER}, "pending"]),
+        ("eth_call", [{"to": OTHER}]),
+        ("eth_getLogs", [{"address": OTHER}]),
+        ("eth_blockNumber", []),
+        ("eth_sendRawTransaction", ["0x00"]),
+    ],
+)
 def test_recorder_refuses_moving_and_write_requests(method, params):
     sent = []
     rec = Recorder(lambda *a: sent.append(a))
@@ -405,22 +456,44 @@ def test_network_errors_and_retries_replay_in_order(tmp_path):
 def test_record_script_records_and_replays(chain, tmp_path, capsys):
     hashes = [chain.send_call("B")[0], chain.send_call("C")[0], chain.send_call("A", arg=0)[0]]
     proof = tmp_path / "run.json"
-    proof.write_text(json.dumps({"sponsor": CHALLENGE_SPONSOR, "scenarios": [{"tx": {"hash": h}} for h in hashes]}))
+    proof.write_text(
+        json.dumps(
+            {"sponsor": CHALLENGE_SPONSOR, "scenarios": [{"tx": {"hash": h}} for h in hashes]}
+        )
+    )
     out = tmp_path / "audit"
-    assert record_audit.main(["--proof", str(proof), "--out", str(out)], transport=chain.transport) == 0
+    assert (
+        record_audit.main(["--proof", str(proof), "--out", str(out)], transport=chain.transport)
+        == 0
+    )
     printed = capsys.readouterr().out
     assert "replay: identical" in printed and printed.count("MATCHED") == 3
     assert json.loads((out / "report.json").read_text())["all_matched"]
     assert set(chain.calls) - {"eth_sendRawTransaction"} <= {
-        "eth_chainId", "eth_getBlockByNumber", "eth_getLogs", "eth_call", "eth_getTransactionReceipt", "eth_getBalance"}
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getLogs",
+        "eth_call",
+        "eth_getTransactionReceipt",
+        "eth_getBalance",
+    }
 
 
 def test_record_script_reports_a_failed_record(tmp_path, chain, monkeypatch, capsys):
     proof = tmp_path / "run.json"
-    proof.write_text(json.dumps({"sponsor": CHALLENGE_SPONSOR, "scenarios": [{"tx": {"hash": "0x" + "11" * 32}}]}))
+    proof.write_text(
+        json.dumps(
+            {"sponsor": CHALLENGE_SPONSOR, "scenarios": [{"tx": {"hash": "0x" + "11" * 32}}]}
+        )
+    )
     real = chain.handle
     monkeypatch.setattr(chain, "handle", lambda m, p: "0x1" if m == "eth_chainId" else real(m, p))
-    assert record_audit.main(["--proof", str(proof), "--out", str(tmp_path / "x")], transport=chain.transport) == 2
+    assert (
+        record_audit.main(
+            ["--proof", str(proof), "--out", str(tmp_path / "x")], transport=chain.transport
+        )
+        == 2
+    )
     assert not (tmp_path / "x").exists()
 
 

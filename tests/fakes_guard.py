@@ -1,4 +1,5 @@
 """Offline fakes shared by these tests. FakeChain is subclassed, not edited."""
+
 import json
 import os
 
@@ -29,7 +30,9 @@ class Chain(FakeChain):
         self.refuse_send = None  # message for a node refusal of eth_sendRawTransaction
         self.drop_first_send_reply = False  # deliver the transaction, then lose the reply
         self.hide_receipts = False
-        self.receipt_misses = 0  # answer 'not yet' to this many receipt requests, then answer normally
+        self.receipt_misses = (
+            0  # answer 'not yet' to this many receipt requests, then answer normally
+        )
         self.fail = {}  # method -> error message
         self.calls = []  # (method, params) for every request
 

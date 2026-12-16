@@ -1,4 +1,5 @@
 """The watch report against the fake sponsor, after a verify run."""
+
 import json
 
 from fakes_monitor import PROS
@@ -8,22 +9,25 @@ from gasreef.watch import _dur
 
 import argparse
 
-from test_verify_flow import world  # noqa: F401
-
 
 def _run(chain, *argv):
     p = argparse.ArgumentParser()
     watch_cli.add_arguments(p)
-    return watch_cli.run(p.parse_args(["--window", "40", *argv]), cli.load_env(),
-                         transport=chain.transport)
+    return watch_cli.run(
+        p.parse_args(["--window", "40", *argv]), cli.load_env(), transport=chain.transport
+    )
 
 
 def _verified(world, capsys):
     chain, addr, tmp = world
     chain.vault = 1000 * PROS  # a vault far above the estimated water level
     chain.vhist = {1000: chain.vault}
-    assert cli.main(["verify", "--broadcast", "--out", str(tmp / "proof"),
-                     "--proof-md", str(tmp / "P.md")]) == 0
+    assert (
+        cli.main(
+            ["verify", "--broadcast", "--out", str(tmp / "proof"), "--proof-md", str(tmp / "P.md")]
+        )
+        == 0
+    )
     capsys.readouterr()
     return chain, addr
 
@@ -32,7 +36,9 @@ def test_watch_reports_burn_and_budgets(world, capsys):
     chain, addr = _verified(world, capsys)
     assert _run(chain, "--json", "--allow-empty", "C") == 0
     rep = json.loads(capsys.readouterr().out)
-    assert rep["reservations_in_window"] == 2 and rep["reserved_wei_in_window"] == 2 * 150000 * 10**9
+    assert (
+        rep["reservations_in_window"] == 2 and rep["reserved_wei_in_window"] == 2 * 150000 * 10**9
+    )
     assert rep["vault"]["burn_wei"] == (30000 + 36575) * 10**9  # the vault fell by the gas paid
     assert rep["seconds_per_block"] == 2.0 and rep["vault"]["hours_to_empty"] > 0
     a = next(x for x in rep["accounts"] if x["label"] == "A")

@@ -1,18 +1,20 @@
 import copy
 import json
 
-import pytest
 
 from gasreef import cli
 from gasreef.checkproof import check_run
 from gasreef.rpc import Rpc
 
-from test_verify_flow import world  # noqa: F401  (fixture)
-
 
 def _run(world, capsys):
     chain, addr, tmp = world
-    assert cli.main(["verify", "--broadcast", "--out", str(tmp / "proof"), "--proof-md", str(tmp / "P.md")]) == 0
+    assert (
+        cli.main(
+            ["verify", "--broadcast", "--out", str(tmp / "proof"), "--proof-md", str(tmp / "P.md")]
+        )
+        == 0
+    )
     capsys.readouterr()
     f = next((tmp / "proof").glob("run-*.json"))
     return chain, f, json.loads(f.read_text())
@@ -29,7 +31,12 @@ def _statuses(rep):
 def test_check_proof_passes_on_an_honest_run(world, capsys):
     chain, f, ev = _run(world, capsys)
     rep = check_run(_rpc(chain), ev)
-    assert rep["failed"] == 0 and rep["skipped"] == 0 and rep["passed"] > 50 and rep["history_available"]
+    assert (
+        rep["failed"] == 0
+        and rep["skipped"] == 0
+        and rep["passed"] > 50
+        and rep["history_available"]
+    )
     assert cli.main(["check-proof", str(f)]) == 0
     assert "summary:" in capsys.readouterr().out
 
@@ -39,7 +46,11 @@ def test_check_proof_no_history_skips_only_past_state_checks(world, capsys):
     rep = check_run(_rpc(chain), ev, history=False)
     st = _statuses(rep)
     assert rep["failed"] == 0 and rep["skipped"] == 12
-    assert all(v == "SKIP" for (i, c), v in st.items() if c in ("budgets_at_recorded_blocks", "sender_balance_delta_on_chain"))
+    assert all(
+        v == "SKIP"
+        for (i, c), v in st.items()
+        if c in ("budgets_at_recorded_blocks", "sender_balance_delta_on_chain")
+    )
 
 
 def test_check_proof_detects_tampering(world, capsys):
@@ -47,7 +58,10 @@ def test_check_proof_detects_tampering(world, capsys):
     bad = copy.deepcopy(ev)
     bad["scenarios"][4]["post"]["budgets"]["A"] += 1  # a-revert: claim a smaller spend
     st = _statuses(check_run(_rpc(chain), bad))
-    assert st[("a-revert", "log_budget_arithmetic")] == "FAIL" and st[("a-revert", "budgets_at_recorded_blocks")] == "FAIL"
+    assert (
+        st[("a-revert", "log_budget_arithmetic")] == "FAIL"
+        and st[("a-revert", "budgets_at_recorded_blocks")] == "FAIL"
+    )
     bad = copy.deepcopy(ev)
     bad["scenarios"][0]["observed"] = "SPONSORED_OK"
     assert _statuses(check_run(_rpc(chain), bad))[("c-spoof", "outcome_reclassified")] == "FAIL"
@@ -86,5 +100,11 @@ def test_check_proof_rejects_a_trimmed_record(world, capsys):
     chain, f, ev = _run(world, capsys)
     trimmed = copy.deepcopy(ev)
     trimmed["scenarios"] = trimmed["scenarios"][-2:]
-    assert _statuses(check_run(_rpc(chain), trimmed, history=False))[("ledger", "full_scenario_list")] == "FAIL"
-    assert _statuses(check_run(_rpc(chain), ev, history=False))[("ledger", "full_scenario_list")] == "PASS"
+    assert (
+        _statuses(check_run(_rpc(chain), trimmed, history=False))[("ledger", "full_scenario_list")]
+        == "FAIL"
+    )
+    assert (
+        _statuses(check_run(_rpc(chain), ev, history=False))[("ledger", "full_scenario_list")]
+        == "PASS"
+    )

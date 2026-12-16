@@ -1,4 +1,5 @@
-"""Regression tests for the review findings: attribution, gas floor, resend, monitor, scan, sponsors."""
+"""Regression tests: attribution, gas floor, resend, monitor, scan and sponsors."""
+
 import argparse
 import json
 import subprocess
@@ -9,16 +10,21 @@ from gasreef import cli
 from gasreef.decide import Facts, Outcome, classify, predict
 from gasreef.events import QUOTA_RESERVED_TOPIC, approval_events
 from gasreef.networks import CHALLENGE_SPONSOR, SPONSORS, WARMUP_SPONSOR
-from gasreef.rpc import Rpc, RpcError
+from gasreef.rpc import Rpc
 from gasreef.runner import submit
 from gasreef.scan import scan
 from gasreef.watch import alerts
 
-from test_verify_flow import world  # noqa: F401  (fixture)
-
 SENDER = "0x" + "11" * 20
-DECLINED = {"type": "0x53", "status": "0x0", "payer": CHALLENGE_SPONSOR, "from": SENDER,
-            "gasUsed": "0x71c0", "effectiveGasPrice": "0x3b9aca00", "logs": []}
+DECLINED = {
+    "type": "0x53",
+    "status": "0x0",
+    "payer": CHALLENGE_SPONSOR,
+    "from": SENDER,
+    "gasUsed": "0x71c0",
+    "effectiveGasPrice": "0x3b9aca00",
+    "logs": [],
+}
 FEE = 29120 * 10**9
 
 
@@ -34,15 +40,26 @@ def test_unclear_payment_is_unknown(delta):
 
 
 def test_approval_log_from_another_contract_is_ignored():
-    log = {"address": "0x" + "22" * 20, "data": "0x" + "00" * 64,
-           "topics": [QUOTA_RESERVED_TOPIC, "0x" + "00" * 32, "0x" + "00" * 32]}
+    log = {
+        "address": "0x" + "22" * 20,
+        "data": "0x" + "00" * 64,
+        "topics": [QUOTA_RESERVED_TOPIC, "0x" + "00" * 32, "0x" + "00" * 32],
+    }
     assert approval_events(dict(DECLINED, logs=[log])) == []
     assert len(approval_events(dict(DECLINED, logs=[dict(log, address=CHALLENGE_SPONSOR)]))) == 1
 
 
 def test_gas_limit_below_measured_use_is_not_a_success():
-    f = Facts(True, 1, 30_000 * 10**9, app_call_reverts=False, decision="Approved",
-              gas_limit=30_000, estimated_gas=29_022, measured_gas=34_266)
+    f = Facts(
+        True,
+        1,
+        30_000 * 10**9,
+        app_call_reverts=False,
+        decision="Approved",
+        gas_limit=30_000,
+        estimated_gas=29_022,
+        measured_gas=34_266,
+    )
     assert predict(f).outcome == Outcome.APP_REVERT_QUOTA_BURNED
 
 
@@ -71,13 +88,25 @@ def test_lost_reply_then_error_is_not_a_refusal():
 
 
 def test_clear_refusal_is_still_reported():
-    assert submit(_rpc(["errcode: 80004, errmsg: INVALID_ACCOUNT_ADDRESS"]), Signed)["errcode"] == 80004
+    assert (
+        submit(_rpc(["errcode: 80004, errmsg: INVALID_ACCOUNT_ADDRESS"]), Signed)["errcode"]
+        == 80004
+    )
 
 
 def test_monitor_alerts_on_unreadable_and_empty():
-    rep = {"vault": {}, "accounts": [{"label": "A", "budget_wei": 0, "calls_left": 0}], "log_windows_failed": 2}
+    rep = {
+        "vault": {},
+        "accounts": [{"label": "A", "budget_wei": 0, "calls_left": 0}],
+        "log_windows_failed": 2,
+    }
     text = " ".join(alerts(rep, 10, 10**19))
-    for needle in ("paused state", "vault could not be read", "log windows failed", "A: no budget left"):
+    for needle in (
+        "paused state",
+        "vault could not be read",
+        "log windows failed",
+        "A: no budget left",
+    ):
         assert needle in text
     assert "no budget" not in " ".join(alerts(rep, 10, 10**19, allow_empty=("A",)))
 
@@ -107,7 +136,18 @@ def test_watch_accepts_a_custom_address(world, capsys):
 
 def test_send_without_a_receipt_does_not_crash(world, capsys, monkeypatch):
     monkeypatch.setattr(cli, "wait_for_receipt", lambda *a, **k: None)
-    args = ["send", "--key", "A", "--sponsor", "challenge", "--app-run", "1", "--gas", "150000", "--yes"]
+    args = [
+        "send",
+        "--key",
+        "A",
+        "--sponsor",
+        "challenge",
+        "--app-run",
+        "1",
+        "--gas",
+        "150000",
+        "--yes",
+    ]
     assert cli.main(args) == 3
     assert "Do not resend" in capsys.readouterr().out
 
@@ -123,5 +163,7 @@ def test_revert_check_is_named_for_what_it_checks():
     from gasreef.verify import evaluate
 
     pre, post = {"budgets": {"A": 150, "B": 0}}, {"budgets": {"A": 0, "B": 0}}
-    checks = evaluate("revert_burn", "A", 150, 1, pre, post, "APP_REVERT_QUOTA_BURNED", [{"charged": 150}], 0, 5)
+    checks = evaluate(
+        "revert_burn", "A", 150, 1, pre, post, "APP_REVERT_QUOTA_BURNED", [{"charged": 150}], 0, 5
+    )
     assert "gas_was_consumed" in checks and "payer_paid_gas" not in checks and all(checks.values())

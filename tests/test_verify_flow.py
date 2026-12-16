@@ -1,7 +1,6 @@
 import json
 import os
 
-import pytest
 
 from gasreef import cli
 from gasreef.challenge import check_payment
@@ -10,27 +9,10 @@ from gasreef.decide import Facts, Outcome, classify, predict
 from gasreef.networks import CHAIN_ID, CHALLENGE_SPONSOR, REFERENCE_APP
 from gasreef.probe import run_data
 from gasreef.rpc import Rpc
-from gasreef.runner import address_of
 from gasreef.verify import evaluate
 
-from fake_chain import FakeChain
 
 
-@pytest.fixture
-def world(tmp_path, monkeypatch):
-    ks = {x: "0x" + os.urandom(32).hex() for x in "ABC"}
-    env = "".join(f"GASREEF_KEY_{x}={k}\n" for x, k in ks.items())
-    (tmp_path / ".env").write_text(env)
-    monkeypatch.chdir(tmp_path)
-    addr = {x: address_of(k) for x, k in ks.items()}
-    chain = FakeChain(addr.values(), {addr["A"]: 2 * 10**16, addr["B"]: 10**16})
-    monkeypatch.setattr(
-        cli,
-        "make_rpc",
-        lambda args, env: Rpc("http://fake", transport=chain.transport, sleep=lambda s: None),
-    )
-    monkeypatch.setattr("gasreef.runner.time.sleep", lambda s: None)
-    return chain, addr, tmp_path
 
 
 def test_budget_command(world, capsys):

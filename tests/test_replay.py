@@ -11,8 +11,6 @@ from gasreef.checkproof import check_run, check_with_transport, render_json, rep
 from gasreef.replay import Replayer, ReplayError, ReplayMiss, has_url, no_network
 from gasreef.rpc import Rpc
 
-from test_verify_flow import world  # noqa: F401  (fixture)
-
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "scripts"))
 import record_proof  # noqa: E402
 import reproduce  # noqa: E402
