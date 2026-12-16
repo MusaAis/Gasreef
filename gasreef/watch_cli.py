@@ -16,6 +16,7 @@ from .networks import PUBLIC_RPC, SPONSORS
 from .rpc import Rpc, RpcError
 from .vault import DEFAULT_GAS_UNITS
 from .watch import collect, evaluate, format_report, format_status
+from .replay import ReplayError, Replayer
 
 EXIT_UNREADABLE = 4
 
@@ -52,6 +53,10 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
     p.add_argument("--allow-empty", action="append", metavar="LABEL",
                    help="account expected to have no budget (repeatable)")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--interval", type=float, default=None,
+                   help="repeat the read-only watch report at this interval in seconds")
+    p.add_argument("--block", type=int, help="pin all report reads to this block number")
+    p.add_argument("--replay", metavar="DIR", help="answer all reads from a recorded run")
 
 
 def register(subparsers) -> argparse.ArgumentParser:
@@ -94,12 +99,22 @@ def run(args, env, transport=None) -> int:
         rpc = Rpc(PUBLIC_RPC, max_rps=10**9, transport=transport, sleep=lambda s: None)
     else:
         from .cli import make_rpc  # imported here so that cli can import this module
-        rpc = make_rpc(args, env)
+        if args.replay:
+            rpc = Rpc(
+                "replay",
+                max_rps=10**9,
+                transport=Replayer(args.replay),
+                sleep=lambda s: None,
+            )
+        else:
+            rpc = make_rpc(args, env)
     try:
         gas = args.gas or advise(args.sponsor, None)["gas_limit"]
-        rep = collect(rpc, args.sponsor, acc, args.window, gas, args.max_fee)
-    except (RpcError, ValueError, KeyError, TypeError) as e:
+        rep = collect(rpc, args.sponsor, acc, args.window, gas, args.max_fee, block=args.block)
+    except (RpcError, ReplayError, ValueError, KeyError, TypeError) as e:
         return _fail(f"the report could not be read ({type(e).__name__})")
+    if rep.get("block_read_failed"):
+        return _fail("the report could not be read (RPC error)")
     floor = None if args.min_vault is None else int(args.min_vault * 10**18)
     result = evaluate(rep, min_vault_wei=floor, gas_units=args.gas_units, min_calls=args.min_calls,
                       alert_empty=True, allow_empty=tuple(args.allow_empty or ()))

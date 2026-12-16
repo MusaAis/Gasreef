@@ -78,13 +78,13 @@ def sponsor_kind(sponsor: str) -> str:
     return "challenge"
 
 
-def allowance(rpc: Rpc, sponsor: str, account: str) -> Optional[int]:
+def allowance(rpc: Rpc, sponsor: str, account: str, block: str = "latest") -> Optional[int]:
     """Read FaucetSponsor allowanceOf(address). Unknown reads stay unknown."""
     try:
         words = parse_words(
             rpc.call(
                 "eth_call",
-                [{"to": sponsor, "data": "0xbfd2385e" + addr_word(account)}, "latest"],
+                [{"to": sponsor, "data": "0xbfd2385e" + addr_word(account)}, block],
             )
         )
         return words[0] if words else None
@@ -114,7 +114,7 @@ def decode_approval(kind: str, log: dict) -> dict:
     else:
         event = {
             "account": "0x" + log["topics"][1][-40:] if len(log.get("topics", [])) > 1 else "",
-            "charged": 0,
+            "charged": None,  # the log has no amount
             "nonce": None,
         }
     return event
@@ -142,17 +142,20 @@ def approval_logs(rpc: Rpc, sponsor: str, kind: str, start: int, end: int):
 
 
 def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: int,
-            gas_price: int = 10**9) -> dict:
+            gas_price: int = 10**9, block: Optional[int] = None) -> dict:
+    if block is not None and block < 0:
+        raise ValueError("block must be non-negative")
     kind = sponsor_kind(sponsor)
-    try:
-        latest = int(rpc.call("eth_blockNumber"), 16)
-    except RpcError:
-        raise
-    except (TypeError, ValueError):
-        latest = 0
-        block_read_failed = True
+    block_read_failed = False
+    if block is not None:
+        latest = block
     else:
-        block_read_failed = False
+        try:
+            latest = int(rpc.call("eth_blockNumber"), 16)
+        except (TypeError, ValueError):
+            latest, block_read_failed = 0, True
+    # A pinned run reads every value at that block. A live run reads the head.
+    head = "latest" if block is None else hex(block)
     start = max(0, latest - window)
     t_end, t_start = _timestamp(rpc, latest), _timestamp(rpc, start)
     secs = None
@@ -160,13 +163,13 @@ def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: 
         secs = t_end - t_start
     per_hour = (lambda wei: wei * 3600 / secs) if secs else (lambda wei: None)
     if kind == "challenge":
-        cfg = policy_config(rpc, sponsor)
-        now = None if block_read_failed else vault_status(rpc, sponsor)
+        cfg = policy_config(rpc, sponsor, head)
+        now = None if block_read_failed else vault_status(rpc, sponsor, head)
         then = vault_status(rpc, sponsor, hex(start)) if latest else None
         paused = cfg.get("paused")
     else:
         cfg = None
-        read, _why = (None, "") if block_read_failed else read_vault(rpc, sponsor)
+        read, _why = (None, "") if block_read_failed else read_vault(rpc, sponsor, block=head)
         now = (
             {
                 "locked_wei": read.locked_wei,
@@ -181,9 +184,11 @@ def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: 
     logs, failed = approval_logs(rpc, sponsor, kind, start + 1, latest) if latest else ([], 0)
     by_acct: Dict[str, dict] = {}
     for e in logs:
-        r = by_acct.setdefault(e["account"].lower(), {"count": 0, "reserved_wei": 0})
+        empty = {"count": 0, "reserved_wei": None if kind == "core" else 0}
+        r = by_acct.setdefault(e["account"].lower(), empty)
         r["count"] += 1
-        r["reserved_wei"] += e["charged"]
+        if kind != "core":
+            r["reserved_wei"] += e["charged"]
     vault = {
         "locked_wei": now and now["locked_wei"],
         "max_gas_price_wei": now and now["max_gas_price_wei"],
@@ -200,9 +205,9 @@ def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: 
     if kind != "core":
         for label, addr in accounts.items():
             b = (
-                remaining_budget(rpc, sponsor, addr)
+                remaining_budget(rpc, sponsor, addr, head)
                 if kind == "challenge"
-                else allowance(rpc, sponsor, addr)
+                else allowance(rpc, sponsor, addr, head)
             )
             used = by_acct.get(addr.lower(), {"count": 0, "reserved_wei": 0})
             rate = per_hour(used["reserved_wei"])
@@ -214,24 +219,20 @@ def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: 
                 "hours_to_empty": b / rate if b and rate else None,
             })
     watched = {x.lower() for x in accounts.values()}
-    others = sorted(by_acct.items(), key=lambda kv: -kv[1]["reserved_wei"])
+    others = sorted(by_acct.items(),
+                    key=lambda kv: (-(kv[1]["reserved_wei"] or 0), -kv[1]["count"]))
     report = {
         "sponsor": sponsor, "block": latest, "window_blocks": latest - start,
         "window_seconds": secs,
         "seconds_per_block": secs / (latest - start) if secs and latest > start else None,
         "gas_per_call": gas, "gas_price_wei": gas_price, "vault": vault, "accounts": accts,
         "reservations_in_window": len(logs),
-        "reserved_wei_in_window": sum(e["charged"] for e in logs),
+        "reserved_wei_in_window": None if kind == "core" else sum(e["charged"] for e in logs),
         "log_windows_failed": failed,
         "other_accounts": [{"address": a, **v} for a, v in others if a not in watched][:5],
     }
     if kind != "challenge":
         report["sponsor_kind"] = kind
-    if kind == "core":
-        # TargetedSponsored logs carry no amount: the count is known, the sum is not.
-        report["reserved_wei_in_window"] = None
-        for other in report["other_accounts"]:
-            other["reserved_wei"] = None
     if block_read_failed:
         report["block_read_failed"] = True
     return report

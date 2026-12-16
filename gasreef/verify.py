@@ -93,6 +93,80 @@ def default_scenarios(gas: int = 150_000, over_cap_gas: int = 350_000) -> List[S
     ]
 
 
+@dataclass
+class SizingScenario:
+    id: str
+    title: str
+    label: str
+    app_run: int
+    prediction: str
+    sizing_mode: str
+
+
+def sizing_scenarios() -> List[SizingScenario]:
+    """Describe the two account-B sizing sends for ChallengeSponsor evidence."""
+    return [
+        SizingScenario(
+            "sizing-default",
+            "Account B run(1) with the old default sizing",
+            "B",
+            1,
+            "SPONSORED_OK",
+            "default",
+        ),
+        SizingScenario(
+            "sizing-sized",
+            "Account B run(1) with the sized request",
+            "B",
+            1,
+            "SPONSORED_OK",
+            "sizing",
+        ),
+    ]
+
+
+@dataclass
+class ExtendedScenario:
+    id: str
+    title: str
+    label: str
+    app_run: int
+    gas: Optional[int]
+    prediction: str
+    fee_refusal: bool = False
+
+
+def extended_scenarios() -> List[ExtendedScenario]:
+    """Describe the three extended evidence requests."""
+    return [
+        ExtendedScenario(
+            "extended-run-2",
+            "Account B sends run(2)",
+            "B",
+            2,
+            None,
+            "SPONSORED_OK",
+        ),
+        ExtendedScenario(
+            "extended-low-gas",
+            "Account B sends run(1) below the gas need",
+            "B",
+            1,
+            20_000,
+            "APP_REVERT_QUOTA_BURNED",
+        ),
+        ExtendedScenario(
+            "extended-fee-cap",
+            "Account B names a fee cap above the vault gas-price cap",
+            "B",
+            1,
+            None,
+            "REJECTED_PRE_INCLUSION",
+            True,
+        ),
+    ]
+
+
 def evaluate(
     expect: str,
     label: str,

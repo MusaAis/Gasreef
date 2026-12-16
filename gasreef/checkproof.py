@@ -15,7 +15,7 @@ from .events import approval_events
 from .replay import Replayer
 from .rpc import Rpc, RpcError
 from .tx import rpc_hash, rpc_sender
-from .verify import default_scenarios
+from .verify import default_scenarios, extended_scenarios, sizing_scenarios
 
 PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
 
@@ -196,6 +196,23 @@ def check_scenario(rpc: Rpc, ev: dict, s: dict, hist: Tuple[bool, str]) -> List[
             fee is not None and s.get("sender_delta_wei") == -fee,
             "the sender paid its own gas",
         )
+    evidence_set = ev.get("set") or ev.get("evidence_set")
+    if evidence_set in ("sizing", "extended"):
+        reserve = s.get("reservation_wei")
+        if reserve is None:
+            reserve = s.get("gas", 0) * s.get("max_fee", 0)
+        c.add(
+            "reservation_equals_limit_times_fee_cap",
+            reserve == s.get("gas", 0) * s.get("max_fee", 0),
+            f"{reserve} wei = {s.get('gas')} gas x {s.get('max_fee')} wei",
+        )
+        before = s.get("pre", {}).get("budgets", {}).get(lab)
+        after = s.get("post", {}).get("budgets", {}).get(lab)
+        c.add(
+            "quota_before_after",
+            before is not None and after is not None and before - after == reserve,
+            f"quota changed from {before} to {after}",
+        )
     _history_checks(c, rpc, ev, s, hist, blk)
     return c.rows
 
@@ -203,7 +220,15 @@ def check_scenario(rpc: Rpc, ev: dict, s: dict, hist: Tuple[bool, str]) -> List[
 def check_ledger(ev: dict) -> List[dict]:
     """Checks on the recorded snapshots only: continuity between steps and total budget spent."""
     c = _Checks()
-    expected, got = [s.id for s in default_scenarios()], [s["id"] for s in ev["scenarios"]]
+    evidence_set = ev.get("set") or ev.get("evidence_set") or "default"
+    if evidence_set == "sizing":
+        expected = [s.id for s in sizing_scenarios()]
+    elif evidence_set == "extended":
+        expected = [s.id for s in extended_scenarios()]
+    else:
+        expected = [s.id for s in default_scenarios()]
+    expected = ev.get("selected_scenarios", expected)
+    got = [s["id"] for s in ev["scenarios"]]
     c.add(
         "full_scenario_list",
         got == expected,
@@ -232,6 +257,22 @@ def check_ledger(ev: dict) -> List[dict]:
         ok,
         "initial minus final budget equals the sum of logged reservations per account",
     )
+    if evidence_set == "sizing" and len(ev["scenarios"]) == 2:
+        first, second = ev["scenarios"]
+        expected_ratio = (
+            first.get("reservation_wei", 0) / second.get("reservation_wei", 0)
+            if second.get("reservation_wei")
+            else None
+        )
+        recorded_ratio = ev.get("ratio")
+        c.add(
+            "sizing_reservation_ratio",
+            expected_ratio is not None
+            and recorded_ratio is not None
+            and abs(expected_ratio - recorded_ratio) < 1e-12
+            and second.get("ratio") == recorded_ratio,
+            f"recorded ratio {recorded_ratio}, recomputed ratio {expected_ratio}",
+        )
     return c.rows
 
 

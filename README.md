@@ -11,7 +11,7 @@ Guard and audit Pharos sponsored transactions: before the send, after it, and ag
 [![ci](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml/badge.svg)](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![network](https://img.shields.io/badge/network-Pharos%20Atlantic%20Testnet-18e0f0)](https://atlantic.pharosscan.xyz)
-[![tests](https://img.shields.io/badge/tests-556%20passing-brightgreen)](docs/build.md)
+[![tests](https://img.shields.io/badge/tests-561%20passing-brightgreen)](docs/build.md)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
 
@@ -27,7 +27,7 @@ Gasreef is a Python library and command line tool for Pharos native sponsored tr
 |---|---|
 | 4 of 4 declined requests were included in blocks with status `0x0`, and the sender paid gas | Atlantic Testnet, 6 transactions, 2026-12-14, version 0.3.2 |
 | The receipt `payer` field named the sponsor on all 4 declines, so it cannot show who paid | Same run |
-| Both approved calls reserved 4.38 times the receipt fee, and the reverted call reserved the same as the successful one | Same run |
+| Two approved calls each reserved 0.000150 PROS, for one successful call and one reverted call | Same run, 2 approved calls |
 | 80 of 80 declined requests were included in blocks, and the senders paid gas | Atlantic Testnet, 20 runs, 120 transactions, 2026-12-15, commit `d5a12f8` |
 
 - A sponsor pays only for requests that match its rules. A declined request still lands in a block.
@@ -62,8 +62,8 @@ More in [How it works](docs/how-it-works.md).
 
 | Fact | Value |
 |---|---|
-| Version | 0.3.5 |
-| Tests | 556 |
+| Version | 0.4.0 |
+| Tests | 561 |
 | Web tests | 98 |
 | Python | >=3.10 |
 | rlp | >=4.0 |
@@ -87,6 +87,8 @@ No account and no key. Python 3.10 or newer.
 
 More in [Preflight checks](docs/preflight-checks.md), [SDK](docs/sdk.md), [MCP server](docs/mcp.md) and [Deployment](docs/deployment.md).
 
+**Node:** run `cd npm && npm ci && node bin/gasreef.mjs --help` from a checkout. The Node commands are read-only and need no key.
+
 ## Verified results
 
 | Date (UTC) | Result | Environment | Sample | Version |
@@ -98,7 +100,7 @@ More in [Preflight checks](docs/preflight-checks.md), [SDK](docs/sdk.md), [MCP s
 | 2026-12-12 | Measured gas receipts re-read: all match | Public RPC | 7 receipts | commit `2c86ae8` |
 | 2026-12-13 | Vault audit of the recorded run: 6 of 6 blocks matched | Public RPC | 6 transactions | 0.2.0 |
 | 2026-12-15 | Vault audit of a 50,000-block range: 13 of 13 blocks matched, no unexplained vault change | Public RPC | 13 blocks | 0.3.4 |
-| 2026-12-15 | Six scenarios repeated 20 times: 120 of 120 predictions matched | Atlantic Testnet, ChallengeSponsor | 120 transactions | commit `d5a12f8` |
+| 2026-12-15 | Six boundary scenarios, 20 rounds, 3 accounts: predictions matched in 120 of 120 transactions | Atlantic Testnet, ChallengeSponsor | 120 transactions | commit `d5a12f8` |
 | 2026-12-15 | Vault audit over 200,000 blocks: ChallengeSponsor 95 of 95 blocks matched | Public RPC | 95 blocks, 91 transactions | commit `d5a12f8` |
 
 Transaction hashes and the ledger are in [Proofs](docs/proofs.md).

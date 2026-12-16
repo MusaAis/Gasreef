@@ -25,7 +25,7 @@ from .challenge import policy_config, remaining_budget
 from .networks import CHALLENGE_SPONSOR, CORE_SPONSOR, WARMUP_SPONSOR
 from .runner import send_sponsored, snapshot, submit, wait_for_receipt
 from .sizer import size as size_request
-from .verify import default_scenarios, evaluate
+from .verify import default_scenarios, evaluate, extended_scenarios, sizing_scenarios
 from . import proof as proofmod
 from .events import approval_events
 from .scan import scan
@@ -373,6 +373,8 @@ def failed_checks(rec) -> list:
 
 def cmd_verify(args, env):
     rpc = make_rpc(args, env)
+    if args.set != "default":
+        return _cmd_verify_evidence_set(args, env, rpc)
     keysmap = {label: wallet(env, label)[0] for label in ("A", "B", "C")}
     acc = _accounts(env)
     if len(acc) < 3:
@@ -511,6 +513,203 @@ def cmd_verify(args, env):
     pathlib.Path(args.proof_md).write_text(proofmod.render(evidence))
     print(f"wrote {evfile} and {args.proof_md}")
     return 0 if all(r["passed"] for r in done) else 2
+
+
+def _cmd_verify_evidence_set(args, env, rpc):
+    accounts = _accounts(env)
+    if "B" not in accounts:
+        print("GASREEF_KEY_B must be set in .env")
+        return 1
+    sender = accounts["B"]
+    sponsor = CHALLENGE_SPONSOR
+    cfg = policy_config(rpc, sponsor)
+    rows = []
+    sizing_record = None
+
+    def request(app_run, gas, max_fee):
+        nonce, _, _ = resolve_nonce(rpc, sender)
+        call = Call(REFERENCE_APP, 0, run_data(app_run))
+        ctx = build_context(sender, nonce, gas, max_fee, [call])
+        result = preflight(rpc, ctx, sponsor)
+        return call, ctx, result["verdict"]
+
+    if args.set == "sizing":
+        call = Call(REFERENCE_APP, 0, run_data(1))
+        sizing = size_request(
+            rpc, sender, sponsor, call, gas=150_000, max_fee=args.max_fee
+        )
+        sizing_record = sizing.to_dict()
+        if not sizing.ok or sizing.gas_limit is None or sizing.max_fee_per_gas is None:
+            print(f"sizing set stopped: size returned {sizing.outcome.value}")
+            print(json.dumps(sizing_record, indent=2))
+            return 2
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        size_dir = pathlib.Path("proof") / "sizing"
+        size_dir.mkdir(parents=True, exist_ok=True)
+        size_file = size_dir / f"size-{stamp}.json"
+        size_file.write_text(json.dumps(sizing_record, indent=2) + "\n")
+        scenario_defs = sizing_scenarios()
+        rows = [
+            (scenario_defs[0].id, scenario_defs[0].app_run, 150_000, args.max_fee,
+             Outcome(scenario_defs[0].prediction)),
+            (scenario_defs[1].id, scenario_defs[1].app_run, sizing.gas_limit,
+             sizing.max_fee_per_gas, Outcome(scenario_defs[1].prediction)),
+        ]
+        print(f"size output saved to {size_file}")
+        print(json.dumps(sizing_record, indent=2))
+    else:
+        for scenario in extended_scenarios():
+            fee = (
+                (cfg.get("vault_max_gas_price_wei") or args.max_fee) + 1
+                if scenario.fee_refusal
+                else args.max_fee
+            )
+            if scenario.id == "extended-run-2":
+                call = Call(REFERENCE_APP, 0, run_data(scenario.app_run))
+                sized = size_request(rpc, sender, sponsor, call, max_fee=args.max_fee)
+                gas = sized.gas_limit
+                if gas is None:
+                    print(f"{scenario.id}: sizing returned {sized.outcome.value}; stopping")
+                    return 2
+            elif scenario.gas is not None:
+                gas = scenario.gas
+            else:
+                call = Call(REFERENCE_APP, 0, run_data(scenario.app_run))
+                sized = size_request(rpc, sender, sponsor, call, max_fee=args.max_fee)
+                gas = sized.gas_limit
+                if gas is None:
+                    print(f"{scenario.id}: sizing returned {sized.outcome.value}; stopping")
+                    return 2
+            rows.append((scenario.id, scenario.app_run, gas, fee, Outcome(scenario.prediction)))
+
+    selected_ids = set(args.only.split(",")) if args.only else None
+    if selected_ids is not None:
+        rows = [row for row in rows if row[0] in selected_ids]
+    if not rows:
+        print("no scenarios selected")
+        return 2
+    plans = []
+    for scenario_id, app_run, gas, fee, expected in rows:
+        call, ctx, verdict = request(app_run, gas, fee)
+        matched = matches(expected, verdict.outcome)
+        plans.append((scenario_id, app_run, gas, fee, expected, call, ctx, verdict, matched))
+        print(
+            f"- {scenario_id}: predicted {verdict.outcome.value}; "
+            f"expected {expected.value}; {'matches' if matched else 'MISMATCH'}"
+        )
+        if args.set == "extended" and not matched:
+            print("extended set stopped before any send")
+            return 2
+        if args.set == "sizing" and not matched:
+            print("sizing set stopped before any send")
+            return 2
+
+    if not args.broadcast:
+        print("dry run only. Predictions ran before any send.")
+        return 0
+
+    print("worst-case quota reservation before first send:")
+    for scenario_id, _app_run, gas, fee, *_ in plans:
+        print(f"  {scenario_id}: {gas} x {fee} = {gas * fee} wei")
+
+    keysmap = {label: wallet(env, label)[0] for label in ("B",)}
+    if not keysmap["B"]:
+        print("GASREEF_KEY_B must be set in .env")
+        return 1
+    initial = snapshot(rpc, sponsor, accounts)
+    recorded = []
+    mismatch = False
+    for scenario_id, _app_run, gas, fee, expected, call, _ctx, predicted, _matched in plans:
+        pre = snapshot(rpc, sponsor, accounts)
+        out = send_sponsored(rpc, keysmap["B"], sponsor, call, gas, fee)
+        tx_data = {
+            "hash": out.get("hash"),
+            "nonce": out.get("nonce"),
+            "send_error": out.get("send_error"),
+            "timeout": out.get("timeout"),
+        }
+        receipt = out.get("receipt")
+        if out.get("send_error"):
+            observed_verdict = classify({"send_error": out["send_error"]})
+            explained = {"outcome": observed_verdict.outcome.value,
+                         "reasons": observed_verdict.reasons}
+            approvals, sender_delta = [], None
+            gas_used, fee_wei, block_number = None, None, None
+        elif receipt:
+            detail = explain(rpc, out["hash"], sponsor)
+            observed_verdict = detail["verdict"]
+            explained = {key: value for key, value in detail.items() if key != "verdict"}
+            explained["outcome"] = observed_verdict.outcome.value
+            explained["reasons"] = observed_verdict.reasons
+            approvals = approval_events(receipt, sponsor)
+            sender_delta = detail.get("sender_delta_wei")
+            gas_used, fee_wei = detail.get("gas_used"), detail.get("fee_wei")
+            block_number = int(receipt["blockNumber"], 16)
+        else:
+            observed_verdict = None
+            explained = {"outcome": "UNKNOWN", "reasons": ["no receipt yet"]}
+            approvals, sender_delta = [], None
+            gas_used, fee_wei, block_number = None, None, None
+        post = snapshot(rpc, sponsor, accounts)
+        item = {
+            "id": scenario_id,
+            "title": scenario_id,
+            "label": "B",
+            "sender": sender,
+            "gas": gas,
+            "max_fee": fee,
+            "reservation_wei": gas * fee,
+            "call": {"to": call.to, "value": call.value,
+                     "data": "0x" + call.data.hex()},
+            "payer_data": "0x",
+            "predicted": predicted.outcome.value,
+            "expected": expected.value,
+            "observed": explained["outcome"],
+            "tx": tx_data,
+            "pre": pre,
+            "post": post,
+            "explain": explained,
+            "approvals": approvals,
+            "sender_delta_wei": sender_delta,
+            "gas_used": gas_used,
+            "fee_wei": fee_wei,
+            "block": block_number,
+            "prediction_matched": bool(
+                observed_verdict and matches(predicted.outcome, observed_verdict.outcome)
+            ),
+        }
+        recorded.append(item)
+        if not item["prediction_matched"]:
+            mismatch = True
+            print(f"{scenario_id}: observed {item['observed']} differs from prediction")
+            break
+    if not recorded:
+        return 1
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    outdir = pathlib.Path("proof") / args.set
+    outdir.mkdir(parents=True, exist_ok=True)
+    evidence_path = outdir / f"run-{stamp}.json"
+    evidence = {
+        "set": args.set,
+        "generated_at": stamp,
+        "chain_id": CHAIN_ID,
+        "sponsor": sponsor,
+        "config": cfg,
+        "accounts": accounts,
+        "initial": initial,
+        "scenarios": recorded,
+        "size": sizing_record,
+        "selected_scenarios": [item["id"] for item in recorded],
+    }
+    if args.set == "sizing" and len(recorded) == 2:
+        first, second = recorded
+        ratio = (first["reservation_wei"] / second["reservation_wei"]
+                 if second["reservation_wei"] else None)
+        evidence["ratio"] = ratio
+        second["ratio"] = ratio
+    evidence_path.write_text(json.dumps(evidence, indent=2, default=str) + "\n")
+    print(f"wrote {evidence_path}")
+    return 2 if mismatch else 0
 
 
 def cmd_check_proof(args, env):
@@ -781,6 +980,7 @@ def main(argv=None):
         help="run the boundary scenarios against the ChallengeSponsor (dry run unless --broadcast)",
     )
     sv.add_argument("--broadcast", action="store_true")
+    sv.add_argument("--set", choices=("default", "sizing", "extended"), default="default")
     sv.add_argument("--only", help="comma-separated scenario ids")
     sv.add_argument("--gas", type=int, default=150000)
     sv.add_argument("--max-fee", type=int, default=10**9)
