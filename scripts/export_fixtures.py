@@ -23,7 +23,18 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from fakes_guard import GWEI, Chain  # noqa: E402
 
-from gasreef import challenge, checks, cli, decide, events, gas, mcp_server, networks, replay  # noqa: E402
+from gasreef import (  # noqa: E402
+    challenge,
+    checks,
+    cli,
+    decide,
+    events,
+    gas,
+    mcp_server,
+    networks,
+    replay,
+    watch,
+)
 from gasreef.abi import ALLOWANCE_OF_SELECTOR, WILLPAY_SELECTOR  # noqa: E402
 from gasreef.rpc import Rpc  # noqa: E402
 from gasreef.runner import address_of  # noqa: E402
@@ -106,14 +117,27 @@ def world(cls=Chain, **tweaks):
 
 
 def run_cli(transport, argv):
+    """Run one command in an empty folder that holds only the dummy test keys.
+
+    The folder keeps the command from reading a real `.env`, and no GASREEF_* variable of the
+    caller reaches it, so the output is the same on every machine.
+    """
     rpc = Rpc("http://fake", transport=transport, sleep=lambda s: None)
     saved = cli.make_rpc
     cli.make_rpc = lambda args, env: rpc
+    held = {k: os.environ.pop(k) for k in list(os.environ) if k.startswith("GASREEF_")}
+    home = os.getcwd()
     out = io.StringIO()
     try:
-        with contextlib.redirect_stdout(out):
-            code = cli.main(argv)
+        with tempfile.TemporaryDirectory() as folder:
+            lines = "".join(f"GASREEF_KEY_{k}={v}\n" for k, v in KEYS.items())
+            (pathlib.Path(folder) / ".env").write_text(lines)
+            os.chdir(folder)
+            with contextlib.redirect_stdout(out):
+                code = cli.main(argv)
     finally:
+        os.chdir(home)
+        os.environ.update(held)
         cli.make_rpc = saved
     return code, out.getvalue()
 
@@ -536,6 +560,70 @@ def pointers():
     return doc([audit]), doc([proof])
 
 
+def watch_cases():
+    """The monitor's verdict on report dicts, plus one recorded `watch` run on the fake chain."""
+    vault = {
+        "locked_wei": 10**21,
+        "max_gas_price_wei": 20 * GWEI,
+        "pending_exit_wei": 0,
+        "paused": False,
+        "burn_wei": 0,
+    }
+    good = {"label": "A", "budget_wei": 10**16, "calls_left": 60}
+    empty = {"label": "C", "budget_wei": 0, "calls_left": 0}
+    unread = {
+        "locked_wei": None,
+        "max_gas_price_wei": None,
+        "pending_exit_wei": None,
+        "paused": None,
+    }
+    rows = [
+        ("ok", {"vault": vault, "accounts": [good]}, {}),
+        ("warn-account-empty", {"vault": vault, "accounts": [empty]}, {}),
+        ("ok-empty-account-allowed", {"vault": vault, "accounts": [empty]}, {"allow_empty": ["C"]}),
+        ("warn-few-calls", {"vault": vault, "accounts": [dict(good, calls_left=3)]}, {}),
+        ("warn-log-windows-failed", {"vault": vault, "accounts": [], "log_windows_failed": 2}, {}),
+        ("warn-below-minimum", {"vault": vault, "accounts": []}, {"min_vault_wei": 10**22}),
+        ("warn-thin-vault", {"vault": dict(vault, locked_wei=410 * PROS), "accounts": []}, {}),
+        ("blocked-below-water", {"vault": dict(vault, locked_wei=100 * PROS), "accounts": []}, {}),
+        ("blocked-paused", {"vault": dict(vault, paused=True), "accounts": []}, {}),
+        ("blocked-exit-pending", {"vault": dict(vault, pending_exit_wei=PROS), "accounts": []}, {}),
+        (
+            "blocked-beats-unreadable",
+            {"vault": dict(vault, locked_wei=100 * PROS, pending_exit_wei=None), "accounts": []},
+            {},
+        ),
+        ("unknown-vault-unread", {"vault": unread, "accounts": []}, {}),
+        ("unknown-paused-unread", {"vault": dict(vault, paused=None), "accounts": []}, {}),
+        (
+            "warn-account-budget-unread",
+            {"vault": vault, "accounts": [dict(good, budget_wei=None)]},
+            {},
+        ),
+    ]
+    cases = []
+    for name, report, options in rows:
+        kwargs = {k: tuple(v) if k == "allow_empty" else v for k, v in options.items()}
+        result = watch.evaluate(report, **kwargs)
+        cases.append(
+            {
+                "name": "evaluate-" + name,
+                "input": {"kind": "evaluate", "report": canon(report), "options": canon(options)},
+                "expect": canon(result.to_dict()),
+            }
+        )
+    chain = world()
+    cases.append(
+        command_case(
+            "watch-challenge-recorded",
+            chain,
+            ["watch", "--json", "--sponsor", "challenge", "--window", "40", "--allow-empty", "C"],
+            "the pool report of the challenge sponsor on the fake chain",
+        )
+    )
+    return cases
+
+
 def build():
     audit, proof = pointers()
     return {
@@ -551,6 +639,7 @@ def build():
         "replay.json": proof,
         "mcp_tools.json": doc([{"name": "tools", "input": {}, "expect": canon(mcp_server.TOOLS)}]),
         "cli.json": commands(),
+        "watch.json": doc(watch_cases()),
     }
 
 

@@ -1,0 +1,743 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "alerts": [],
+    "exit_code": 0,
+    "status": "OK",
+    "unreadable": [],
+    "vault_reason": "locked balance covers the estimated water level",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [
+      {
+       "budget_wei": "10000000000000000",
+       "calls_left": 60,
+       "label": "A"
+      }
+     ],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "1000000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-ok"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "C: no budget left"
+    ],
+    "exit_code": 2,
+    "status": "WARN",
+    "unreadable": [],
+    "vault_reason": "locked balance covers the estimated water level",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [
+      {
+       "budget_wei": 0,
+       "calls_left": 0,
+       "label": "C"
+      }
+     ],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "1000000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-warn-account-empty"
+  },
+  {
+   "expect": {
+    "alerts": [],
+    "exit_code": 0,
+    "status": "OK",
+    "unreadable": [],
+    "vault_reason": "locked balance covers the estimated water level",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {
+     "allow_empty": [
+      "C"
+     ]
+    },
+    "report": {
+     "accounts": [
+      {
+       "budget_wei": 0,
+       "calls_left": 0,
+       "label": "C"
+      }
+     ],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "1000000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-ok-empty-account-allowed"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "A: 3 calls left, below 10"
+    ],
+    "exit_code": 2,
+    "status": "WARN",
+    "unreadable": [],
+    "vault_reason": "locked balance covers the estimated water level",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [
+      {
+       "budget_wei": "10000000000000000",
+       "calls_left": 3,
+       "label": "A"
+      }
+     ],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "1000000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-warn-few-calls"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "2 log windows failed, so usage is undercounted"
+    ],
+    "exit_code": 2,
+    "status": "WARN",
+    "unreadable": [],
+    "vault_reason": "locked balance covers the estimated water level",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [],
+     "log_windows_failed": 2,
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "1000000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-warn-log-windows-failed"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "vault WARN: locked balance is below the configured minimum (locked 1000.000000000 PROS, estimated water level 400.000000000 PROS)"
+    ],
+    "exit_code": 2,
+    "status": "WARN",
+    "unreadable": [],
+    "vault_reason": "locked balance is below the configured minimum",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {
+     "min_vault_wei": "10000000000000000000000"
+    },
+    "report": {
+     "accounts": [],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "1000000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-warn-below-minimum"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "vault WARN: locked balance is less than 5% above the estimated water level (locked 410.000000000 PROS, estimated water level 400.000000000 PROS)"
+    ],
+    "exit_code": 2,
+    "status": "WARN",
+    "unreadable": [],
+    "vault_reason": "locked balance is less than 5% above the estimated water level",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "410000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-warn-thin-vault"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "vault BLOCKED: locked balance is below the estimated water level (locked 100.000000000 PROS, estimated water level 400.000000000 PROS)"
+    ],
+    "exit_code": 3,
+    "status": "BLOCKED",
+    "unreadable": [],
+    "vault_reason": "locked balance is below the estimated water level",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "100000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-blocked-below-water"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "vault BLOCKED: registry is paused (locked 1000.000000000 PROS, estimated water level 400.000000000 PROS)"
+    ],
+    "exit_code": 3,
+    "status": "BLOCKED",
+    "unreadable": [],
+    "vault_reason": "registry is paused",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "1000000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": true,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-blocked-paused"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "vault BLOCKED: a sponsor exit is pending (locked 1000.000000000 PROS, estimated water level 400.000000000 PROS)"
+    ],
+    "exit_code": 3,
+    "status": "BLOCKED",
+    "unreadable": [],
+    "vault_reason": "a sponsor exit is pending",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "1000000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": "1000000000000000000"
+     }
+    }
+   },
+   "name": "evaluate-blocked-exit-pending"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "vault BLOCKED: locked balance is below the estimated water level (locked 100.000000000 PROS, estimated water level 400.000000000 PROS)",
+     "the vault could not be read"
+    ],
+    "exit_code": 3,
+    "status": "BLOCKED",
+    "unreadable": [
+     "pending exit"
+    ],
+    "vault_reason": "locked balance is below the estimated water level",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "100000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": null
+     }
+    }
+   },
+   "name": "evaluate-blocked-beats-unreadable"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "the paused state could not be read",
+     "the vault could not be read"
+    ],
+    "exit_code": 4,
+    "status": "UNKNOWN",
+    "unreadable": [
+     "locked balance",
+     "gas-price cap",
+     "pending exit",
+     "paused state"
+    ],
+    "vault_reason": "the vault could not be read",
+    "water_level_is_estimate": true,
+    "water_level_wei": null
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [],
+     "vault": {
+      "locked_wei": null,
+      "max_gas_price_wei": null,
+      "paused": null,
+      "pending_exit_wei": null
+     }
+    }
+   },
+   "name": "evaluate-unknown-vault-unread"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "the paused state could not be read"
+    ],
+    "exit_code": 4,
+    "status": "UNKNOWN",
+    "unreadable": [
+     "paused state"
+    ],
+    "vault_reason": "locked balance covers the estimated water level",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "1000000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": null,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-unknown-paused-unread"
+  },
+  {
+   "expect": {
+    "alerts": [
+     "A: budget could not be read"
+    ],
+    "exit_code": 2,
+    "status": "WARN",
+    "unreadable": [],
+    "vault_reason": "locked balance covers the estimated water level",
+    "water_level_is_estimate": true,
+    "water_level_wei": "400000000000000000000"
+   },
+   "input": {
+    "kind": "evaluate",
+    "options": {},
+    "report": {
+     "accounts": [
+      {
+       "budget_wei": null,
+       "calls_left": 60,
+       "label": "A"
+      }
+     ],
+     "vault": {
+      "burn_wei": 0,
+      "locked_wei": "1000000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": 0
+     }
+    }
+   },
+   "name": "evaluate-warn-account-budget-unread"
+  },
+  {
+   "expect": {
+    "exit": 2,
+    "json": {
+     "accounts": [
+      {
+       "address": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       "budget_wei": "20000000000000000",
+       "calls_left": 486,
+       "hours_to_empty": null,
+       "label": "A",
+       "recent_reservations": 0,
+       "recent_reserved_wei": 0,
+       "reserved_wei_per_hour": 0.0
+      },
+      {
+       "address": "0x1563915e194D8CfBA1943570603F7606A3115508",
+       "budget_wei": "10000000000000000",
+       "calls_left": 243,
+       "hours_to_empty": null,
+       "label": "B",
+       "recent_reservations": 0,
+       "recent_reserved_wei": 0,
+       "reserved_wei_per_hour": 0.0
+      },
+      {
+       "address": "0x5CbDd86a2FA8Dc4bDdd8a8f69dBa48572EeC07FB",
+       "budget_wei": 0,
+       "calls_left": 0,
+       "hours_to_empty": null,
+       "label": "C",
+       "recent_reservations": 0,
+       "recent_reserved_wei": 0,
+       "reserved_wei_per_hour": 0.0
+      }
+     ],
+     "alerts": [
+      "vault WARN: locked balance is less than 5% above the estimated water level (locked 410.000000000 PROS, estimated water level 400.000000000 PROS)"
+     ],
+     "block": 1000,
+     "gas_per_call": 41120,
+     "gas_price_wei": 1000000000,
+     "log_windows_failed": 0,
+     "other_accounts": [],
+     "reservations_in_window": 0,
+     "reserved_wei_in_window": 0,
+     "seconds_per_block": 2.0,
+     "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+     "status": "WARN",
+     "vault": {
+      "burn_wei": 0,
+      "burn_wei_per_hour": 0.0,
+      "hours_to_empty": null,
+      "locked_wei": "410000000000000000000",
+      "max_gas_price_wei": 20000000000,
+      "paused": false,
+      "pending_exit_wei": 0
+     },
+     "watch": {
+      "alerts": [
+       "vault WARN: locked balance is less than 5% above the estimated water level (locked 410.000000000 PROS, estimated water level 400.000000000 PROS)"
+      ],
+      "exit_code": 2,
+      "gas_units": 20000000000,
+      "status": "WARN",
+      "unreadable": [],
+      "vault_reason": "locked balance is less than 5% above the estimated water level",
+      "water_level_is_estimate": true,
+      "water_level_wei": "400000000000000000000"
+     },
+     "window_blocks": 40,
+     "window_seconds": 80
+    }
+   },
+   "input": {
+    "argv": [
+     "watch",
+     "--json",
+     "--sponsor",
+     "challenge",
+     "--window",
+     "40",
+     "--allow-empty",
+     "C"
+    ],
+    "what": "the pool report of the challenge sponsor on the fake chain"
+   },
+   "name": "watch-challenge-recorded",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x3e8",
+        "status": 200
+       }
+      ],
+      "method": "eth_blockNumber",
+      "params": []
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "0x3c0"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       },
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x000000000000000000000000000000000000000000000000002386f26fc10000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x41c354d90000000000000000000000001563915e194d8cfba1943570603f7606a3115508",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x41c354d900000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x41c354d90000000000000000000000005cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x5c975abb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x73a8c682",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000493e0",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xac42f2d4",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa444f5e900000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xe0615b01",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "timestamp": "0xf49c0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "0x3c0",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "timestamp": "0xf4a10"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "0x3e8",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": [],
+        "status": 200
+       }
+      ],
+      "method": "eth_getLogs",
+      "params": [
+       {
+        "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "fromBlock": "0x3c1",
+        "toBlock": "0x3e8",
+        "topics": [
+         "0x4efe7c07b1c032b2c32c584cfba83ea44201aebdfc312825258a9961cceba599"
+        ]
+       }
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}

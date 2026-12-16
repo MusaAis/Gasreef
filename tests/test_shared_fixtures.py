@@ -61,3 +61,31 @@ def test_large_integers_are_decimal_strings():
 def test_the_records_hold_no_url():
     text = json.dumps([BUILT[n] for n in ("checks.json", "sizer.json", "explain.json")])
     assert "http://" not in text and "https://" not in text
+
+
+def test_watch_cases_reach_every_status_and_include_a_recorded_run():
+    cases = json.loads((export_fixtures.OUT / "watch.json").read_text())["cases"]
+    evaluated = [c for c in cases if c["input"].get("kind") == "evaluate"]
+    assert {c["expect"]["status"] for c in evaluated} == {"OK", "WARN", "BLOCKED", "UNKNOWN"}
+    codes = {c["expect"]["status"]: c["expect"]["exit_code"] for c in evaluated}
+    assert codes == {"OK": 0, "WARN": 2, "BLOCKED": 3, "UNKNOWN": 4}
+    recorded = [c for c in cases if "rpc" in c]
+    assert recorded and recorded[0]["rpc"]["entries"]
+
+
+def test_a_blocked_vault_is_not_hidden_by_an_unreadable_value():
+    cases = json.loads((export_fixtures.OUT / "watch.json").read_text())["cases"]
+    row = next(c for c in cases if c["name"] == "evaluate-blocked-beats-unreadable")
+    assert row["expect"]["status"] == "BLOCKED"
+
+
+def test_fixtures_do_not_depend_on_a_local_env_file_or_variables(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text(
+        "GASREEF_KEY_A=0x" + "99" * 32 + "\nGASREEF_KEY_Z=0x" + "98" * 32 + "\n"
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GASREEF_KEY_Q", "0x" + "97" * 32)
+    monkeypatch.setenv("GASREEF_RPC_URL", "http://127.0.0.1:9")
+    built = export_fixtures.render(export_fixtures.build()["watch.json"])
+    assert built == (export_fixtures.OUT / "watch.json").read_text()
+    assert "99" * 32 not in built and "98" * 32 not in built and "97" * 32 not in built

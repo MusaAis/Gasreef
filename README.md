@@ -11,7 +11,7 @@ Guard and audit Pharos sponsored transactions: before the send, after it, and ag
 [![ci](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml/badge.svg)](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![network](https://img.shields.io/badge/network-Pharos%20Atlantic%20Testnet-18e0f0)](https://atlantic.pharosscan.xyz)
-[![tests](https://img.shields.io/badge/tests-536%20passing-brightgreen)](docs/build.md)
+[![tests](https://img.shields.io/badge/tests-540%20passing-brightgreen)](docs/build.md)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
 
@@ -63,7 +63,7 @@ More in [How it works](docs/how-it-works.md).
 | Fact | Value |
 |---|---|
 | Version | 0.3.5 |
-| Tests | 536 |
+| Tests | 540 |
 | Web tests | 98 |
 | Python | >=3.10 |
 | rlp | >=4.0 |
