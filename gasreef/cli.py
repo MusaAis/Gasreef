@@ -584,7 +584,7 @@ def cmd_explain(args, env):
             for k, v in out.items()
         }
         print(json.dumps(out, indent=2))
-        return 0
+        return 1 if "error" in out else 0
     print(format_explanation(out))
     return 1 if "error" in out else 0
 
