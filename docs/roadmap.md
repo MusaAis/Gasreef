@@ -4,6 +4,7 @@ Plans only. Nothing on this page is shipped.
 
 - Gas samples for more reference-app arguments, so the advice covers more calls.
 - The concurrent-request scenario from the challenge starter kit, to measure several senders sharing one sponsor.
+- `--json` output for `verify`.
 - Network profiles, so the same commands run against other Pharos networks, including mainnet.
 - More boundary scenarios and more than one reference app in the recorded run.
 - Replay of each prediction against the sponsor's state at the recorded pre-send block inside `check-proof`.

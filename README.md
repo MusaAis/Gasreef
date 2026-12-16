@@ -119,10 +119,9 @@ Threat model, trust and scope in [Security](docs/security.md).
 
 ## Roadmap
 
-- Pool monitor for the FaucetSponsor and the TargetedSponsor.
 - More gas samples across reference-app calls.
 - The concurrent-request scenario from the challenge starter kit.
-- `--json` output for `verify` and `check-proof`.
+- `--json` output for `verify`.
 - Network profiles for other Pharos networks, including mainnet.
 
 Details in [Roadmap](docs/roadmap.md).
