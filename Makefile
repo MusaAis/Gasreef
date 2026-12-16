@@ -22,8 +22,10 @@ lock:
 
 lock-check: $(BIN)/gasreef
 	$(BIN)/pip install -q uv
+	cp requirements.lock $(VENV)/check.lock
 	$(BIN)/uv pip compile pyproject.toml $(LOCK) -o $(VENV)/check.lock
 	diff -u requirements.lock $(VENV)/check.lock
+	cp requirements-dev.lock $(VENV)/check-dev.lock
 	$(BIN)/uv pip compile pyproject.toml --extra dev $(LOCK) -o $(VENV)/check-dev.lock
 	diff -u requirements-dev.lock $(VENV)/check-dev.lock
 
