@@ -1,0 +1,188 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "reason": "locked balance is below the estimated water level",
+    "status": "BLOCKED"
+   },
+   "input": {
+    "cap_wei": "20000000000",
+    "exit_wei": "0",
+    "locked_wei": "100000000000000000000",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-0"
+  },
+  {
+   "expect": {
+    "reason": "locked balance is 0",
+    "status": "BLOCKED"
+   },
+   "input": {
+    "cap_wei": "20000000000",
+    "exit_wei": "0",
+    "locked_wei": "0",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-1"
+  },
+  {
+   "expect": {
+    "reason": "locked balance is less than 5% above the estimated water level",
+    "status": "WARN"
+   },
+   "input": {
+    "cap_wei": "20000000000",
+    "exit_wei": "0",
+    "locked_wei": "410000000000000000000",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-2"
+  },
+  {
+   "expect": {
+    "reason": "locked balance covers the estimated water level",
+    "status": "OK"
+   },
+   "input": {
+    "cap_wei": "20000000000",
+    "exit_wei": "0",
+    "locked_wei": "420000000000000000000",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-3"
+  },
+  {
+   "expect": {
+    "reason": "a sponsor exit is pending",
+    "status": "BLOCKED"
+   },
+   "input": {
+    "cap_wei": "20000000000",
+    "exit_wei": "1000000000000000000",
+    "locked_wei": "1000000000000000000000",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-4"
+  },
+  {
+   "expect": {
+    "reason": "registry is paused",
+    "status": "BLOCKED"
+   },
+   "input": {
+    "cap_wei": "20000000000",
+    "exit_wei": "0",
+    "locked_wei": "1000000000000000000000",
+    "min_vault_wei": null,
+    "paused": true
+   },
+   "name": "vault-5"
+  },
+  {
+   "expect": {
+    "reason": "gas-price cap is 0",
+    "status": "BLOCKED"
+   },
+   "input": {
+    "cap_wei": "0",
+    "exit_wei": "0",
+    "locked_wei": "1000000000000000000000",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-6"
+  },
+  {
+   "expect": {
+    "reason": "locked balance covers the estimated water level",
+    "status": "OK"
+   },
+   "input": {
+    "cap_wei": "10000000000",
+    "exit_wei": "0",
+    "locked_wei": "1000000000000000000000",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-7"
+  },
+  {
+   "expect": {
+    "reason": "locked balance is below the configured minimum",
+    "status": "WARN"
+   },
+   "input": {
+    "cap_wei": "10000000000",
+    "exit_wei": "0",
+    "locked_wei": "1000000000000000000000",
+    "min_vault_wei": "2000000000000000000000",
+    "paused": false
+   },
+   "name": "vault-8"
+  },
+  {
+   "expect": {
+    "reason": "locked balance is below the estimated water level",
+    "status": "BLOCKED"
+   },
+   "input": {
+    "cap_wei": "10000000000",
+    "exit_wei": "0",
+    "locked_wei": "199990000000000000000",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-9"
+  },
+  {
+   "expect": {
+    "reason": "locked balance is less than 5% above the estimated water level",
+    "status": "WARN"
+   },
+   "input": {
+    "cap_wei": "10000000000",
+    "exit_wei": "0",
+    "locked_wei": "200000000000000000000",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-10"
+  },
+  {
+   "expect": {
+    "reason": "locked balance is less than 5% above the estimated water level",
+    "status": "WARN"
+   },
+   "input": {
+    "cap_wei": "10000000000",
+    "exit_wei": "0",
+    "locked_wei": "209900000000000000000",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-11"
+  },
+  {
+   "expect": {
+    "reason": "locked balance covers the estimated water level",
+    "status": "OK"
+   },
+   "input": {
+    "cap_wei": "10000000000",
+    "exit_wei": "0",
+    "locked_wei": "210000000000000000000",
+    "min_vault_wei": null,
+    "paused": false
+   },
+   "name": "vault-12"
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}

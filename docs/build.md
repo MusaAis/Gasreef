@@ -40,3 +40,7 @@ See [Security](security.md) for the checks that protect the repository.
 ## Lock files
 
 `requirements.lock` and `requirements-dev.lock` pin every Python dependency. `make install` installs from `requirements-dev.lock`. `make lock` rewrites both files. `make lock-check` fails when a file differs from `pyproject.toml`.
+
+## Shared fixtures
+
+`make fixtures` writes `fixtures/shared/` from the Python code. Each file holds cases with an input and the expected output. Command cases also hold the RPC answers that the command read. `tests/test_shared_fixtures.py` fails when a file is stale. Another implementation of the commands can read the same files.

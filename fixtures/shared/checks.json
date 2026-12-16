@@ -1,0 +1,3386 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "checks": [
+      {
+       "detail": "the node reports chain 688689",
+       "fix": null,
+       "id": "chain",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sender account exists on-chain",
+       "fix": null,
+       "id": "activated",
+       "status": "PASS"
+      },
+      {
+       "detail": "nonce 1 is the next nonce the node expects, counting unmined transactions",
+       "fix": null,
+       "id": "nonce",
+       "status": "PASS"
+      },
+      {
+       "detail": "maxFeePerGas 1000000000 is within the gas-price cap 20000000000",
+       "fix": null,
+       "id": "fee-cap",
+       "status": "PASS"
+      },
+      {
+       "detail": "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+       "fix": "send now, and tell the sponsor operator that the vault is close to the water level",
+       "id": "vault",
+       "status": "WARN"
+      },
+      {
+       "detail": "no sponsor exit is requested",
+       "fix": null,
+       "id": "exit",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sponsor's checkPayment decision is Approved",
+       "fix": null,
+       "id": "sponsor-decision",
+       "status": "PASS"
+      },
+      {
+       "detail": "remaining allowance 0.02 PROS covers the charge 0.00015 PROS",
+       "fix": null,
+       "id": "quota",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds in simulation",
+       "fix": null,
+       "id": "target-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds when simulated with the signed gas limit, fee cap and payer",
+       "fix": null,
+       "id": "sponsored-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "gas limit is 4.1x the gas this sponsor has used in measured calls (highest 34266, node estimate 36575); up to about 75% of the reservation is likely unused. A limit near 43890 (1.2x) covers the measured use",
+       "fix": "lower the gas limit with `gasreef size`, or send fewer calls per period",
+       "id": "gas-size",
+       "status": "WARN"
+      }
+     ],
+     "facts": {
+      "account_exists": true,
+      "allowance_remaining": "20000000000000000",
+      "app_call_reverts": false,
+      "base_fee": 500000000,
+      "chain_id_seen": 688689,
+      "charge": 150000000000000,
+      "decision": "Approved",
+      "estimate_status": "SUCCEEDED",
+      "estimated_gas": 36575,
+      "gas_limit": 150000,
+      "gas_units": 20000000000,
+      "max_fee": 1000000000,
+      "max_gas_limit": 300000,
+      "measured_gas": 34266,
+      "nonce_given": 1,
+      "nonce_pending": 1,
+      "nonce_used": 1,
+      "require_all": true,
+      "sponsored_sim": "SUCCEEDED",
+      "sponsored_sim_detail": "",
+      "target_sim": "SUCCEEDED",
+      "target_sim_detail": "",
+      "unknown_reads": {},
+      "vault_cap": 20000000000,
+      "vault_exit_wei": 0,
+      "vault_locked_wei": "410000000000000000000",
+      "vault_paused": false,
+      "vault_reason": "locked balance is less than 5% above the estimated water level",
+      "vault_source": "sponsor",
+      "vault_status": "WARN",
+      "vault_water_wei": "400000000000000000000",
+      "willpay": 1
+     },
+     "headline": "Sponsored: the sponsor pays the gas. This request reserves 0.00015 PROS of quota; 0.01985 PROS remain after it, about 132 more sends of this size.",
+     "nonce": 1,
+     "outcome": "SPONSORED_OK",
+     "reasons": [
+      "quota is charged on the gas limit x maxFeePerGas (150000000000000 wei), not on gas used",
+      "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+      "gas limit is 4.1x the gas this sponsor has used in measured calls (highest 34266, node estimate 36575); up to about 75% of the reservation is likely unused. A limit near 43890 (1.2x) covers the measured use"
+     ],
+     "sender": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+    }
+   },
+   "input": {
+    "argv": [
+     "preflight",
+     "--sponsor",
+     "challenge",
+     "--json",
+     "--from",
+     "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "--app-run",
+     "1",
+     "--gas",
+     "150000"
+    ],
+    "what": "a call the sponsor approves"
+   },
+   "name": "sponsored-ok",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x1e0cf379000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x5c975abb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x73a8c682",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x249f0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000493e0",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xac42f2d4",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000886c98b7600000000000000000000000000000000000000000000000000000470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xba6e0dc6000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa444f5e900000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xe0615b01",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa8231",
+        "status": 200
+       }
+      ],
+      "method": "eth_chainId",
+      "params": []
+     },
+     {
+      "answers": [
+       {
+        "result": "0x8edf",
+        "status": 200
+       }
+      ],
+      "method": "eth_estimateGas",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x493e0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "baseFeePerGas": "0x1dcd6500",
+         "number": "0x3e8"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "latest",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "balance": "0x470de4df820000",
+         "isExist": true,
+         "nonce": "0x1"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getProof",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       [],
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x1",
+        "status": 200
+       },
+       {
+        "result": "0x1",
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionCount",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       "pending"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 2,
+    "json": {
+     "checks": [
+      {
+       "detail": "the node reports chain 688689",
+       "fix": null,
+       "id": "chain",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sender account exists on-chain",
+       "fix": null,
+       "id": "activated",
+       "status": "PASS"
+      },
+      {
+       "detail": "nonce 1 is the next nonce the node expects, counting unmined transactions",
+       "fix": null,
+       "id": "nonce",
+       "status": "PASS"
+      },
+      {
+       "detail": "maxFeePerGas 1000000000 is within the gas-price cap 20000000000",
+       "fix": null,
+       "id": "fee-cap",
+       "status": "PASS"
+      },
+      {
+       "detail": "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+       "fix": "send now, and tell the sponsor operator that the vault is close to the water level",
+       "id": "vault",
+       "status": "WARN"
+      },
+      {
+       "detail": "no sponsor exit is requested",
+       "fix": null,
+       "id": "exit",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sponsor's checkPayment decision is Approved",
+       "fix": null,
+       "id": "sponsor-decision",
+       "status": "PASS"
+      },
+      {
+       "detail": "remaining allowance 0.02 PROS covers the charge 0.00015 PROS",
+       "fix": null,
+       "id": "quota",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sponsor approves, but the call reverts: the quota charge is still consumed and the payer pays gas (simulation: 3: execution reverted: )",
+       "fix": "fix the call so it succeeds, or send it without a sponsor",
+       "id": "target-sim",
+       "status": "FAIL"
+      },
+      {
+       "detail": "the call fails when simulated with the signed gas limit, fee cap and payer (3: execution reverted: )",
+       "fix": "check the gas limit and fee cap; `gasreef size` returns tested values",
+       "id": "sponsored-sim",
+       "status": "FAIL"
+      },
+      {
+       "detail": "gas limit is 4.1x the gas this sponsor has used in measured calls (highest 34266, node estimate 36575); up to about 75% of the reservation is likely unused. A limit near 43890 (1.2x) covers the measured use",
+       "fix": "lower the gas limit with `gasreef size`, or send fewer calls per period",
+       "id": "gas-size",
+       "status": "WARN"
+      }
+     ],
+     "facts": {
+      "account_exists": true,
+      "allowance_remaining": "20000000000000000",
+      "app_call_reverts": true,
+      "base_fee": 500000000,
+      "chain_id_seen": 688689,
+      "charge": 150000000000000,
+      "decision": "Approved",
+      "estimate_status": "SUCCEEDED",
+      "estimated_gas": 36575,
+      "gas_limit": 150000,
+      "gas_units": 20000000000,
+      "max_fee": 1000000000,
+      "max_gas_limit": 300000,
+      "measured_gas": 34266,
+      "nonce_given": 1,
+      "nonce_pending": 1,
+      "nonce_used": 1,
+      "require_all": true,
+      "sponsored_sim": "EXEC_FAILED",
+      "sponsored_sim_detail": "3: execution reverted: ",
+      "target_sim": "EXEC_FAILED",
+      "target_sim_detail": "3: execution reverted: ",
+      "unknown_reads": {},
+      "vault_cap": 20000000000,
+      "vault_exit_wei": 0,
+      "vault_locked_wei": "410000000000000000000",
+      "vault_paused": false,
+      "vault_reason": "locked balance is less than 5% above the estimated water level",
+      "vault_source": "sponsor",
+      "vault_status": "WARN",
+      "vault_water_wei": "400000000000000000000",
+      "willpay": 1
+     },
+     "headline": "App reverts: the sponsor approves, the call fails, and the reservation of 0.00015 PROS is still consumed.",
+     "nonce": 1,
+     "outcome": "APP_REVERT_QUOTA_BURNED",
+     "reasons": [
+      "the sponsor approves, but the call reverts: the quota charge is still consumed and the payer pays gas (simulation: 3: execution reverted: )",
+      "quota is charged on the gas limit x maxFeePerGas (150000000000000 wei), not on gas used",
+      "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+      "gas limit is 4.1x the gas this sponsor has used in measured calls (highest 34266, node estimate 36575); up to about 75% of the reservation is likely unused. A limit near 43890 (1.2x) covers the measured use"
+     ],
+     "sender": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+    }
+   },
+   "input": {
+    "argv": [
+     "preflight",
+     "--sponsor",
+     "challenge",
+     "--json",
+     "--from",
+     "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "--app-run",
+     "0",
+     "--gas",
+     "150000"
+    ],
+    "what": "run(0) reverts"
+   },
+   "name": "app-reverts",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x1e0cf379000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x5c975abb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x73a8c682",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "error": {
+         "code": 3,
+         "message": "execution reverted: "
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x249f0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "error": {
+         "code": 3,
+         "message": "execution reverted: "
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000493e0",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xac42f2d4",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000886c98b7600000000000000000000000000000000000000000000000000000470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xba6e0dc6000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa444f5e900000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xe0615b01",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa8231",
+        "status": 200
+       }
+      ],
+      "method": "eth_chainId",
+      "params": []
+     },
+     {
+      "answers": [
+       {
+        "result": "0x8edf",
+        "status": 200
+       }
+      ],
+      "method": "eth_estimateGas",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x493e0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "baseFeePerGas": "0x1dcd6500",
+         "number": "0x3e8"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "latest",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "balance": "0x470de4df820000",
+         "isExist": true,
+         "nonce": "0x1"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getProof",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       [],
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x1",
+        "status": 200
+       },
+       {
+        "result": "0x1",
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionCount",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       "pending"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 2,
+    "json": {
+     "checks": [
+      {
+       "detail": "the node reports chain 688689",
+       "fix": null,
+       "id": "chain",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sender account exists on-chain",
+       "fix": null,
+       "id": "activated",
+       "status": "PASS"
+      },
+      {
+       "detail": "nonce 1 is the next nonce the node expects, counting unmined transactions",
+       "fix": null,
+       "id": "nonce",
+       "status": "PASS"
+      },
+      {
+       "detail": "maxFeePerGas 1000000000 is within the gas-price cap 20000000000",
+       "fix": null,
+       "id": "fee-cap",
+       "status": "PASS"
+      },
+      {
+       "detail": "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+       "fix": "send now, and tell the sponsor operator that the vault is close to the water level",
+       "id": "vault",
+       "status": "WARN"
+      },
+      {
+       "detail": "no sponsor exit is requested",
+       "fix": null,
+       "id": "exit",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sponsor's checkPayment decision is NonZeroValue",
+       "fix": "set the value to 0",
+       "id": "sponsor-decision",
+       "status": "FAIL"
+      },
+      {
+       "detail": "remaining allowance 0.02 PROS covers the charge 0.00015 PROS",
+       "fix": null,
+       "id": "quota",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds in simulation",
+       "fix": null,
+       "id": "target-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds when simulated with the signed gas limit, fee cap and payer",
+       "fix": null,
+       "id": "sponsored-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "gas limit is 4.4x the gas this sponsor has used in measured calls (highest 34266, node estimate None); up to about 77% of the reservation is likely unused. A limit near 41120 (1.2x) covers the measured use",
+       "fix": "lower the gas limit with `gasreef size`, or send fewer calls per period",
+       "id": "gas-size",
+       "status": "WARN"
+      }
+     ],
+     "facts": {
+      "account_exists": true,
+      "allowance_remaining": "20000000000000000",
+      "app_call_reverts": false,
+      "base_fee": 500000000,
+      "chain_id_seen": 688689,
+      "charge": 150000000000000,
+      "decision": "NonZeroValue",
+      "estimate_status": null,
+      "estimated_gas": null,
+      "gas_limit": 150000,
+      "gas_units": 20000000000,
+      "max_fee": 1000000000,
+      "max_gas_limit": 300000,
+      "measured_gas": 34266,
+      "nonce_given": 1,
+      "nonce_pending": 1,
+      "nonce_used": 1,
+      "require_all": true,
+      "sponsored_sim": "SUCCEEDED",
+      "sponsored_sim_detail": "",
+      "target_sim": "SUCCEEDED",
+      "target_sim_detail": "",
+      "unknown_reads": {},
+      "vault_cap": 20000000000,
+      "vault_exit_wei": 0,
+      "vault_locked_wei": "410000000000000000000",
+      "vault_paused": false,
+      "vault_reason": "locked balance is less than 5% above the estimated water level",
+      "vault_source": "sponsor",
+      "vault_status": "WARN",
+      "vault_water_wei": "400000000000000000000",
+      "willpay": 0
+     },
+     "headline": "Declined: the sponsor will not pay. If you send it anyway, you pay gas. This request would reserve 0.00015 PROS of quota; 0.01985 PROS remain after it, about 132 more sends of this size.",
+     "nonce": 1,
+     "outcome": "REJECTED_BY_SPONSOR",
+     "reasons": [
+      "the sponsor's checkPayment decision is NonZeroValue"
+     ],
+     "sender": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+    }
+   },
+   "input": {
+    "argv": [
+     "preflight",
+     "--sponsor",
+     "challenge",
+     "--json",
+     "--from",
+     "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "--to",
+     "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+     "--data",
+     "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+     "--value",
+     "1",
+     "--gas",
+     "150000"
+    ],
+    "what": "a value the sponsor declines"
+   },
+   "name": "value-declined",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x1e0cf379000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x5c975abb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x73a8c682",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x249f0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x1"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x1"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000493e0",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xac42f2d4",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xba6e0dc6000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa444f5e900000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xe0615b01",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa8231",
+        "status": 200
+       }
+      ],
+      "method": "eth_chainId",
+      "params": []
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "baseFeePerGas": "0x1dcd6500",
+         "number": "0x3e8"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "latest",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "balance": "0x470de4df820000",
+         "isExist": true,
+         "nonce": "0x1"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getProof",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       [],
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x1",
+        "status": 200
+       },
+       {
+        "result": "0x1",
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionCount",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       "pending"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 2,
+    "json": {
+     "checks": [
+      {
+       "detail": "the node reports chain 688689",
+       "fix": null,
+       "id": "chain",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sender account exists on-chain",
+       "fix": null,
+       "id": "activated",
+       "status": "PASS"
+      },
+      {
+       "detail": "nonce 1 is the next nonce the node expects, counting unmined transactions",
+       "fix": null,
+       "id": "nonce",
+       "status": "PASS"
+      },
+      {
+       "detail": "maxFeePerGas 1000000000 is within the gas-price cap 20000000000",
+       "fix": null,
+       "id": "fee-cap",
+       "status": "PASS"
+      },
+      {
+       "detail": "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+       "fix": "send now, and tell the sponsor operator that the vault is close to the water level",
+       "id": "vault",
+       "status": "WARN"
+      },
+      {
+       "detail": "no sponsor exit is requested",
+       "fix": null,
+       "id": "exit",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sponsor's checkPayment decision is GasLimitTooHigh",
+       "fix": "lower the gas limit to the sponsor's cap",
+       "id": "sponsor-decision",
+       "status": "FAIL"
+      },
+      {
+       "detail": "remaining allowance 0.02 PROS covers the charge 0.00035 PROS",
+       "fix": null,
+       "id": "quota",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds in simulation",
+       "fix": null,
+       "id": "target-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds when simulated with the signed gas limit, fee cap and payer",
+       "fix": null,
+       "id": "sponsored-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "gas limit is 10.2x the gas this sponsor has used in measured calls (highest 34266, node estimate None); up to about 90% of the reservation is likely unused. A limit near 41120 (1.2x) covers the measured use",
+       "fix": "lower the gas limit with `gasreef size`, or send fewer calls per period",
+       "id": "gas-size",
+       "status": "WARN"
+      }
+     ],
+     "facts": {
+      "account_exists": true,
+      "allowance_remaining": "20000000000000000",
+      "app_call_reverts": false,
+      "base_fee": 500000000,
+      "chain_id_seen": 688689,
+      "charge": 350000000000000,
+      "decision": "GasLimitTooHigh",
+      "estimate_status": null,
+      "estimated_gas": null,
+      "gas_limit": 350000,
+      "gas_units": 20000000000,
+      "max_fee": 1000000000,
+      "max_gas_limit": 300000,
+      "measured_gas": 34266,
+      "nonce_given": 1,
+      "nonce_pending": 1,
+      "nonce_used": 1,
+      "require_all": true,
+      "sponsored_sim": "SUCCEEDED",
+      "sponsored_sim_detail": "",
+      "target_sim": "SUCCEEDED",
+      "target_sim_detail": "",
+      "unknown_reads": {},
+      "vault_cap": 20000000000,
+      "vault_exit_wei": 0,
+      "vault_locked_wei": "410000000000000000000",
+      "vault_paused": false,
+      "vault_reason": "locked balance is less than 5% above the estimated water level",
+      "vault_source": "sponsor",
+      "vault_status": "WARN",
+      "vault_water_wei": "400000000000000000000",
+      "willpay": 0
+     },
+     "headline": "Declined: the sponsor will not pay. If you send it anyway, you pay gas. This request would reserve 0.00035 PROS of quota; 0.01965 PROS remain after it, about 56 more sends of this size.",
+     "nonce": 1,
+     "outcome": "REJECTED_BY_SPONSOR",
+     "reasons": [
+      "the sponsor's checkPayment decision is GasLimitTooHigh"
+     ],
+     "sender": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+    }
+   },
+   "input": {
+    "argv": [
+     "preflight",
+     "--sponsor",
+     "challenge",
+     "--json",
+     "--from",
+     "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "--app-run",
+     "1",
+     "--gas",
+     "350000"
+    ],
+    "what": "gas above the cap"
+   },
+   "name": "gas-above-cap",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x1e0cf379000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000055730000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x5c975abb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x73a8c682",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x55730",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000493e0",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xac42f2d4",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xba6e0dc6000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000055730000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa444f5e900000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xe0615b01",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa8231",
+        "status": 200
+       }
+      ],
+      "method": "eth_chainId",
+      "params": []
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "baseFeePerGas": "0x1dcd6500",
+         "number": "0x3e8"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "latest",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "balance": "0x470de4df820000",
+         "isExist": true,
+         "nonce": "0x1"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getProof",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       [],
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x1",
+        "status": 200
+       },
+       {
+        "result": "0x1",
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionCount",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       "pending"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 2,
+    "json": {
+     "checks": [
+      {
+       "detail": "the node reports chain 688689",
+       "fix": null,
+       "id": "chain",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sender account exists on-chain",
+       "fix": null,
+       "id": "activated",
+       "status": "PASS"
+      },
+      {
+       "detail": "nonce 1 is the next nonce the node expects, counting unmined transactions",
+       "fix": null,
+       "id": "nonce",
+       "status": "PASS"
+      },
+      {
+       "detail": "maxFeePerGas 1000000000 is within the gas-price cap 20000000000",
+       "fix": null,
+       "id": "fee-cap",
+       "status": "PASS"
+      },
+      {
+       "detail": "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+       "fix": "send now, and tell the sponsor operator that the vault is close to the water level",
+       "id": "vault",
+       "status": "WARN"
+      },
+      {
+       "detail": "no sponsor exit is requested",
+       "fix": null,
+       "id": "exit",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sponsor's checkPayment decision is InsufficientBudget",
+       "fix": "use an account that has budget, or wait for the budget to refresh",
+       "id": "sponsor-decision",
+       "status": "FAIL"
+      },
+      {
+       "detail": "remaining allowance 0 wei is below the charge 150000000000000 wei",
+       "fix": "lower the gas limit or fee cap, or wait for the allowance to refresh",
+       "id": "quota",
+       "status": "FAIL"
+      },
+      {
+       "detail": "the call succeeds in simulation",
+       "fix": null,
+       "id": "target-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds when simulated with the signed gas limit, fee cap and payer",
+       "fix": null,
+       "id": "sponsored-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "gas limit is 4.4x the gas this sponsor has used in measured calls (highest 34266, node estimate None); up to about 77% of the reservation is likely unused. A limit near 41120 (1.2x) covers the measured use",
+       "fix": "lower the gas limit with `gasreef size`, or send fewer calls per period",
+       "id": "gas-size",
+       "status": "WARN"
+      }
+     ],
+     "facts": {
+      "account_exists": true,
+      "allowance_remaining": 0,
+      "app_call_reverts": false,
+      "base_fee": 500000000,
+      "chain_id_seen": 688689,
+      "charge": 150000000000000,
+      "decision": "InsufficientBudget",
+      "estimate_status": null,
+      "estimated_gas": null,
+      "gas_limit": 150000,
+      "gas_units": 20000000000,
+      "max_fee": 1000000000,
+      "max_gas_limit": 300000,
+      "measured_gas": 34266,
+      "nonce_given": 1,
+      "nonce_pending": 1,
+      "nonce_used": 1,
+      "require_all": true,
+      "sponsored_sim": "SUCCEEDED",
+      "sponsored_sim_detail": "",
+      "target_sim": "SUCCEEDED",
+      "target_sim_detail": "",
+      "unknown_reads": {},
+      "vault_cap": 20000000000,
+      "vault_exit_wei": 0,
+      "vault_locked_wei": "410000000000000000000",
+      "vault_paused": false,
+      "vault_reason": "locked balance is less than 5% above the estimated water level",
+      "vault_source": "sponsor",
+      "vault_status": "WARN",
+      "vault_water_wei": "400000000000000000000",
+      "willpay": 0
+     },
+     "headline": "Declined: the sponsor will not pay. If you send it anyway, you pay gas. This request would reserve 0.00015 PROS of quota; 0 PROS remain after it, about 0 more sends of this size.",
+     "nonce": 1,
+     "outcome": "REJECTED_BY_SPONSOR",
+     "reasons": [
+      "the sponsor's checkPayment decision is InsufficientBudget"
+     ],
+     "sender": "0x5CbDd86a2FA8Dc4bDdd8a8f69dBa48572EeC07FB",
+     "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+    }
+   },
+   "input": {
+    "argv": [
+     "preflight",
+     "--sponsor",
+     "challenge",
+     "--json",
+     "--from",
+     "0x5CbDd86a2FA8Dc4bDdd8a8f69dBa48572EeC07FB",
+     "--app-run",
+     "1",
+     "--gas",
+     "150000"
+    ],
+    "what": "an account with no budget"
+   },
+   "name": "no-budget",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x1e0cf379000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a82310000000000000000000000005cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x5CbDd86a2FA8Dc4bDdd8a8f69dBa48572EeC07FB",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x5c975abb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x73a8c682",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x5CbDd86a2FA8Dc4bDdd8a8f69dBa48572EeC07FB",
+        "gas": "0x249f0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x5CbDd86a2FA8Dc4bDdd8a8f69dBa48572EeC07FB",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000493e0",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xac42f2d4",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000000090000000000000000000000000000000000000000000000000000886c98b760000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xba6e0dc6000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a82310000000000000000000000005cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x5CbDd86a2FA8Dc4bDdd8a8f69dBa48572EeC07FB",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa444f5e900000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xe0615b01",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa8231",
+        "status": 200
+       }
+      ],
+      "method": "eth_chainId",
+      "params": []
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "baseFeePerGas": "0x1dcd6500",
+         "number": "0x3e8"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "latest",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "balance": "0x470de4df820000",
+         "isExist": true,
+         "nonce": "0x1"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getProof",
+      "params": [
+       "0x5CbDd86a2FA8Dc4bDdd8a8f69dBa48572EeC07FB",
+       [],
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x1",
+        "status": 200
+       },
+       {
+        "result": "0x1",
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionCount",
+      "params": [
+       "0x5CbDd86a2FA8Dc4bDdd8a8f69dBa48572EeC07FB",
+       "pending"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 2,
+    "json": {
+     "checks": [
+      {
+       "detail": "the node reports chain 688689",
+       "fix": null,
+       "id": "chain",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sender account exists on-chain",
+       "fix": null,
+       "id": "activated",
+       "status": "PASS"
+      },
+      {
+       "detail": "nonce 1 is the next nonce the node expects, counting unmined transactions",
+       "fix": null,
+       "id": "nonce",
+       "status": "PASS"
+      },
+      {
+       "detail": "maxFeePerGas 30000000000 exceeds the payer's registry gas-price cap 20000000000; the node refuses it before inclusion (TX_SPONSOR_GASPRICE_TOO_HIGH)",
+       "fix": "lower the fee cap to at most 20000000000 wei",
+       "id": "fee-cap",
+       "status": "FAIL"
+      },
+      {
+       "detail": "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+       "fix": "send now, and tell the sponsor operator that the vault is close to the water level",
+       "id": "vault",
+       "status": "WARN"
+      },
+      {
+       "detail": "no sponsor exit is requested",
+       "fix": null,
+       "id": "exit",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sponsor's checkPayment decision is Approved",
+       "fix": null,
+       "id": "sponsor-decision",
+       "status": "PASS"
+      },
+      {
+       "detail": "remaining allowance 0.01 PROS covers the charge 0.0045 PROS",
+       "fix": null,
+       "id": "quota",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds in simulation",
+       "fix": null,
+       "id": "target-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds when simulated with the signed gas limit, fee cap and payer",
+       "fix": null,
+       "id": "sponsored-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "gas limit is 4.1x the gas this sponsor has used in measured calls (highest 34266, node estimate 36575); up to about 75% of the reservation is likely unused. A limit near 43890 (1.2x) covers the measured use",
+       "fix": "lower the gas limit with `gasreef size`, or send fewer calls per period",
+       "id": "gas-size",
+       "status": "WARN"
+      }
+     ],
+     "facts": {
+      "account_exists": true,
+      "allowance_remaining": "10000000000000000",
+      "app_call_reverts": false,
+      "base_fee": 500000000,
+      "chain_id_seen": 688689,
+      "charge": 4500000000000000,
+      "decision": "Approved",
+      "estimate_status": "SUCCEEDED",
+      "estimated_gas": 36575,
+      "gas_limit": 150000,
+      "gas_units": 20000000000,
+      "max_fee": 30000000000,
+      "max_gas_limit": 300000,
+      "measured_gas": 34266,
+      "nonce_given": 1,
+      "nonce_pending": 1,
+      "nonce_used": 1,
+      "require_all": true,
+      "sponsored_sim": "SUCCEEDED",
+      "sponsored_sim_detail": "",
+      "target_sim": "SUCCEEDED",
+      "target_sim_detail": "",
+      "unknown_reads": {},
+      "vault_cap": 20000000000,
+      "vault_exit_wei": 0,
+      "vault_locked_wei": "410000000000000000000",
+      "vault_paused": false,
+      "vault_reason": "locked balance is less than 5% above the estimated water level",
+      "vault_source": "sponsor",
+      "vault_status": "WARN",
+      "vault_water_wei": "400000000000000000000",
+      "willpay": 1
+     },
+     "headline": "Rejected before inclusion: the node will refuse this transaction, so nothing is mined and nobody pays. This request would reserve 0.0045 PROS of quota; 0.0055 PROS remain after it, about 1 more sends of this size.",
+     "nonce": 1,
+     "outcome": "REJECTED_PRE_INCLUSION",
+     "reasons": [
+      "maxFeePerGas 30000000000 exceeds the payer's registry gas-price cap 20000000000; the node refuses it before inclusion (TX_SPONSOR_GASPRICE_TOO_HIGH)"
+     ],
+     "sender": "0x1563915e194D8CfBA1943570603F7606A3115508",
+     "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+    }
+   },
+   "input": {
+    "argv": [
+     "preflight",
+     "--sponsor",
+     "challenge",
+     "--json",
+     "--from",
+     "0x1563915e194D8CfBA1943570603F7606A3115508",
+     "--app-run",
+     "1",
+     "--gas",
+     "150000",
+     "--max-fee",
+     "30000000000"
+    ],
+    "what": "fee cap"
+   },
+   "name": "fee-cap-above-vault-cap",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x1e0cf379000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a82310000000000000000000000001563915e194d8cfba1943570603f7606a3115508000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f000000000000000000000000000000000000000000000000000000006fc23ac00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x1563915e194D8CfBA1943570603F7606A3115508",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x5c975abb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x73a8c682",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x1563915e194D8CfBA1943570603F7606A3115508",
+        "gas": "0x249f0",
+        "maxFeePerGas": "0x6fc23ac00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x1563915e194D8CfBA1943570603F7606A3115508",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000493e0",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xac42f2d4",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffcb9e57d4000000000000000000000000000000000000000000000000000002386f26fc10000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xba6e0dc6000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a82310000000000000000000000001563915e194d8cfba1943570603f7606a3115508000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f000000000000000000000000000000000000000000000000000000006fc23ac00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x1563915e194D8CfBA1943570603F7606A3115508",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa444f5e900000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xe0615b01",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa8231",
+        "status": 200
+       }
+      ],
+      "method": "eth_chainId",
+      "params": []
+     },
+     {
+      "answers": [
+       {
+        "result": "0x8edf",
+        "status": 200
+       }
+      ],
+      "method": "eth_estimateGas",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x1563915e194D8CfBA1943570603F7606A3115508",
+        "gas": "0x493e0",
+        "maxFeePerGas": "0x6fc23ac00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "baseFeePerGas": "0x1dcd6500",
+         "number": "0x3e8"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "latest",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "balance": "0x470de4df820000",
+         "isExist": true,
+         "nonce": "0x1"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getProof",
+      "params": [
+       "0x1563915e194D8CfBA1943570603F7606A3115508",
+       [],
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x1",
+        "status": 200
+       },
+       {
+        "result": "0x1",
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionCount",
+      "params": [
+       "0x1563915e194D8CfBA1943570603F7606A3115508",
+       "pending"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 2,
+    "json": {
+     "checks": [
+      {
+       "detail": "the node reports chain 688689",
+       "fix": null,
+       "id": "chain",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sender account exists on-chain",
+       "fix": null,
+       "id": "activated",
+       "status": "PASS"
+      },
+      {
+       "detail": "nonce 1 is the next nonce the node expects, counting unmined transactions",
+       "fix": null,
+       "id": "nonce",
+       "status": "PASS"
+      },
+      {
+       "detail": "maxFeePerGas 1000000000 is within the gas-price cap 20000000000",
+       "fix": null,
+       "id": "fee-cap",
+       "status": "PASS"
+      },
+      {
+       "detail": "locked balance is below the estimated water level: locked 100 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+       "fix": "ask the sponsor operator to add to the vault, or use another sponsor",
+       "id": "vault",
+       "status": "FAIL"
+      },
+      {
+       "detail": "no sponsor exit is requested",
+       "fix": null,
+       "id": "exit",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sponsor's checkPayment decision is Approved",
+       "fix": null,
+       "id": "sponsor-decision",
+       "status": "PASS"
+      },
+      {
+       "detail": "remaining allowance 0.02 PROS covers the charge 0.00015 PROS",
+       "fix": null,
+       "id": "quota",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds in simulation",
+       "fix": null,
+       "id": "target-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds when simulated with the signed gas limit, fee cap and payer",
+       "fix": null,
+       "id": "sponsored-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "gas limit is 4.1x the gas this sponsor has used in measured calls (highest 34266, node estimate 36575); up to about 75% of the reservation is likely unused. A limit near 43890 (1.2x) covers the measured use",
+       "fix": "lower the gas limit with `gasreef size`, or send fewer calls per period",
+       "id": "gas-size",
+       "status": "WARN"
+      }
+     ],
+     "facts": {
+      "account_exists": true,
+      "allowance_remaining": "20000000000000000",
+      "app_call_reverts": false,
+      "base_fee": 500000000,
+      "chain_id_seen": 688689,
+      "charge": 150000000000000,
+      "decision": "Approved",
+      "estimate_status": "SUCCEEDED",
+      "estimated_gas": 36575,
+      "gas_limit": 150000,
+      "gas_units": 20000000000,
+      "max_fee": 1000000000,
+      "max_gas_limit": 300000,
+      "measured_gas": 34266,
+      "nonce_given": 1,
+      "nonce_pending": 1,
+      "nonce_used": 1,
+      "require_all": true,
+      "sponsored_sim": "SUCCEEDED",
+      "sponsored_sim_detail": "",
+      "target_sim": "SUCCEEDED",
+      "target_sim_detail": "",
+      "unknown_reads": {},
+      "vault_cap": 20000000000,
+      "vault_exit_wei": 0,
+      "vault_locked_wei": "100000000000000000000",
+      "vault_paused": false,
+      "vault_reason": "locked balance is below the estimated water level",
+      "vault_source": "sponsor",
+      "vault_status": "BLOCKED",
+      "vault_water_wei": "400000000000000000000",
+      "willpay": 1
+     },
+     "headline": "Rejected before inclusion: the node will refuse this transaction, so nothing is mined and nobody pays. This request would reserve 0.00015 PROS of quota; 0.01985 PROS remain after it, about 132 more sends of this size.",
+     "nonce": 1,
+     "outcome": "REJECTED_PRE_INCLUSION",
+     "reasons": [
+      "locked balance is below the estimated water level: locked 100 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)"
+     ],
+     "sender": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+    }
+   },
+   "input": {
+    "argv": [
+     "preflight",
+     "--sponsor",
+     "challenge",
+     "--json",
+     "--from",
+     "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "--app-run",
+     "1",
+     "--gas",
+     "150000"
+    ],
+    "what": "a vault below the estimated water level"
+   },
+   "name": "vault-below-water-level",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x1e0cf379000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000056bc75e2d6310000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x5c975abb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x73a8c682",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x249f0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000493e0",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xac42f2d4",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000886c98b7600000000000000000000000000000000000000000000000000000470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xba6e0dc6000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa444f5e900000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xe0615b01",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa8231",
+        "status": 200
+       }
+      ],
+      "method": "eth_chainId",
+      "params": []
+     },
+     {
+      "answers": [
+       {
+        "result": "0x8edf",
+        "status": 200
+       }
+      ],
+      "method": "eth_estimateGas",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x493e0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "baseFeePerGas": "0x1dcd6500",
+         "number": "0x3e8"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "latest",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "balance": "0x470de4df820000",
+         "isExist": true,
+         "nonce": "0x1"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getProof",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       [],
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x1",
+        "status": 200
+       },
+       {
+        "result": "0x1",
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionCount",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       "pending"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 4,
+    "json": {
+     "checks": [
+      {
+       "detail": "the node reports chain 688689",
+       "fix": null,
+       "id": "chain",
+       "status": "PASS"
+      },
+      {
+       "detail": "whether the sender account exists could not be read: -32000: node error",
+       "fix": "retry; if it repeats, check the RPC endpoint and its rate limit",
+       "id": "activated",
+       "status": "UNKNOWN"
+      },
+      {
+       "detail": "nonce 1 is the next nonce the node expects, counting unmined transactions",
+       "fix": null,
+       "id": "nonce",
+       "status": "PASS"
+      },
+      {
+       "detail": "maxFeePerGas 1000000000 is within the gas-price cap 20000000000",
+       "fix": null,
+       "id": "fee-cap",
+       "status": "PASS"
+      },
+      {
+       "detail": "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+       "fix": "send now, and tell the sponsor operator that the vault is close to the water level",
+       "id": "vault",
+       "status": "WARN"
+      },
+      {
+       "detail": "no sponsor exit is requested",
+       "fix": null,
+       "id": "exit",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sponsor's checkPayment decision is Approved",
+       "fix": null,
+       "id": "sponsor-decision",
+       "status": "PASS"
+      },
+      {
+       "detail": "remaining allowance 0.02 PROS covers the charge 0.00015 PROS",
+       "fix": null,
+       "id": "quota",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds in simulation",
+       "fix": null,
+       "id": "target-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds when simulated with the signed gas limit, fee cap and payer",
+       "fix": null,
+       "id": "sponsored-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "gas limit is 4.1x the gas this sponsor has used in measured calls (highest 34266, node estimate 36575); up to about 75% of the reservation is likely unused. A limit near 43890 (1.2x) covers the measured use",
+       "fix": "lower the gas limit with `gasreef size`, or send fewer calls per period",
+       "id": "gas-size",
+       "status": "WARN"
+      }
+     ],
+     "facts": {
+      "account_exists": null,
+      "allowance_remaining": "20000000000000000",
+      "app_call_reverts": false,
+      "base_fee": 500000000,
+      "chain_id_seen": 688689,
+      "charge": 150000000000000,
+      "decision": "Approved",
+      "estimate_status": "SUCCEEDED",
+      "estimated_gas": 36575,
+      "gas_limit": 150000,
+      "gas_units": 20000000000,
+      "max_fee": 1000000000,
+      "max_gas_limit": 300000,
+      "measured_gas": 34266,
+      "nonce_given": 1,
+      "nonce_pending": 1,
+      "nonce_used": 1,
+      "require_all": true,
+      "sponsored_sim": "SUCCEEDED",
+      "sponsored_sim_detail": "",
+      "target_sim": "SUCCEEDED",
+      "target_sim_detail": "",
+      "unknown_reads": {
+       "activated": "-32000: node error"
+      },
+      "vault_cap": 20000000000,
+      "vault_exit_wei": 0,
+      "vault_locked_wei": "410000000000000000000",
+      "vault_paused": false,
+      "vault_reason": "locked balance is less than 5% above the estimated water level",
+      "vault_source": "sponsor",
+      "vault_status": "WARN",
+      "vault_water_wei": "400000000000000000000",
+      "willpay": 1
+     },
+     "headline": "Unknown: whether the sender account exists could not be read: -32000: node error. Nothing is signed or sent.",
+     "nonce": 1,
+     "outcome": "UNKNOWN",
+     "reasons": [
+      "whether the sender account exists could not be read: -32000: node error"
+     ],
+     "sender": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+    }
+   },
+   "input": {
+    "argv": [
+     "preflight",
+     "--sponsor",
+     "challenge",
+     "--json",
+     "--from",
+     "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "--app-run",
+     "1",
+     "--gas",
+     "150000"
+    ],
+    "what": "a failed account read gives UNKNOWN"
+   },
+   "name": "read-fails-activation",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x1e0cf379000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x5c975abb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x73a8c682",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x249f0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000493e0",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xac42f2d4",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000886c98b7600000000000000000000000000000000000000000000000000000470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xba6e0dc6000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa444f5e900000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xe0615b01",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa8231",
+        "status": 200
+       }
+      ],
+      "method": "eth_chainId",
+      "params": []
+     },
+     {
+      "answers": [
+       {
+        "result": "0x8edf",
+        "status": 200
+       }
+      ],
+      "method": "eth_estimateGas",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x493e0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "baseFeePerGas": "0x1dcd6500",
+         "number": "0x3e8"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "latest",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "error": {
+         "code": -32000,
+         "message": "node error"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getProof",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       [],
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x1",
+        "status": 200
+       },
+       {
+        "result": "0x1",
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionCount",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       "pending"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "checks": [
+      {
+       "detail": "the node reports chain 688689",
+       "fix": null,
+       "id": "chain",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sender account exists on-chain",
+       "fix": null,
+       "id": "activated",
+       "status": "PASS"
+      },
+      {
+       "detail": "nonce 1 is the next nonce the node expects, counting unmined transactions",
+       "fix": null,
+       "id": "nonce",
+       "status": "PASS"
+      },
+      {
+       "detail": "maxFeePerGas 1000000000 is within the gas-price cap 20000000000",
+       "fix": null,
+       "id": "fee-cap",
+       "status": "PASS"
+      },
+      {
+       "detail": "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+       "fix": "send now, and tell the sponsor operator that the vault is close to the water level",
+       "id": "vault",
+       "status": "WARN"
+      },
+      {
+       "detail": "no sponsor exit is requested",
+       "fix": null,
+       "id": "exit",
+       "status": "PASS"
+      },
+      {
+       "detail": "the sponsor's checkPayment decision is Approved",
+       "fix": null,
+       "id": "sponsor-decision",
+       "status": "PASS"
+      },
+      {
+       "detail": "remaining allowance 0.02 PROS covers the charge 0.00015 PROS",
+       "fix": null,
+       "id": "quota",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds in simulation",
+       "fix": null,
+       "id": "target-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "the call succeeds when simulated with the signed gas limit, fee cap and payer",
+       "fix": null,
+       "id": "sponsored-sim",
+       "status": "PASS"
+      },
+      {
+       "detail": "gas limit is 4.4x the gas this sponsor has used in measured calls (highest 34266, node estimate None); up to about 77% of the reservation is likely unused. A limit near 41120 (1.2x) covers the measured use",
+       "fix": "lower the gas limit with `gasreef size`, or send fewer calls per period",
+       "id": "gas-size",
+       "status": "WARN"
+      }
+     ],
+     "facts": {
+      "account_exists": true,
+      "allowance_remaining": "20000000000000000",
+      "app_call_reverts": false,
+      "base_fee": 500000000,
+      "chain_id_seen": 688689,
+      "charge": 150000000000000,
+      "decision": "Approved",
+      "estimate_status": "UNKNOWN",
+      "estimated_gas": null,
+      "gas_limit": 150000,
+      "gas_units": 20000000000,
+      "max_fee": 1000000000,
+      "max_gas_limit": 300000,
+      "measured_gas": 34266,
+      "nonce_given": 1,
+      "nonce_pending": 1,
+      "nonce_used": 1,
+      "require_all": true,
+      "sponsored_sim": "SUCCEEDED",
+      "sponsored_sim_detail": "",
+      "target_sim": "SUCCEEDED",
+      "target_sim_detail": "",
+      "unknown_reads": {},
+      "vault_cap": 20000000000,
+      "vault_exit_wei": 0,
+      "vault_locked_wei": "410000000000000000000",
+      "vault_paused": false,
+      "vault_reason": "locked balance is less than 5% above the estimated water level",
+      "vault_source": "sponsor",
+      "vault_status": "WARN",
+      "vault_water_wei": "400000000000000000000",
+      "willpay": 1
+     },
+     "headline": "Sponsored: the sponsor pays the gas. This request reserves 0.00015 PROS of quota; 0.01985 PROS remain after it, about 132 more sends of this size.",
+     "nonce": 1,
+     "outcome": "SPONSORED_OK",
+     "reasons": [
+      "quota is charged on the gas limit x maxFeePerGas (150000000000000 wei), not on gas used",
+      "locked balance is less than 5% above the estimated water level: locked 410 PROS, estimated water level 400 PROS (gas-price cap x 20,000,000,000 gas; the water level is an estimate)",
+      "gas limit is 4.4x the gas this sponsor has used in measured calls (highest 34266, node estimate None); up to about 77% of the reservation is likely unused. A limit near 41120 (1.2x) covers the measured use",
+      "the node's gas estimate could not be read; the simulations decide whether the gas limit is enough"
+     ],
+     "sender": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+    }
+   },
+   "input": {
+    "argv": [
+     "preflight",
+     "--sponsor",
+     "challenge",
+     "--json",
+     "--from",
+     "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+     "--app-run",
+     "1",
+     "--gas",
+     "150000"
+    ],
+    "what": "a failed gas estimate is recorded in gas-size; the verdict follows the other checks"
+   },
+   "name": "estimate-fails",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x1e0cf379000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000001639e49bba1628000000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x24a8166e",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x5c975abb",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x0000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0x73a8c682",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x249f0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000493e0",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xac42f2d4",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000886c98b7600000000000000000000000000000000000000000000000000000470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xba6e0dc6000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000a823100000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000249f0000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000008c8bd92385a2945b1c9dc3e6e33b4b24e09c0983000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000024a444f5e90000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa444f5e900000000000000000000000000000000000000000000000000000000",
+        "status": 200
+       }
+      ],
+      "method": "eth_call",
+      "params": [
+       {
+        "data": "0xe0615b01",
+        "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0xa8231",
+        "status": 200
+       }
+      ],
+      "method": "eth_chainId",
+      "params": []
+     },
+     {
+      "answers": [
+       {
+        "error": {
+         "code": -32000,
+         "message": "node error"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_estimateGas",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "gas": "0x493e0",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "error": {
+         "code": -32000,
+         "message": "node error"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_estimateGas",
+      "params": [
+       {
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "from": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+        "maxFeePerGas": "0x3b9aca00",
+        "maxPriorityFeePerGas": "0x0",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "value": "0x0"
+       },
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "baseFeePerGas": "0x1dcd6500",
+         "number": "0x3e8"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "latest",
+       false
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "balance": "0x470de4df820000",
+         "isExist": true,
+         "nonce": "0x1"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getProof",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       [],
+       "latest"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x1",
+        "status": 200
+       },
+       {
+        "result": "0x1",
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionCount",
+      "params": [
+       "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+       "pending"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}

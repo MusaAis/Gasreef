@@ -1,0 +1,96 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "status": "EXEC_FAILED"
+   },
+   "input": {
+    "code": 3,
+    "message": "execution reverted"
+   },
+   "name": "sim-0"
+  },
+  {
+   "expect": {
+    "status": "EXEC_FAILED"
+   },
+   "input": {
+    "code": -32015,
+    "message": "The execution has run out of gas."
+   },
+   "name": "sim-1"
+  },
+  {
+   "expect": {
+    "status": "EXEC_FAILED"
+   },
+   "input": {
+    "code": -32000,
+    "message": "invalid opcode: INVALID"
+   },
+   "name": "sim-2"
+  },
+  {
+   "expect": {
+    "status": "EXEC_FAILED"
+   },
+   "input": {
+    "code": -32000,
+    "message": "execution reverted: bad input"
+   },
+   "name": "sim-3"
+  },
+  {
+   "expect": {
+    "status": "EXEC_FAILED"
+   },
+   "input": {
+    "code": null,
+    "message": "Out Of Gas"
+   },
+   "name": "sim-4"
+  },
+  {
+   "expect": {
+    "status": "UNKNOWN"
+   },
+   "input": {
+    "code": -32603,
+    "message": "internal error"
+   },
+   "name": "sim-5"
+  },
+  {
+   "expect": {
+    "status": "UNKNOWN"
+   },
+   "input": {
+    "code": -32005,
+    "message": "rate limit exceeded"
+   },
+   "name": "sim-6"
+  },
+  {
+   "expect": {
+    "status": "UNKNOWN"
+   },
+   "input": {
+    "code": null,
+    "message": "timeout"
+   },
+   "name": "sim-7"
+  },
+  {
+   "expect": {
+    "status": "UNKNOWN"
+   },
+   "input": {
+    "code": -32000,
+    "message": null
+   },
+   "name": "sim-8"
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}

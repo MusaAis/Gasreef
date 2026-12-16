@@ -1,0 +1,618 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "baseline": 58730,
+    "estimate": null,
+    "gas_limit": 70476,
+    "measured": 58730
+   },
+   "input": {
+    "cap": null,
+    "estimate": null,
+    "margin": 1.2,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-None-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 58730,
+    "estimate": null,
+    "gas_limit": 88095,
+    "measured": 58730
+   },
+   "input": {
+    "cap": null,
+    "estimate": null,
+    "margin": 1.5,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-None-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 58730,
+    "estimate": null,
+    "gas_limit": 40000,
+    "measured": 58730
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": null,
+    "margin": 1.2,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-None-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 58730,
+    "estimate": 20000,
+    "gas_limit": 70476,
+    "measured": 58730
+   },
+   "input": {
+    "cap": null,
+    "estimate": 20000,
+    "margin": 1.2,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-20000-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 58730,
+    "estimate": 20000,
+    "gas_limit": 88095,
+    "measured": 58730
+   },
+   "input": {
+    "cap": null,
+    "estimate": 20000,
+    "margin": 1.5,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-20000-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 58730,
+    "estimate": 20000,
+    "gas_limit": 40000,
+    "measured": 58730
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": 20000,
+    "margin": 1.2,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-20000-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 58730,
+    "estimate": 36575,
+    "gas_limit": 70476,
+    "measured": 58730
+   },
+   "input": {
+    "cap": null,
+    "estimate": 36575,
+    "margin": 1.2,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-36575-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 58730,
+    "estimate": 36575,
+    "gas_limit": 88095,
+    "measured": 58730
+   },
+   "input": {
+    "cap": null,
+    "estimate": 36575,
+    "margin": 1.5,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-36575-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 58730,
+    "estimate": 36575,
+    "gas_limit": 40000,
+    "measured": 58730
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": 36575,
+    "margin": 1.2,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-36575-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 90000,
+    "estimate": 90000,
+    "gas_limit": 108000,
+    "measured": 58730
+   },
+   "input": {
+    "cap": null,
+    "estimate": 90000,
+    "margin": 1.2,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-90000-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 90000,
+    "estimate": 90000,
+    "gas_limit": 135000,
+    "measured": 58730
+   },
+   "input": {
+    "cap": null,
+    "estimate": 90000,
+    "margin": 1.5,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-90000-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 90000,
+    "estimate": 90000,
+    "gas_limit": 40000,
+    "measured": 58730
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": 90000,
+    "margin": 1.2,
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "advise-0x0873E8-90000-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": null,
+    "gas_limit": 43890,
+    "measured": 36575
+   },
+   "input": {
+    "cap": null,
+    "estimate": null,
+    "margin": 1.2,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-None-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": null,
+    "gas_limit": 54863,
+    "measured": 36575
+   },
+   "input": {
+    "cap": null,
+    "estimate": null,
+    "margin": 1.5,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-None-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": null,
+    "gas_limit": 40000,
+    "measured": 36575
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": null,
+    "margin": 1.2,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-None-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": 20000,
+    "gas_limit": 43890,
+    "measured": 36575
+   },
+   "input": {
+    "cap": null,
+    "estimate": 20000,
+    "margin": 1.2,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-20000-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": 20000,
+    "gas_limit": 54863,
+    "measured": 36575
+   },
+   "input": {
+    "cap": null,
+    "estimate": 20000,
+    "margin": 1.5,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-20000-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": 20000,
+    "gas_limit": 40000,
+    "measured": 36575
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": 20000,
+    "margin": 1.2,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-20000-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": 36575,
+    "gas_limit": 43890,
+    "measured": 36575
+   },
+   "input": {
+    "cap": null,
+    "estimate": 36575,
+    "margin": 1.2,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-36575-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": 36575,
+    "gas_limit": 54863,
+    "measured": 36575
+   },
+   "input": {
+    "cap": null,
+    "estimate": 36575,
+    "margin": 1.5,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-36575-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": 36575,
+    "gas_limit": 40000,
+    "measured": 36575
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": 36575,
+    "margin": 1.2,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-36575-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 90000,
+    "estimate": 90000,
+    "gas_limit": 108000,
+    "measured": 36575
+   },
+   "input": {
+    "cap": null,
+    "estimate": 90000,
+    "margin": 1.2,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-90000-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 90000,
+    "estimate": 90000,
+    "gas_limit": 135000,
+    "measured": 36575
+   },
+   "input": {
+    "cap": null,
+    "estimate": 90000,
+    "margin": 1.5,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-90000-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 90000,
+    "estimate": 90000,
+    "gas_limit": 40000,
+    "measured": 36575
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": 90000,
+    "margin": 1.2,
+    "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+   },
+   "name": "advise-0x78e4F6-90000-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 34266,
+    "estimate": null,
+    "gas_limit": 41120,
+    "measured": 34266
+   },
+   "input": {
+    "cap": null,
+    "estimate": null,
+    "margin": 1.2,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-None-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 34266,
+    "estimate": null,
+    "gas_limit": 51399,
+    "measured": 34266
+   },
+   "input": {
+    "cap": null,
+    "estimate": null,
+    "margin": 1.5,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-None-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 34266,
+    "estimate": null,
+    "gas_limit": 40000,
+    "measured": 34266
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": null,
+    "margin": 1.2,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-None-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 34266,
+    "estimate": 20000,
+    "gas_limit": 41120,
+    "measured": 34266
+   },
+   "input": {
+    "cap": null,
+    "estimate": 20000,
+    "margin": 1.2,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-20000-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 34266,
+    "estimate": 20000,
+    "gas_limit": 51399,
+    "measured": 34266
+   },
+   "input": {
+    "cap": null,
+    "estimate": 20000,
+    "margin": 1.5,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-20000-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 34266,
+    "estimate": 20000,
+    "gas_limit": 40000,
+    "measured": 34266
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": 20000,
+    "margin": 1.2,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-20000-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": 36575,
+    "gas_limit": 43890,
+    "measured": 34266
+   },
+   "input": {
+    "cap": null,
+    "estimate": 36575,
+    "margin": 1.2,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-36575-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": 36575,
+    "gas_limit": 54863,
+    "measured": 34266
+   },
+   "input": {
+    "cap": null,
+    "estimate": 36575,
+    "margin": 1.5,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-36575-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 36575,
+    "estimate": 36575,
+    "gas_limit": 40000,
+    "measured": 34266
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": 36575,
+    "margin": 1.2,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-36575-1.2-40000"
+  },
+  {
+   "expect": {
+    "baseline": 90000,
+    "estimate": 90000,
+    "gas_limit": 108000,
+    "measured": 34266
+   },
+   "input": {
+    "cap": null,
+    "estimate": 90000,
+    "margin": 1.2,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-90000-1.2-None"
+  },
+  {
+   "expect": {
+    "baseline": 90000,
+    "estimate": 90000,
+    "gas_limit": 135000,
+    "measured": 34266
+   },
+   "input": {
+    "cap": null,
+    "estimate": 90000,
+    "margin": 1.5,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-90000-1.5-None"
+  },
+  {
+   "expect": {
+    "baseline": 90000,
+    "estimate": 90000,
+    "gas_limit": 40000,
+    "measured": 34266
+   },
+   "input": {
+    "cap": 40000,
+    "estimate": 90000,
+    "margin": 1.2,
+    "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+   },
+   "name": "advise-0xfa219F-90000-1.2-40000"
+  },
+  {
+   "expect": 25200,
+   "input": {
+    "baseline": 21000,
+    "cap": null,
+    "margin": 1.2
+   },
+   "name": "recommend-21000-1.2-None"
+  },
+  {
+   "expect": 23101,
+   "input": {
+    "baseline": 21000,
+    "cap": 35000,
+    "margin": 1.1
+   },
+   "name": "recommend-21000-1.1-35000"
+  },
+  {
+   "expect": 41120,
+   "input": {
+    "baseline": 34266,
+    "cap": null,
+    "margin": 1.2
+   },
+   "name": "recommend-34266-1.2-None"
+  },
+  {
+   "expect": 35000,
+   "input": {
+    "baseline": 34266,
+    "cap": 35000,
+    "margin": 1.1
+   },
+   "name": "recommend-34266-1.1-35000"
+  },
+  {
+   "expect": 72000,
+   "input": {
+    "baseline": 60000,
+    "cap": null,
+    "margin": 1.2
+   },
+   "name": "recommend-60000-1.2-None"
+  },
+  {
+   "expect": 35000,
+   "input": {
+    "baseline": 60000,
+    "cap": 35000,
+    "margin": 1.1
+   },
+   "name": "recommend-60000-1.1-35000"
+  },
+  {
+   "expect": 180000,
+   "input": {
+    "baseline": 150000,
+    "cap": null,
+    "margin": 1.2
+   },
+   "name": "recommend-150000-1.2-None"
+  },
+  {
+   "expect": 35000,
+   "input": {
+    "baseline": 150000,
+    "cap": 35000,
+    "margin": 1.1
+   },
+   "name": "recommend-150000-1.1-35000"
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}

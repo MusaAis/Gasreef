@@ -1,0 +1,16 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "report": "proof/replay/report.json"
+   },
+   "input": {
+    "proof": "proof/run-20261211T174630Z.json",
+    "record": "proof/replay"
+   },
+   "name": "check-proof-record"
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}

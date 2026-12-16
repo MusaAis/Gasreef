@@ -1,0 +1,2471 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "REJECTED_INCLUDED",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "sender",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "this sponsor logs every approval and the receipt holds none",
+       "conclusion": "none",
+       "fact": "quota_charge",
+       "label": "INFERRED"
+      }
+     ],
+     "fee_wei": 25000000000000,
+     "from": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+     "gas_limit": 150000,
+     "gas_used": 25000,
+     "hash": "0x2db7e0e094dad5417aee50ce6c44082bb007f511d2a3c74a175be88ddc72e170",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": null,
+     "sender_balance_after": "19975000000000000",
+     "sender_balance_before": "20000000000000000",
+     "sender_delta_wei": -25000000000000,
+     "status": "0x0",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "REJECTED_INCLUDED",
+      "quota_charge": 0,
+      "reasons": [
+       "included with no sponsor approval log and the sender's balance fell by the fee: the sender paid"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x2db7e0e094dad5417aee50ce6c44082bb007f511d2a3c74a175be88ddc72e170",
+     "--json",
+     "--sponsor",
+     "challenge"
+    ],
+    "what": "scenario c-spoof read with sponsor challenge"
+   },
+   "name": "c-spoof-challenge",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+       "0x3ea"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x46f7281b637000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+       "0x3eb"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+         "gas": "0x249f0",
+         "hash": "0x2db7e0e094dad5417aee50ce6c44082bb007f511d2a3c74a175be88ddc72e170",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x1",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x00000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a0000000000000000000000000000000000000000000000000000000000000001",
+         "r": "0xcd3c66c89050dcd7437ca1d2d539ca4e275c219b6b019bd12c71d250fe449343",
+         "s": "0x2ac99f69d616614ce557b02e25d7e28a7c7c725398647318e8f63ed76baa0ed5",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x2db7e0e094dad5417aee50ce6c44082bb007f511d2a3c74a175be88ddc72e170"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3eb",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+         "gasUsed": "0x61a8",
+         "logs": [],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x0",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x2db7e0e094dad5417aee50ce6c44082bb007f511d2a3c74a175be88ddc72e170"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "REJECTED_INCLUDED",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "sender",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "this sponsor logs every approval and the receipt holds none",
+       "conclusion": "none",
+       "fact": "quota_charge",
+       "label": "INFERRED"
+      }
+     ],
+     "fee_wei": 25000000000000,
+     "from": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+     "gas_limit": 150000,
+     "gas_used": 25000,
+     "hash": "0x2db7e0e094dad5417aee50ce6c44082bb007f511d2a3c74a175be88ddc72e170",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": null,
+     "sender_balance_after": "19975000000000000",
+     "sender_balance_before": "20000000000000000",
+     "sender_delta_wei": -25000000000000,
+     "status": "0x0",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "REJECTED_INCLUDED",
+      "quota_charge": 0,
+      "reasons": [
+       "included with no sponsor approval log and the sender's balance fell by the fee: the sender paid"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x2db7e0e094dad5417aee50ce6c44082bb007f511d2a3c74a175be88ddc72e170",
+     "--json"
+    ],
+    "what": "scenario c-spoof read with sponsor None"
+   },
+   "name": "c-spoof-no-sponsor",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+       "0x3ea"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x46f7281b637000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+       "0x3eb"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+         "gas": "0x249f0",
+         "hash": "0x2db7e0e094dad5417aee50ce6c44082bb007f511d2a3c74a175be88ddc72e170",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x1",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x00000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a0000000000000000000000000000000000000000000000000000000000000001",
+         "r": "0xcd3c66c89050dcd7437ca1d2d539ca4e275c219b6b019bd12c71d250fe449343",
+         "s": "0x2ac99f69d616614ce557b02e25d7e28a7c7c725398647318e8f63ed76baa0ed5",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x2db7e0e094dad5417aee50ce6c44082bb007f511d2a3c74a175be88ddc72e170"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3eb",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+         "gasUsed": "0x61a8",
+         "logs": [],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x0",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x2db7e0e094dad5417aee50ce6c44082bb007f511d2a3c74a175be88ddc72e170"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "REJECTED_INCLUDED",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "sender",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "this sponsor logs every approval and the receipt holds none",
+       "conclusion": "none",
+       "fact": "quota_charge",
+       "label": "INFERRED"
+      }
+     ],
+     "fee_wei": 25000000000000,
+     "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+     "gas_limit": 150000,
+     "gas_used": 25000,
+     "hash": "0x3ca9612e98c865c000e3e2aa3e3325272d01662addebe9941c4c216d22132082",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": null,
+     "sender_balance_after": "19975000000000000",
+     "sender_balance_before": "20000000000000000",
+     "sender_delta_wei": -25000000000000,
+     "status": "0x0",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "REJECTED_INCLUDED",
+      "quota_charge": 0,
+      "reasons": [
+       "included with no sponsor approval log and the sender's balance fell by the fee: the sender paid"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x3ca9612e98c865c000e3e2aa3e3325272d01662addebe9941c4c216d22132082",
+     "--json",
+     "--sponsor",
+     "challenge"
+    ],
+    "what": "scenario a-value read with sponsor challenge"
+   },
+   "name": "a-value-challenge",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3ed"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x46f7281b637000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3ee"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gas": "0x249f0",
+         "hash": "0x3ca9612e98c865c000e3e2aa3e3325272d01662addebe9941c4c216d22132082",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x1",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0x96107121b9252cfe6bc73d800f11d641ebb0950dc59b7081893b838584559c75",
+         "s": "0x6f9c520d2ad39a541832a709ca97697dd927178a99ddc52b870b757d5961ecbb",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x1"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x3ca9612e98c865c000e3e2aa3e3325272d01662addebe9941c4c216d22132082"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3ee",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gasUsed": "0x61a8",
+         "logs": [],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x0",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x3ca9612e98c865c000e3e2aa3e3325272d01662addebe9941c4c216d22132082"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "REJECTED_INCLUDED",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "sender",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "this sponsor logs every approval and the receipt holds none",
+       "conclusion": "none",
+       "fact": "quota_charge",
+       "label": "INFERRED"
+      }
+     ],
+     "fee_wei": 25000000000000,
+     "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+     "gas_limit": 150000,
+     "gas_used": 25000,
+     "hash": "0x3ca9612e98c865c000e3e2aa3e3325272d01662addebe9941c4c216d22132082",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": null,
+     "sender_balance_after": "19975000000000000",
+     "sender_balance_before": "20000000000000000",
+     "sender_delta_wei": -25000000000000,
+     "status": "0x0",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "REJECTED_INCLUDED",
+      "quota_charge": 0,
+      "reasons": [
+       "included with no sponsor approval log and the sender's balance fell by the fee: the sender paid"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x3ca9612e98c865c000e3e2aa3e3325272d01662addebe9941c4c216d22132082",
+     "--json"
+    ],
+    "what": "scenario a-value read with sponsor None"
+   },
+   "name": "a-value-no-sponsor",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3ed"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x46f7281b637000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3ee"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gas": "0x249f0",
+         "hash": "0x3ca9612e98c865c000e3e2aa3e3325272d01662addebe9941c4c216d22132082",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x1",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0x96107121b9252cfe6bc73d800f11d641ebb0950dc59b7081893b838584559c75",
+         "s": "0x6f9c520d2ad39a541832a709ca97697dd927178a99ddc52b870b757d5961ecbb",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x1"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x3ca9612e98c865c000e3e2aa3e3325272d01662addebe9941c4c216d22132082"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3ee",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gasUsed": "0x61a8",
+         "logs": [],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x0",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x3ca9612e98c865c000e3e2aa3e3325272d01662addebe9941c4c216d22132082"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "REJECTED_INCLUDED",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "sender",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "this sponsor logs every approval and the receipt holds none",
+       "conclusion": "none",
+       "fact": "quota_charge",
+       "label": "INFERRED"
+      }
+     ],
+     "fee_wei": 25000000000000,
+     "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+     "gas_limit": 350000,
+     "gas_used": 25000,
+     "hash": "0xf9b51f2ce4503ed189430254e770bad365ca52b75804ff8e4c3ffe66e99cdcb6",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": null,
+     "sender_balance_after": "19950000000000000",
+     "sender_balance_before": "19975000000000000",
+     "sender_delta_wei": -25000000000000,
+     "status": "0x0",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "REJECTED_INCLUDED",
+      "quota_charge": 0,
+      "reasons": [
+       "included with no sponsor approval log and the sender's balance fell by the fee: the sender paid"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0xf9b51f2ce4503ed189430254e770bad365ca52b75804ff8e4c3ffe66e99cdcb6",
+     "--json",
+     "--sponsor",
+     "challenge"
+    ],
+    "what": "scenario a-gascap read with sponsor challenge"
+   },
+   "name": "a-gascap-challenge",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x46f7281b637000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f0"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x46e06b5744e000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f1"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gas": "0x55730",
+         "hash": "0xf9b51f2ce4503ed189430254e770bad365ca52b75804ff8e4c3ffe66e99cdcb6",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x2",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0xd2fe2b609bbb9242d2097a4bb93106df2ef9e229d33cd2f69ce49348234d07c",
+         "s": "0x374c3562d146b8758d3c02a8cc07e6f84848cfae9700ca0472191e74fd81491",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0xf9b51f2ce4503ed189430254e770bad365ca52b75804ff8e4c3ffe66e99cdcb6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3f1",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gasUsed": "0x61a8",
+         "logs": [],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x0",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0xf9b51f2ce4503ed189430254e770bad365ca52b75804ff8e4c3ffe66e99cdcb6"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "REJECTED_INCLUDED",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "sender",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "this sponsor logs every approval and the receipt holds none",
+       "conclusion": "none",
+       "fact": "quota_charge",
+       "label": "INFERRED"
+      }
+     ],
+     "fee_wei": 25000000000000,
+     "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+     "gas_limit": 350000,
+     "gas_used": 25000,
+     "hash": "0xf9b51f2ce4503ed189430254e770bad365ca52b75804ff8e4c3ffe66e99cdcb6",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": null,
+     "sender_balance_after": "19950000000000000",
+     "sender_balance_before": "19975000000000000",
+     "sender_delta_wei": -25000000000000,
+     "status": "0x0",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "REJECTED_INCLUDED",
+      "quota_charge": 0,
+      "reasons": [
+       "included with no sponsor approval log and the sender's balance fell by the fee: the sender paid"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0xf9b51f2ce4503ed189430254e770bad365ca52b75804ff8e4c3ffe66e99cdcb6",
+     "--json"
+    ],
+    "what": "scenario a-gascap read with sponsor None"
+   },
+   "name": "a-gascap-no-sponsor",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x46f7281b637000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f0"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x46e06b5744e000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f1"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gas": "0x55730",
+         "hash": "0xf9b51f2ce4503ed189430254e770bad365ca52b75804ff8e4c3ffe66e99cdcb6",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x2",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0xd2fe2b609bbb9242d2097a4bb93106df2ef9e229d33cd2f69ce49348234d07c",
+         "s": "0x374c3562d146b8758d3c02a8cc07e6f84848cfae9700ca0472191e74fd81491",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0xf9b51f2ce4503ed189430254e770bad365ca52b75804ff8e4c3ffe66e99cdcb6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3f1",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gasUsed": "0x61a8",
+         "logs": [],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x0",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0xf9b51f2ce4503ed189430254e770bad365ca52b75804ff8e4c3ffe66e99cdcb6"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "REJECTED_INCLUDED",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "sender",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "this sponsor logs every approval and the receipt holds none",
+       "conclusion": "none",
+       "fact": "quota_charge",
+       "label": "INFERRED"
+      }
+     ],
+     "fee_wei": 25000000000000,
+     "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+     "gas_limit": 150000,
+     "gas_used": 25000,
+     "hash": "0x1e626a6ecd7dddd331f8dd6ae4131fb3359d354819a63ea31ca71a3acc4228a8",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": null,
+     "sender_balance_after": "19925000000000000",
+     "sender_balance_before": "19950000000000000",
+     "sender_delta_wei": -25000000000000,
+     "status": "0x0",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "REJECTED_INCLUDED",
+      "quota_charge": 0,
+      "reasons": [
+       "included with no sponsor approval log and the sender's balance fell by the fee: the sender paid"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x1e626a6ecd7dddd331f8dd6ae4131fb3359d354819a63ea31ca71a3acc4228a8",
+     "--json",
+     "--sponsor",
+     "challenge"
+    ],
+    "what": "scenario a-selector read with sponsor challenge"
+   },
+   "name": "a-selector-challenge",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x46e06b5744e000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f3"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x46c9ae93265000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f4"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gas": "0x249f0",
+         "hash": "0x1e626a6ecd7dddd331f8dd6ae4131fb3359d354819a63ea31ca71a3acc4228a8",
+         "input": "0x5c36b186",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x3",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0x14769231a09b8b1c29818f1340dfabe3fbcd99b809f21d0e08214a65f10a3b68",
+         "s": "0x325c085705a2dd8264d4f650d71fce4536bcef71536b17ec1bde6302066af6df",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x1e626a6ecd7dddd331f8dd6ae4131fb3359d354819a63ea31ca71a3acc4228a8"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3f4",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gasUsed": "0x61a8",
+         "logs": [],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x0",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x1e626a6ecd7dddd331f8dd6ae4131fb3359d354819a63ea31ca71a3acc4228a8"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "REJECTED_INCLUDED",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "no approval log, and the sender's balance fell by exactly gas used x gas price",
+       "conclusion": "sender",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "this sponsor logs every approval and the receipt holds none",
+       "conclusion": "none",
+       "fact": "quota_charge",
+       "label": "INFERRED"
+      }
+     ],
+     "fee_wei": 25000000000000,
+     "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+     "gas_limit": 150000,
+     "gas_used": 25000,
+     "hash": "0x1e626a6ecd7dddd331f8dd6ae4131fb3359d354819a63ea31ca71a3acc4228a8",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": null,
+     "sender_balance_after": "19925000000000000",
+     "sender_balance_before": "19950000000000000",
+     "sender_delta_wei": -25000000000000,
+     "status": "0x0",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "REJECTED_INCLUDED",
+      "quota_charge": 0,
+      "reasons": [
+       "included with no sponsor approval log and the sender's balance fell by the fee: the sender paid"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x1e626a6ecd7dddd331f8dd6ae4131fb3359d354819a63ea31ca71a3acc4228a8",
+     "--json"
+    ],
+    "what": "scenario a-selector read with sponsor None"
+   },
+   "name": "a-selector-no-sponsor",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x46e06b5744e000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f3"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x46c9ae93265000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f4"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gas": "0x249f0",
+         "hash": "0x1e626a6ecd7dddd331f8dd6ae4131fb3359d354819a63ea31ca71a3acc4228a8",
+         "input": "0x5c36b186",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x3",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0x14769231a09b8b1c29818f1340dfabe3fbcd99b809f21d0e08214a65f10a3b68",
+         "s": "0x325c085705a2dd8264d4f650d71fce4536bcef71536b17ec1bde6302066af6df",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x1e626a6ecd7dddd331f8dd6ae4131fb3359d354819a63ea31ca71a3acc4228a8"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3f4",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gasUsed": "0x61a8",
+         "logs": [],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x0",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x1e626a6ecd7dddd331f8dd6ae4131fb3359d354819a63ea31ca71a3acc4228a8"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "charge_equals_gas_limit_x_max_fee": true,
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "the sponsor's approval log is in the receipt",
+       "conclusion": "APP_REVERT_QUOTA_BURNED",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "the sponsor's approval log is in the receipt",
+       "conclusion": "sponsor",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "the QuotaReserved log in the receipt states the amount",
+       "conclusion": "150000000000000 wei",
+       "fact": "quota_charge",
+       "label": "VERIFIED"
+      }
+     ],
+     "fee_wei": 30000000000000,
+     "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+     "gas_limit": 150000,
+     "gas_used": 30000,
+     "hash": "0x8e6daf58224cba1ed64dde4a2c032b89afdfb236768f09ced161c23c63518ac6",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": {
+      "account": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "charged": 150000000000000,
+      "kind": "QuotaReserved",
+      "nonce": 4,
+      "remaining": "19850000000000000",
+      "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+     },
+     "sender_balance_after": "19925000000000000",
+     "sender_balance_before": "19925000000000000",
+     "sender_delta_wei": 0,
+     "status": "0x0",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "APP_REVERT_QUOTA_BURNED",
+      "quota_charge": 150000000000000,
+      "reasons": [
+       "the sponsor logged an approval, then the call failed; the quota reservation stays consumed and the sponsor pays gas"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x8e6daf58224cba1ed64dde4a2c032b89afdfb236768f09ced161c23c63518ac6",
+     "--json",
+     "--sponsor",
+     "challenge"
+    ],
+    "what": "scenario a-revert read with sponsor challenge"
+   },
+   "name": "a-revert-challenge",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x46c9ae93265000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x46c9ae93265000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f7"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gas": "0x249f0",
+         "hash": "0x8e6daf58224cba1ed64dde4a2c032b89afdfb236768f09ced161c23c63518ac6",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000000",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x4",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0xaad43fe7412a808a48ebe83fdea294c1905a141498cf291f9c08ce9519995803",
+         "s": "0x6d8660cc00cbc7f749cb6a8a2ad448a8caaf0654adc101ef4b167628bd0e038b",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x0",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x8e6daf58224cba1ed64dde4a2c032b89afdfb236768f09ced161c23c63518ac6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3f7",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gasUsed": "0x7530",
+         "logs": [
+          {
+           "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+           "data": "0x0000000000000000000000000000000000000000000000000000886c98b760000000000000000000000000000000000000000000000000000046857846caa000",
+           "topics": [
+            "0x4efe7c07b1c032b2c32c584cfba83ea44201aebdfc312825258a9961cceba599",
+            "0x00000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+            "0x0000000000000000000000000000000000000000000000000000000000000004"
+           ]
+          }
+         ],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x0",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x8e6daf58224cba1ed64dde4a2c032b89afdfb236768f09ced161c23c63518ac6"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "charge_equals_gas_limit_x_max_fee": true,
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "the sponsor's approval log is in the receipt",
+       "conclusion": "APP_REVERT_QUOTA_BURNED",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "the sponsor's approval log is in the receipt",
+       "conclusion": "sponsor",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "the QuotaReserved log in the receipt states the amount",
+       "conclusion": "150000000000000 wei",
+       "fact": "quota_charge",
+       "label": "VERIFIED"
+      }
+     ],
+     "fee_wei": 30000000000000,
+     "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+     "gas_limit": 150000,
+     "gas_used": 30000,
+     "hash": "0x8e6daf58224cba1ed64dde4a2c032b89afdfb236768f09ced161c23c63518ac6",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": {
+      "account": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "charged": 150000000000000,
+      "kind": "QuotaReserved",
+      "nonce": 4,
+      "remaining": "19850000000000000",
+      "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+     },
+     "sender_balance_after": "19925000000000000",
+     "sender_balance_before": "19925000000000000",
+     "sender_delta_wei": 0,
+     "status": "0x0",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "APP_REVERT_QUOTA_BURNED",
+      "quota_charge": 150000000000000,
+      "reasons": [
+       "the sponsor logged an approval, then the call failed; the quota reservation stays consumed and the sponsor pays gas"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x8e6daf58224cba1ed64dde4a2c032b89afdfb236768f09ced161c23c63518ac6",
+     "--json"
+    ],
+    "what": "scenario a-revert read with sponsor None"
+   },
+   "name": "a-revert-no-sponsor",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x46c9ae93265000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x46c9ae93265000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+       "0x3f7"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gas": "0x249f0",
+         "hash": "0x8e6daf58224cba1ed64dde4a2c032b89afdfb236768f09ced161c23c63518ac6",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000000",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x4",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0xaad43fe7412a808a48ebe83fdea294c1905a141498cf291f9c08ce9519995803",
+         "s": "0x6d8660cc00cbc7f749cb6a8a2ad448a8caaf0654adc101ef4b167628bd0e038b",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x0",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x8e6daf58224cba1ed64dde4a2c032b89afdfb236768f09ced161c23c63518ac6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3f7",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+         "gasUsed": "0x7530",
+         "logs": [
+          {
+           "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+           "data": "0x0000000000000000000000000000000000000000000000000000886c98b760000000000000000000000000000000000000000000000000000046857846caa000",
+           "topics": [
+            "0x4efe7c07b1c032b2c32c584cfba83ea44201aebdfc312825258a9961cceba599",
+            "0x00000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+            "0x0000000000000000000000000000000000000000000000000000000000000004"
+           ]
+          }
+         ],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x0",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x8e6daf58224cba1ed64dde4a2c032b89afdfb236768f09ced161c23c63518ac6"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "charge_equals_gas_limit_x_max_fee": true,
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "the sponsor's approval log is in the receipt",
+       "conclusion": "SPONSORED_OK",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "the sponsor's approval log is in the receipt",
+       "conclusion": "sponsor",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "the QuotaReserved log in the receipt states the amount",
+       "conclusion": "150000000000000 wei",
+       "fact": "quota_charge",
+       "label": "VERIFIED"
+      }
+     ],
+     "fee_wei": 36575000000000,
+     "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+     "gas_limit": 150000,
+     "gas_used": 36575,
+     "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": {
+      "account": "0x1563915e194d8cfba1943570603f7606a3115508",
+      "charged": 150000000000000,
+      "kind": "QuotaReserved",
+      "nonce": 1,
+      "remaining": "9850000000000000",
+      "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+     },
+     "sender_balance_after": "20000000000000000",
+     "sender_balance_before": "20000000000000000",
+     "sender_delta_wei": 0,
+     "status": "0x1",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "SPONSORED_OK",
+      "quota_charge": 150000000000000,
+      "reasons": [
+       "the sponsor logged an approval and the call succeeded; the sponsor paid the gas"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "--json",
+     "--sponsor",
+     "challenge"
+    ],
+    "what": "scenario b-control read with sponsor challenge"
+   },
+   "name": "b-control-challenge",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3f9"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3fa"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gas": "0x249f0",
+         "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x1",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0x9d8ebeba796d023b2f5e27c7866d0eeb1f5db4458811cd02ba714c40a3b4a5f1",
+         "s": "0x65cf5019aff547ce2078fdf4d58c0ca14d768da8a2faf55bc6d042c0e4057abb",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3fa",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gasUsed": "0x8edf",
+         "logs": [
+          {
+           "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+           "data": "0x0000000000000000000000000000000000000000000000000000886c98b760000000000000000000000000000000000000000000000000000022fe85d709a000",
+           "topics": [
+            "0x4efe7c07b1c032b2c32c584cfba83ea44201aebdfc312825258a9961cceba599",
+            "0x0000000000000000000000001563915e194d8cfba1943570603f7606a3115508",
+            "0x0000000000000000000000000000000000000000000000000000000000000001"
+           ]
+          }
+         ],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x1",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "charge_equals_gas_limit_x_max_fee": true,
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "the sponsor's approval log is in the receipt",
+       "conclusion": "SPONSORED_OK",
+       "fact": "outcome",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "the sponsor's approval log is in the receipt",
+       "conclusion": "sponsor",
+       "fact": "payer",
+       "label": "VERIFIED"
+      },
+      {
+       "basis": "the QuotaReserved log in the receipt states the amount",
+       "conclusion": "150000000000000 wei",
+       "fact": "quota_charge",
+       "label": "VERIFIED"
+      }
+     ],
+     "fee_wei": 36575000000000,
+     "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+     "gas_limit": 150000,
+     "gas_used": 36575,
+     "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": {
+      "account": "0x1563915e194d8cfba1943570603f7606a3115508",
+      "charged": 150000000000000,
+      "kind": "QuotaReserved",
+      "nonce": 1,
+      "remaining": "9850000000000000",
+      "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B"
+     },
+     "sender_balance_after": "20000000000000000",
+     "sender_balance_before": "20000000000000000",
+     "sender_delta_wei": 0,
+     "status": "0x1",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "SPONSORED_OK",
+      "quota_charge": 150000000000000,
+      "reasons": [
+       "the sponsor logged an approval and the call succeeded; the sponsor paid the gas"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "--json"
+    ],
+    "what": "scenario b-control read with sponsor None"
+   },
+   "name": "b-control-no-sponsor",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3f9"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3fa"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gas": "0x249f0",
+         "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x1",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0x9d8ebeba796d023b2f5e27c7866d0eeb1f5db4458811cd02ba714c40a3b4a5f1",
+         "s": "0x65cf5019aff547ce2078fdf4d58c0ca14d768da8a2faf55bc6d042c0e4057abb",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3fa",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gasUsed": "0x8edf",
+         "logs": [
+          {
+           "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+           "data": "0x0000000000000000000000000000000000000000000000000000886c98b760000000000000000000000000000000000000000000000000000022fe85d709a000",
+           "topics": [
+            "0x4efe7c07b1c032b2c32c584cfba83ea44201aebdfc312825258a9961cceba599",
+            "0x0000000000000000000000001563915e194d8cfba1943570603f7606a3115508",
+            "0x0000000000000000000000000000000000000000000000000000000000000001"
+           ]
+          }
+         ],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x1",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "the call succeeded and the sender's balance fell by no more than the call value; no other transaction in the block touches the sender",
+       "conclusion": "SPONSORED_OK",
+       "fact": "outcome",
+       "label": "INFERRED"
+      },
+      {
+       "basis": "the call succeeded and the sender's balance fell by no more than the call value; no other transaction in the block touches the sender",
+       "conclusion": "sponsor",
+       "fact": "payer",
+       "label": "INFERRED"
+      },
+      {
+       "basis": "this sponsor emits no approval log that Gasreef reads",
+       "conclusion": "unknown",
+       "fact": "quota_charge",
+       "label": "UNOBSERVABLE"
+      }
+     ],
+     "fee_wei": 36575000000000,
+     "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+     "gas_limit": 150000,
+     "gas_used": 36575,
+     "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": null,
+     "sender_balance_after": "20000000000000000",
+     "sender_balance_before": "20000000000000000",
+     "sender_delta_wei": 0,
+     "status": "0x1",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "SPONSORED_OK",
+      "quota_charge": 0,
+      "reasons": [
+       "the call succeeded, no approval log was read, and the sender's balance fell by no more than the call value: the sponsor paid the gas (inferred from balances)"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "--json",
+     "--sponsor",
+     "warmup"
+    ],
+    "what": "the control read as another sponsor kind (warmup)"
+   },
+   "name": "b-control-as-warmup",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3f9"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3fa"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "number": "0x3fa",
+         "transactions": [
+          {
+           "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+           "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+           "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983"
+          }
+         ]
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "0x3fa",
+       true
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gas": "0x249f0",
+         "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x1",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0x9d8ebeba796d023b2f5e27c7866d0eeb1f5db4458811cd02ba714c40a3b4a5f1",
+         "s": "0x65cf5019aff547ce2078fdf4d58c0ca14d768da8a2faf55bc6d042c0e4057abb",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3fa",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gasUsed": "0x8edf",
+         "logs": [
+          {
+           "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+           "data": "0x0000000000000000000000000000000000000000000000000000886c98b760000000000000000000000000000000000000000000000000000022fe85d709a000",
+           "topics": [
+            "0x4efe7c07b1c032b2c32c584cfba83ea44201aebdfc312825258a9961cceba599",
+            "0x0000000000000000000000001563915e194d8cfba1943570603f7606a3115508",
+            "0x0000000000000000000000000000000000000000000000000000000000000001"
+           ]
+          }
+         ],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x1",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "the call succeeded and the sender's balance fell by no more than the call value; no other transaction in the block touches the sender",
+       "conclusion": "SPONSORED_OK",
+       "fact": "outcome",
+       "label": "INFERRED"
+      },
+      {
+       "basis": "the call succeeded and the sender's balance fell by no more than the call value; no other transaction in the block touches the sender",
+       "conclusion": "sponsor",
+       "fact": "payer",
+       "label": "INFERRED"
+      },
+      {
+       "basis": "this sponsor emits no approval log that Gasreef reads",
+       "conclusion": "unknown",
+       "fact": "quota_charge",
+       "label": "UNOBSERVABLE"
+      }
+     ],
+     "fee_wei": 36575000000000,
+     "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+     "gas_limit": 150000,
+     "gas_used": 36575,
+     "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+     "quota": null,
+     "sender_balance_after": "20000000000000000",
+     "sender_balance_before": "20000000000000000",
+     "sender_delta_wei": 0,
+     "status": "0x1",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "SPONSORED_OK",
+      "quota_charge": 0,
+      "reasons": [
+       "the call succeeded, no approval log was read, and the sender's balance fell by no more than the call value: the sponsor paid the gas (inferred from balances)"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "--json",
+     "--sponsor",
+     "core"
+    ],
+    "what": "the control read as another sponsor kind (core)"
+   },
+   "name": "b-control-as-core",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3f9"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3fa"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "number": "0x3fa",
+         "transactions": [
+          {
+           "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+           "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+           "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983"
+          }
+         ]
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "0x3fa",
+       true
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gas": "0x249f0",
+         "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x1",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0x9d8ebeba796d023b2f5e27c7866d0eeb1f5db4458811cd02ba714c40a3b4a5f1",
+         "s": "0x65cf5019aff547ce2078fdf4d58c0ca14d768da8a2faf55bc6d042c0e4057abb",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3fa",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gasUsed": "0x8edf",
+         "logs": [
+          {
+           "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+           "data": "0x0000000000000000000000000000000000000000000000000000886c98b760000000000000000000000000000000000000000000000000000022fe85d709a000",
+           "topics": [
+            "0x4efe7c07b1c032b2c32c584cfba83ea44201aebdfc312825258a9961cceba599",
+            "0x0000000000000000000000001563915e194d8cfba1943570603f7606a3115508",
+            "0x0000000000000000000000000000000000000000000000000000000000000001"
+           ]
+          }
+         ],
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "status": "0x1",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "the call succeeded and the sender's balance fell by no more than the call value; no other transaction in the block touches the sender",
+       "conclusion": "SPONSORED_OK",
+       "fact": "outcome",
+       "label": "INFERRED"
+      },
+      {
+       "basis": "the call succeeded and the sender's balance fell by no more than the call value; no other transaction in the block touches the sender",
+       "conclusion": "sponsor",
+       "fact": "payer",
+       "label": "INFERRED"
+      },
+      {
+       "basis": "this sponsor emits no approval log that Gasreef reads",
+       "conclusion": "unknown",
+       "fact": "quota_charge",
+       "label": "UNOBSERVABLE"
+      }
+     ],
+     "fee_wei": 36575000000000,
+     "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+     "gas_limit": 150000,
+     "gas_used": 36575,
+     "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+     "quota": null,
+     "sender_balance_after": "20000000000000000",
+     "sender_balance_before": "20000000000000000",
+     "sender_delta_wei": 0,
+     "status": "0x1",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "SPONSORED_OK",
+      "quota_charge": 0,
+      "reasons": [
+       "the call succeeded, no approval log was read, and the sender's balance fell by no more than the call value: the sponsor paid the gas (inferred from balances)"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "--json",
+     "--sponsor",
+     "warmup"
+    ],
+    "what": "no known event; the payer and the sender balance show who paid"
+   },
+   "name": "sponsor-without-event-balance-unchanged",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3f9"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3fa"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "number": "0x3fa",
+         "transactions": [
+          {
+           "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+           "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+           "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983"
+          }
+         ]
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "0x3fa",
+       true
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gas": "0x249f0",
+         "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x1",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0x9d8ebeba796d023b2f5e27c7866d0eeb1f5db4458811cd02ba714c40a3b4a5f1",
+         "s": "0x65cf5019aff547ce2078fdf4d58c0ca14d768da8a2faf55bc6d042c0e4057abb",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3fa",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gasUsed": "0x8edf",
+         "logs": [],
+         "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+         "status": "0x1",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 0,
+    "json": {
+     "effective_gas_price": 1000000000,
+     "evidence": [
+      {
+       "basis": "no approval log, and the sender's balance change does not show who paid (block 1018 holds another transaction from or to the sender)",
+       "conclusion": "UNKNOWN",
+       "fact": "outcome",
+       "label": "UNOBSERVABLE"
+      },
+      {
+       "basis": "no approval log, and the sender's balance change does not show who paid (block 1018 holds another transaction from or to the sender)",
+       "conclusion": "unknown",
+       "fact": "payer",
+       "label": "UNOBSERVABLE"
+      },
+      {
+       "basis": "without an approval log a quota charge cannot be read from chain data",
+       "conclusion": "unknown",
+       "fact": "quota_charge",
+       "label": "UNOBSERVABLE"
+      }
+     ],
+     "fee_wei": 36575000000000,
+     "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+     "gas_limit": 150000,
+     "gas_used": 36575,
+     "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+     "quota": null,
+     "sender_balance_after": "20000000000000000",
+     "sender_balance_before": "20000000000000000",
+     "sender_delta_wei": 0,
+     "status": "0x1",
+     "type": "0x53",
+     "verdict": {
+      "outcome": "UNKNOWN",
+      "quota_charge": 0,
+      "reasons": [
+       "no sponsor approval log, and the sender's balance change does not show who paid"
+      ]
+     }
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+     "--json",
+     "--sponsor",
+     "warmup"
+    ],
+    "what": "another transaction from the sender in the same block"
+   },
+   "name": "same-block-traffic-stays-unknown",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3f9"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": "0x470de4df820000",
+        "status": 200
+       }
+      ],
+      "method": "eth_getBalance",
+      "params": [
+       "0x1563915e194d8cfba1943570603f7606a3115508",
+       "0x3fa"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "number": "0x3fa",
+         "transactions": [
+          {
+           "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+           "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+           "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983"
+          },
+          {
+           "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+           "hash": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+           "to": "0x9999999999999999999999999999999999999999"
+          }
+         ]
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getBlockByNumber",
+      "params": [
+       "0x3fa",
+       true
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "chainId": "0xa8231",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gas": "0x249f0",
+         "hash": "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6",
+         "input": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+         "maxFeePerGas": "0x3b9aca00",
+         "maxPriorityFeePerGas": "0x0",
+         "nonce": "0x1",
+         "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+         "payerData": "0x",
+         "r": "0x9d8ebeba796d023b2f5e27c7866d0eeb1f5db4458811cd02ba714c40a3b4a5f1",
+         "s": "0x65cf5019aff547ce2078fdf4d58c0ca14d768da8a2faf55bc6d042c0e4057abb",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53",
+         "v": "0x1",
+         "value": "0x0"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     },
+     {
+      "answers": [
+       {
+        "result": {
+         "blockNumber": "0x3fa",
+         "effectiveGasPrice": "0x3b9aca00",
+         "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+         "gasUsed": "0x8edf",
+         "logs": [],
+         "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+         "status": "0x1",
+         "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+         "type": "0x53"
+        },
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionReceipt",
+      "params": [
+       "0x7d67c15612021f21cdddebecd137829d0a67930a1cac0516f32661b8caf5d4f6"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  },
+  {
+   "expect": {
+    "exit": 1,
+    "json": {
+     "error": "transaction not found",
+     "hash": "0xabababababababababababababababababababababababababababababababab"
+    }
+   },
+   "input": {
+    "argv": [
+     "explain",
+     "0xabababababababababababababababababababababababababababababababab",
+     "--json"
+    ],
+    "what": "no such tx"
+   },
+   "name": "not-found",
+   "rpc": {
+    "entries": [
+     {
+      "answers": [
+       {
+        "result": null,
+        "status": 200
+       }
+      ],
+      "method": "eth_getTransactionByHash",
+      "params": [
+       "0xabababababababababababababababababababababababababababababababab"
+      ]
+     }
+    ],
+    "format": 1,
+    "request": {}
+   }
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}

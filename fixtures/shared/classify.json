@@ -1,0 +1,427 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "outcome": "REJECTED_PRE_INCLUSION",
+    "quota_charge": 0,
+    "reasons": [
+     "sender account does not exist on-chain; the node refuses it before inclusion (errcode 80004 INVALID_ACCOUNT_ADDRESS)"
+    ]
+   },
+   "input": {
+    "facts": {
+     "account_exists": false,
+     "charge": 100000000000000,
+     "willpay": 1
+    },
+    "kind": "predict"
+   },
+   "name": "predict-account-missing"
+  },
+  {
+   "expect": {
+    "outcome": "REJECTED_BY_SPONSOR",
+    "quota_charge": 0,
+    "reasons": [
+     "the sponsor's willPay returned reject"
+    ]
+   },
+   "input": {
+    "facts": {
+     "account_exists": true,
+     "charge": 100000000000000,
+     "willpay": 0
+    },
+    "kind": "predict"
+   },
+   "name": "predict-willpay-reject"
+  },
+  {
+   "expect": {
+    "outcome": "UNKNOWN",
+    "quota_charge": 0,
+    "reasons": [
+     "the sponsor's decision could not be read"
+    ]
+   },
+   "input": {
+    "facts": {
+     "account_exists": true,
+     "charge": 100000000000000,
+     "willpay": null
+    },
+    "kind": "predict"
+   },
+   "name": "predict-willpay-unread"
+  },
+  {
+   "expect": {
+    "outcome": "REJECTED_BY_SPONSOR",
+    "quota_charge": 0,
+    "reasons": [
+     "remaining allowance 10000000000000 wei is below the charge 100000000000000 wei"
+    ]
+   },
+   "input": {
+    "facts": {
+     "account_exists": true,
+     "allowance_remaining": 10000000000000,
+     "charge": 100000000000000,
+     "willpay": 1
+    },
+    "kind": "predict"
+   },
+   "name": "predict-allowance-low"
+  },
+  {
+   "expect": {
+    "outcome": "APP_REVERT_QUOTA_BURNED",
+    "quota_charge": 100000000000000,
+    "reasons": [
+     "the sponsor approves, but the call reverts: the quota charge is still consumed and the payer pays gas",
+     "quota is charged on the gas limit x maxFeePerGas (100000000000000 wei), not on gas used"
+    ]
+   },
+   "input": {
+    "facts": {
+     "account_exists": true,
+     "app_call_reverts": true,
+     "charge": 100000000000000,
+     "willpay": 1
+    },
+    "kind": "predict"
+   },
+   "name": "predict-app-reverts"
+  },
+  {
+   "expect": {
+    "outcome": "SPONSORED_OK",
+    "quota_charge": 100000000000000,
+    "reasons": [
+     "quota is charged on the gas limit x maxFeePerGas (100000000000000 wei), not on gas used"
+    ]
+   },
+   "input": {
+    "facts": {
+     "account_exists": true,
+     "app_call_reverts": false,
+     "charge": 100000000000000,
+     "willpay": 1
+    },
+    "kind": "predict"
+   },
+   "name": "predict-ok"
+  },
+  {
+   "expect": {
+    "outcome": "REJECTED_BY_SPONSOR",
+    "quota_charge": 0,
+    "reasons": [
+     "the sponsor's checkPayment decision is WrongSelector"
+    ]
+   },
+   "input": {
+    "facts": {
+     "account_exists": true,
+     "charge": 100000000000000,
+     "decision": "WrongSelector",
+     "willpay": 0
+    },
+    "kind": "predict"
+   },
+   "name": "predict-decision-wrong-selector"
+  },
+  {
+   "expect": {
+    "outcome": "REJECTED_PRE_INCLUSION",
+    "quota_charge": 0,
+    "reasons": [
+     "maxFeePerGas 30000000000 exceeds the payer's registry gas-price cap 20000000000; the node refuses it before inclusion (TX_SPONSOR_GASPRICE_TOO_HIGH)"
+    ]
+   },
+   "input": {
+    "facts": {
+     "account_exists": true,
+     "charge": 100000000000000,
+     "decision": "Approved",
+     "max_fee": 30000000000,
+     "vault_cap": 20000000000,
+     "willpay": 1
+    },
+    "kind": "predict"
+   },
+   "name": "predict-fee-above-cap"
+  },
+  {
+   "expect": {
+    "outcome": "APP_REVERT_QUOTA_BURNED",
+    "quota_charge": 100000000000000,
+    "reasons": [
+     "gas limit 20000 is below the estimate 36575: the call would run out of gas and the reservation would still be consumed",
+     "quota is charged on the gas limit x maxFeePerGas (100000000000000 wei), not on gas used"
+    ]
+   },
+   "input": {
+    "facts": {
+     "account_exists": true,
+     "charge": 100000000000000,
+     "decision": "Approved",
+     "estimated_gas": 36575,
+     "gas_limit": 20000,
+     "willpay": 1
+    },
+    "kind": "predict"
+   },
+   "name": "predict-gas-below-estimate"
+  },
+  {
+   "expect": {
+    "outcome": "SPONSORED_OK",
+    "quota_charge": 100000000000000,
+    "reasons": [
+     "quota is charged on the gas limit x maxFeePerGas (100000000000000 wei), not on gas used",
+     "gas limit is 5.0x the expected need (estimate 36575, sponsored sends have used up to 58730 gas); up to about 80% of the reservation is likely unused. A limit near 60000 would suffice"
+    ]
+   },
+   "input": {
+    "facts": {
+     "account_exists": true,
+     "charge": 100000000000000,
+     "decision": "Approved",
+     "estimated_gas": 36575,
+     "gas_limit": 300000,
+     "willpay": 1
+    },
+    "kind": "predict"
+   },
+   "name": "predict-gas-far-above-need"
+  },
+  {
+   "expect": {
+    "outcome": "REJECTED_PRE_INCLUSION",
+    "quota_charge": 0,
+    "reasons": [
+     "the node refused the transaction before inclusion: INVALID_ACCOUNT_ADDRESS"
+    ]
+   },
+   "input": {
+    "kind": "classify",
+    "obs": {
+     "send_error": {
+      "errname": "INVALID_ACCOUNT_ADDRESS",
+      "message": ""
+     }
+    },
+    "sponsor": null
+   },
+   "name": "classify-send-error"
+  },
+  {
+   "expect": {
+    "outcome": "UNKNOWN",
+    "quota_charge": 0,
+    "reasons": [
+     "no receipt yet"
+    ]
+   },
+   "input": {
+    "kind": "classify",
+    "obs": {},
+    "sponsor": null
+   },
+   "name": "classify-no-receipt"
+  },
+  {
+   "expect": {
+    "outcome": "NOT_SPONSORED",
+    "quota_charge": 0,
+    "reasons": [
+     "ordinary transaction: the sender pays its own gas"
+    ]
+   },
+   "input": {
+    "kind": "classify",
+    "obs": {
+     "receipt": {
+      "status": "0x1",
+      "type": "0x2"
+     }
+    },
+    "sponsor": null
+   },
+   "name": "classify-ordinary-tx"
+  },
+  {
+   "expect": {
+    "outcome": "SPONSORED_OK",
+    "quota_charge": 10,
+    "reasons": [
+     "the sponsor logged an approval and the call succeeded; the sponsor paid the gas"
+    ]
+   },
+   "input": {
+    "kind": "classify",
+    "obs": {
+     "approval_events": [
+      {
+       "charged": 10,
+       "kind": "QuotaReserved",
+       "remaining": 5
+      }
+     ],
+     "event_based": true,
+     "receipt": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "status": "0x1",
+      "type": "0x53"
+     }
+    },
+    "sponsor": null
+   },
+   "name": "classify-event-ok"
+  },
+  {
+   "expect": {
+    "outcome": "APP_REVERT_QUOTA_BURNED",
+    "quota_charge": 10,
+    "reasons": [
+     "the sponsor logged an approval, then the call failed; the quota reservation stays consumed and the sponsor pays gas"
+    ]
+   },
+   "input": {
+    "kind": "classify",
+    "obs": {
+     "approval_events": [
+      {
+       "charged": 10,
+       "kind": "QuotaReserved",
+       "remaining": 5
+      }
+     ],
+     "event_based": true,
+     "receipt": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "status": "0x0",
+      "type": "0x53"
+     }
+    },
+    "sponsor": null
+   },
+   "name": "classify-event-revert"
+  },
+  {
+   "expect": {
+    "outcome": "UNKNOWN",
+    "quota_charge": 0,
+    "reasons": [
+     "no sponsor approval log, and the sender's balance change does not show who paid"
+    ]
+   },
+   "input": {
+    "kind": "classify",
+    "obs": {
+     "approval_events": [],
+     "event_based": true,
+     "receipt": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "status": "0x0",
+      "type": "0x53"
+     }
+    },
+    "sponsor": null
+   },
+   "name": "classify-event-declined"
+  },
+  {
+   "expect": {
+    "outcome": "UNKNOWN",
+    "quota_charge": 0,
+    "reasons": [
+     "no sponsor approval log, and the sender's balance change does not show who paid"
+    ]
+   },
+   "input": {
+    "kind": "classify",
+    "obs": {
+     "quota_charged": 7,
+     "receipt": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+      "status": "0x1",
+      "type": "0x53"
+     }
+    },
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "classify-payer-sponsor-ok"
+  },
+  {
+   "expect": {
+    "outcome": "UNKNOWN",
+    "quota_charge": 0,
+    "reasons": [
+     "no sponsor approval log, and the sender's balance change does not show who paid"
+    ]
+   },
+   "input": {
+    "kind": "classify",
+    "obs": {
+     "receipt": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+      "status": "0x0",
+      "type": "0x53"
+     }
+    },
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "classify-payer-sponsor-revert"
+  },
+  {
+   "expect": {
+    "outcome": "UNKNOWN",
+    "quota_charge": 0,
+    "reasons": [
+     "no sponsor approval log, and the sender's balance change does not show who paid"
+    ]
+   },
+   "input": {
+    "kind": "classify",
+    "obs": {
+     "receipt": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "payer": "0x1111111111111111111111111111111111111111",
+      "status": "0x1",
+      "type": "0x53"
+     }
+    },
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "classify-payer-is-sender"
+  },
+  {
+   "expect": {
+    "outcome": "UNKNOWN",
+    "quota_charge": 0,
+    "reasons": [
+     "no sponsor approval log, and the sender's balance change does not show who paid"
+    ]
+   },
+   "input": {
+    "kind": "classify",
+    "obs": {
+     "receipt": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "payer": "0x2222222222222222222222222222222222222222",
+      "status": "0x1",
+      "type": "0x53"
+     }
+    },
+    "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+   },
+   "name": "classify-payer-other"
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}

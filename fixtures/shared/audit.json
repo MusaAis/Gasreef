@@ -1,0 +1,20 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "report": "proof/audit/report.json"
+   },
+   "input": {
+    "argv": [
+     "audit",
+     "--replay",
+     "proof/audit"
+    ],
+    "record": "proof/audit"
+   },
+   "name": "audit-record"
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}

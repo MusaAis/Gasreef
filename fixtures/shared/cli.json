@@ -1,0 +1,32 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "commands": [
+     "doctor",
+     "preflight",
+     "size",
+     "probe",
+     "scan",
+     "budget",
+     "verify",
+     "watch",
+     "gas",
+     "check-proof",
+     "explain",
+     "send",
+     "audit"
+    ],
+    "exit_codes": {
+     "failed": 2,
+     "ok": 0,
+     "undetermined": 4
+    }
+   },
+   "input": {},
+   "name": "commands"
+  }
+ ],
+ "note": "Integers above 9007199254740991 are decimal strings.",
+ "version": 1
+}
