@@ -227,6 +227,11 @@ def collect(rpc: Rpc, sponsor: str, accounts: Dict[str, str], window: int, gas: 
     }
     if kind != "challenge":
         report["sponsor_kind"] = kind
+    if kind == "core":
+        # TargetedSponsored logs carry no amount: the count is known, the sum is not.
+        report["reserved_wei_in_window"] = None
+        for other in report["other_accounts"]:
+            other["reserved_wei"] = None
     if block_read_failed:
         report["block_read_failed"] = True
     return report
@@ -367,8 +372,10 @@ def format_report(rep: dict) -> str:
         L.append(line)
     n_failed = rep["log_windows_failed"]
     failed = f"; {n_failed} log windows failed" if n_failed else ""
+    total = rep["reserved_wei_in_window"]
+    amount = "amounts are not in the log" if total is None else f"{_p(total)} reserved"
     L.append(f"quota reservations in the window: {rep['reservations_in_window']} "
-             f"({_p(rep['reserved_wei_in_window'])} reserved){failed}")
+             f"({amount}){failed}")
     for a in rep["accounts"]:
         if a["budget_wei"] == 0:
             L.append(f"  {a['label']} {a['address']}  no budget")
@@ -381,6 +388,8 @@ def format_report(rep: dict) -> str:
                  f"{a['calls_left']} calls at gas {rep['gas_per_call']}; "
                  f"{a['recent_reservations']} recent reservations; {tail}")
     for o in rep["other_accounts"]:
-        L.append(f"  other {o['address']}  {o['count']} reservations, "
-                 f"{_p(o['reserved_wei'])} reserved")
+        line = f"  other {o['address']}  {o['count']} reservations"
+        if o["reserved_wei"] is not None:
+            line += f", {_p(o['reserved_wei'])} reserved"
+        L.append(line)
     return "\n".join(L)
