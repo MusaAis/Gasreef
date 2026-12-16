@@ -36,3 +36,7 @@ The tests use real transaction fixtures from `tests/fixtures/` and an in-memory 
 4. Create an annotated tag `vX.Y.Z` on the same UTC date as the changelog entry.
 
 See [Security](security.md) for the checks that protect the repository.
+
+## Lock files
+
+`requirements.lock` and `requirements-dev.lock` pin every Python dependency. `make install` installs from `requirements-dev.lock`. `make lock` rewrites both files. `make lock-check` fails when a file differs from `pyproject.toml`.

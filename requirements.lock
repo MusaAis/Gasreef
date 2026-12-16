@@ -1,0 +1,36 @@
+annotated-types==0.8.0
+    # via pydantic
+cytoolz==1.2.0 ; implementation_name == 'cpython'
+    # via eth-utils
+eth-hash==0.8.0
+    # via eth-utils
+eth-keys==0.8.0
+    # via gasreef (pyproject.toml)
+eth-typing==6.0.0
+    # via
+    #   eth-keys
+    #   eth-utils
+eth-utils==6.0.0
+    # via
+    #   eth-keys
+    #   rlp
+pycryptodome==4.8.0
+    # via gasreef (pyproject.toml)
+pydantic==2.14.4
+    # via eth-utils
+pydantic-core==2.50.5
+    # via pydantic
+rlp==5.0.0
+    # via gasreef (pyproject.toml)
+toolz==1.2.0 ; implementation_name == 'cpython' or implementation_name == 'pypy'
+    # via
+    #   cytoolz
+    #   eth-utils
+typing-extensions==4.16.0
+    # via
+    #   eth-typing
+    #   pydantic
+    #   pydantic-core
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via pydantic
