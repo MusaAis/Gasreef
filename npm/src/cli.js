@@ -26,7 +26,7 @@ export async function main(argv, io, deps = {}) {
     return 0;
   }
   if (argv.includes("--version")) {
-    io.out("0.4.0\n");
+    io.out("0.4.2\n");
     return 0;
   }
   const global = globalOptions(argv);

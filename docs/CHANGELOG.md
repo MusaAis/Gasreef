@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.2] - 2026-12-17
+
+### Changed
+- The Python and Node packages share one version number.
+- The Node package names its repository, and its README shows the `npx` command.
+
 ## [0.4.1] - 2026-12-17
 
 ### Added

@@ -6,7 +6,13 @@ Pharos Atlantic. It does not sign, send, or broadcast transactions. The
 `send`, `verify`, and `scan` commands remain available through the Python
 package.
 
-Requires Node.js 18 or newer. From this directory:
+Requires Node.js 18 or newer.
+
+```sh
+npx gasreef --help
+```
+
+From a checkout of the repository, in this directory:
 
 ```sh
 npm install
