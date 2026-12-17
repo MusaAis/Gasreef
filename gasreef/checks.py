@@ -54,7 +54,8 @@ OUTCOME_ON_FAIL: Dict[str, str] = {
 
 CHARGE_NOTE = "quota is charged on the gas limit x maxFeePerGas ({wei} wei), not on gas used"
 SPONSORED_SIM_FIX = "retry; if it repeats, check the RPC endpoint and its rate limit"
-SPONSORED_GAS_FLOOR = 60_000  # highest gas used by a sponsored self-send measured on Atlantic
+SPONSORED_GAS_USED_MAX = 58_730  # highest gas used by a sponsored self-send measured on Atlantic
+SPONSORED_GAS_FLOOR = 60_000  # that measurement, rounded up
 
 BUDGET_SHARE_WARN_PERCENT = 25
 SENDS_LEFT_WARN = 10
@@ -77,9 +78,21 @@ def pros(wei: Optional[int]) -> str:
     """Exact decimal PROS text for an integer wei amount."""
     if wei is None:
         return "n/a"
-    whole, frac = divmod(wei, 10**18)
+    whole, frac = divmod(abs(wei), 10**18)
     text = f"{whole}.{frac:018d}".rstrip("0").rstrip(".")
-    return text
+    return f"-{text}" if wei < 0 else text
+
+
+def pros9(wei: Optional[int]) -> str:
+    """PROS text with nine decimals, computed with integers only."""
+    if wei is None:
+        return "n/a"
+    units, rest = divmod(abs(wei), 10**9)
+    if rest * 2 > 10**9 or (rest * 2 == 10**9 and units % 2):
+        units += 1
+    whole, frac = divmod(units, 10**9)
+    sign = "-" if wei < 0 and units else ""
+    return f"{sign}{whole}.{frac:09d}"
 
 
 @dataclass
@@ -431,7 +444,7 @@ def _gas_size(f) -> Check:
                 suggested = max(int(f.estimated_gas * 1.2) + 1, SPONSORED_GAS_FLOOR)
                 notes.append(
                     f"gas limit is {ratio:.1f}x the expected need (estimate {f.estimated_gas},"
-                    f" sponsored sends have used up to {SPONSORED_GAS_FLOOR - 1270} gas); up to"
+                    f" sponsored sends have used up to {SPONSORED_GAS_USED_MAX} gas); up to"
                     f" about {unused}% of the reservation is likely unused. A limit near"
                     f" {suggested} would suffice"
                 )
@@ -455,6 +468,8 @@ def _gas_size(f) -> Check:
             "lower the gas limit with `gasreef size`, or send fewer calls per period",
             notes=notes,
         )
+    if not (f.estimated_gas or f.measured_gas):
+        return Check("gas-size", PASS, "no estimate or measured use to compare the gas limit with")
     return Check("gas-size", PASS, "the gas limit and the reservation are in range")
 
 

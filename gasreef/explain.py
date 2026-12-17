@@ -11,6 +11,7 @@ The result has an `evidence` list. Each entry has `fact` (`outcome`, `payer` or 
 """
 from typing import Dict, List, Optional, Tuple
 
+from .checks import pros9
 from .decide import Outcome, Verdict, classify
 from .events import approval_events
 from .networks import SPONSORS
@@ -153,6 +154,8 @@ def explain(rpc: Rpc, tx_hash: str, sponsor: Optional[str] = None) -> dict:
     if not tx:
         return {"hash": tx_hash, "error": "transaction not found"}
     rc = rpc.call("eth_getTransactionReceipt", [tx_hash])
+    if rc and rc.get("type") is None and tx.get("type") is not None:
+        rc = {**rc, "type": tx["type"]}
     events = (approval_events(rc, sponsor) if sponsor else approval_events(rc)) if rc else []
     quota = events[0] if events else None
     block = _int(rc.get("blockNumber")) if rc else None
@@ -165,6 +168,8 @@ def explain(rpc: Rpc, tx_hash: str, sponsor: Optional[str] = None) -> dict:
     verdict = classify(obs, sponsor)
     if not rc:
         kind, note = NO_RECEIPT, ""
+    elif rc.get("type") is None:
+        kind, note = UNRESOLVED, "the receipt carries no transaction type"
     elif rc.get("type") != "0x53":
         kind, note = ORDINARY, ""
     elif events:
@@ -202,7 +207,7 @@ def explain(rpc: Rpc, tx_hash: str, sponsor: Optional[str] = None) -> dict:
 
 
 def _pros(wei) -> str:
-    return "n/a" if wei is None else f"{wei / 1e18:.9f} PROS"
+    return "n/a" if wei is None else f"{pros9(wei)} PROS"
 
 
 def format_explanation(result: dict) -> str:

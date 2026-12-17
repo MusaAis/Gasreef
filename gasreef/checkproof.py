@@ -7,6 +7,8 @@ unavailable.
 """
 
 import json
+import pathlib
+import re
 from typing import List, Optional, Tuple
 
 from .challenge import remaining_budget
@@ -329,3 +331,16 @@ def check_with_transport(ev: dict, transport, history: bool = True, url: str = "
     """
     rpc = Rpc(url, max_rps=10**9, transport=transport, sleep=lambda s: None)
     return check_run(rpc, ev, history=history)
+
+
+def run_for_record(files, record_dir):
+    """The newest run file whose transaction hashes all appear in the record, or None."""
+    try:
+        record = (pathlib.Path(record_dir) / "rpc.json").read_text().lower()
+    except OSError:
+        return None
+    for path in sorted(files, reverse=True):
+        hashes = re.findall(r'"hash":\s*"(0x[0-9a-fA-F]{64})"', pathlib.Path(path).read_text())
+        if hashes and all(h.lower() in record for h in hashes):
+            return path
+    return None

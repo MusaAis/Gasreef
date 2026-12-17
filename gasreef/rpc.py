@@ -6,6 +6,8 @@ import time
 import urllib.error
 import urllib.request
 
+from . import __version__
+
 from .simclass import SimStatus, classify_sim_error
 
 
@@ -49,7 +51,9 @@ class RpcError(Exception):
 
 def _http(url, body, timeout):
     req = urllib.request.Request(
-        url, data=body, headers={"Content-Type": "application/json", "User-Agent": "gasreef/0.1"}
+        url,
+        data=body,
+        headers={"Content-Type": "application/json", "User-Agent": f"gasreef/{__version__}"},
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -100,16 +104,25 @@ class Rpc:
                 unanswered = True
                 self.sleep(0.5 * 2**attempt)
                 continue
+            if not isinstance(data, dict):
+                last_err = RpcError(status, "the reply is not a JSON-RPC object")
+                unanswered = True
+                self.sleep(0.5 * 2**attempt)
+                continue
             if "error" in data and data["error"]:
-                body = data["error"]
-                err = RpcError(body.get("code"), body.get("message"), body.get("data"))
+                error = data["error"] if isinstance(data["error"], dict) else {}
+                err = RpcError(error.get("code"), error.get("message"), error.get("data"))
                 if err.is_rate_limit and attempt < self.retries:
                     last_err = err
                     self.sleep(0.5 * 2**attempt)
                     continue
                 err.maybe_delivered = unanswered
                 raise err
-            return data.get("result")
+            if "result" not in data:
+                err = RpcError(status, "the reply holds no result")
+                err.maybe_delivered = True
+                raise err
+            return data["result"]
         err = last_err or RpcError(-1, "request failed")
         err.maybe_delivered = unanswered
         raise err

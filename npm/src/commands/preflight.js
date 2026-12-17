@@ -1,3 +1,4 @@
+import {formatPreflight} from "../format.js";
 import {word} from "../abi.js";
 import {preflight, buildContext} from "../preflight.js";
 import {SPONSORS, SELECTORS, ADDRESSES} from "../networks.js";
@@ -73,6 +74,6 @@ export async function run(argv, io) {
     checks: result.checks,
   };
   if (options.json) io.out(toJson(output, 2) + "\n");
-  else io.out(`${result.headline}\n`);
+  else io.out(`${formatPreflight(output)}\n`);
   return exitCode(result.verdict.outcome);
 }

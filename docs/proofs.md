@@ -129,7 +129,7 @@ See [Outcomes](outcomes.md) and [Fee attribution](fee-attribution.md).
 
 ## Range audit
 
-Source: `proof/audit-range/`. The audit read sponsor `0xfa219f1493d5ee63cebc266327e40f0a299d431b` from block 34610418 to block 34660417 on chain 688689.
+Source: `proof/audit-range/`. Version 0.3.4 made this record. Later versions query logs differently, so check this range against the live chain. The audit read sponsor `0xfa219f1493d5ee63cebc266327e40f0a299d431b` from block 34610418 to block 34660417 on chain 688689.
 
 | Measure | Value |
 |---|---|
@@ -137,14 +137,14 @@ Source: `proof/audit-range/`. The audit read sponsor `0xfa219f1493d5ee63cebc2663
 | Verdicts | MATCHED 13, NOT_RECONCILABLE 0, UNEXPLAINED 0, UNKNOWN 0 |
 | Vault change and amount owed, summed | 0.000445260 PROS each |
 | Vault change outside the audited blocks | 0.000000000 PROS |
-| Quota reserved against amount owed | 0.009132900 PROS, a ratio of 20.51 |
+| Quota reserved against amount owed | 0.009132900 PROS |
 | Exit code | 0 |
 
 Method in [Vault audit](audit.md).
 
 ## Scale run
 
-Source: `proof/scale/`. The six boundary scenarios ran 20 times on 2026-12-15, from 12:58 to 17:24 UTC, with `make scale`. Each run was re-read from the chain with `check-proof` before the next run started. `make scale-summary` adds the saved runs up offline.
+Source: `proof/scale/`, which holds reports and no RPC record. The six boundary scenarios ran 20 times on 2026-12-15, from 12:58 to 17:24 UTC, with `make scale`. Each run was re-read from the chain with `check-proof` before the next run started. `make scale-summary` adds the saved runs up offline.
 
 | Measure | Value |
 |---|---|
@@ -152,6 +152,7 @@ Source: `proof/scale/`. The six boundary scenarios ran 20 times on 2026-12-15, f
 | Transactions | 120, all with distinct hashes |
 | Senders | 3 |
 | Predictions matched | 120 of 120 |
+| Meaning for the 80 declines | Predicted `REJECTED_BY_SPONSOR`; each was included and the sender paid |
 | Steps passed | 120 of 120 |
 | `REJECTED_INCLUDED` | 80 |
 | `APP_REVERT_QUOTA_BURNED` | 20 |
@@ -161,7 +162,7 @@ Source: `proof/scale/`. The six boundary scenarios ran 20 times on 2026-12-15, f
 
 ## Survey
 
-Source: `proof/survey/`. `make survey` audited three sponsors over blocks 34502045 to 34702044, 200,000 blocks, in 25,000-block chunks on 2026-12-15.
+Source: `proof/survey/`, which holds reports and no RPC record. `make survey` audited three sponsors over blocks 34502045 to 34702044, 200,000 blocks, in 25,000-block chunks on 2026-12-15.
 
 | Sponsor | Approval blocks | Sponsored transactions | Reverted after approval | Senders | Verdicts |
 |---|---|---|---|---|---|
@@ -169,6 +170,6 @@ Source: `proof/survey/`. `make survey` audited three sponsors over blocks 345020
 | `warmup` | 97 | 97 | 2 | 25 | `UNKNOWN` 97 |
 | `core` | 17 | 17 | 3 | 9 | `UNKNOWN` 17 |
 
-For the ChallengeSponsor, fees owed and vault change are both 0.003254181 PROS, and no vault change falls outside the audited blocks. Quota reserved is 0.079655860 PROS, 24.48 times the amount owed.
+For the ChallengeSponsor, fees owed and vault change are both 0.003254181 PROS, and no vault change falls outside the audited blocks. Quota reserved is 0.079655860 PROS, which follows the gas limits and fee caps that senders chose.
 
 The vault of the `warmup` and `core` sponsors could not be read at any audited block, so those blocks are `UNKNOWN`. Their transactions and senders are counted. The survey lists declines only in blocks that contain an approval, and it finds none. Method in [Vault audit](audit.md).

@@ -39,7 +39,7 @@ export async function run(argv, io) {
       warmup_period: words[1] ?? null,
     });
   }
-  const report = {version: "0.4.2", chain_id: chainId, expected_chain_id: CHAIN_ID,
+  const report = {version: "0.4.3", chain_id: chainId, expected_chain_id: CHAIN_ID,
     block, latency_ms: Date.now() - start, accounts};
   if (options.json) io.out(toJson(report, 2) + "\n");
   else {

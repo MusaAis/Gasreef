@@ -111,7 +111,10 @@ function evidence(kind, verdict, events, receipt, sponsor, note) {
 export async function explainTransaction(rpc, hash, sponsor = null) {
   const tx = await rpc.call("eth_getTransactionByHash", [hash]);
   if (!tx) return {hash, error: "transaction not found"};
-  const receipt = await rpc.call("eth_getTransactionReceipt", [hash]);
+  let receipt = await rpc.call("eth_getTransactionReceipt", [hash]);
+  if (receipt && (receipt.type ?? null) === null && (tx.type ?? null) !== null) {
+    receipt = {...receipt, type: tx.type};
+  }
   const events = receipt ? approvalEvents(receipt, sponsor || undefined) : [];
   const blockValue = receipt ? intHex(receipt.blockNumber) : null;
   const block = blockValue === null ? null : Number(blockValue);
@@ -127,7 +130,10 @@ export async function explainTransaction(rpc, hash, sponsor = null) {
   let kind;
   let note = "";
   if (!receipt) kind = "no_receipt";
-  else if (receipt.type !== "0x53") kind = "ordinary";
+  else if ((receipt.type ?? null) === null) {
+    kind = "unresolved";
+    note = "the receipt carries no transaction type";
+  } else if (receipt.type !== "0x53") kind = "ordinary";
   else if (events.length) kind = "approval_log";
   else if (verdict.outcome === Outcome.REJECTED_INCLUDED) kind = "sender_fee";
   else {

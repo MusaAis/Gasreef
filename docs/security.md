@@ -6,7 +6,7 @@ Gasreef reads Pharos Atlantic Testnet. It sends transactions only on an explicit
 
 | Threat | Control |
 |---|---|
-| A private key leaks through output or the repository | Keys are read from environment configuration. They are never printed or written to evidence files. `make scan` checks tracked files for configured keys and key-like assignments |
+| A private key leaks through output or the repository | Keys are read from environment configuration. They are never printed or written to evidence files. `make scan` checks tracked files for configured keys, key-like assignments, recovery phrases and URLs with a password. It matches patterns, so it can miss other forms |
 | A transaction is broadcast by accident | Commands run as a dry run by default. Sending needs `--yes`, or `--broadcast` for `verify`. `send` refuses unless preflight predicts `SPONSORED_OK`. `--force` overrides a predicted failure, never an `UNKNOWN` result. `guarded_send` has no override |
 | A failed read or simulation passes as a success | Each ends as `SUCCEEDED`, `EXEC_FAILED` or `UNKNOWN`. `UNKNOWN` blocks the send |
 | The sponsor vault is empty or exiting | Preflight refuses a blocked vault. The water level is an estimate |
@@ -36,7 +36,7 @@ Gasreef reads Pharos Atlantic Testnet. It sends transactions only on an explicit
 | `eth_estimateGas` can return less than the gas a sponsored call uses | The measured gas of the sponsor is the floor of the advice |
 | The public RPC limits request rate and log span | The client throttles and retries. Log scans run in 1,000-block spans. `--rpc env` selects another endpoint |
 | Past-block reads need an RPC that retains state | `check-proof` prints `SKIP` for those checks and still runs the receipt checks |
-| `watch` covers the ChallengeSponsor and extrapolates one window | `--window` sets the span. Alerts use thresholds, not forecasts |
+| `watch` extrapolates one window of approvals | `--window` sets the span. Alerts use thresholds, not forecasts |
 | The vault audit reads the `vaultStatus()` view of the sponsor | A block of a sponsor whose vault cannot be read is `UNKNOWN`, and the survey still counts its transactions |
 | A range audit lists declines only in blocks that contain an approval | `audit --blocks` audits chosen blocks, and `explain` classifies any single transaction |
 | The scenarios use one reference app and two call arguments | The covered arguments are listed in [Proofs](proofs.md) |

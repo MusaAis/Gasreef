@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gasreef"
-version = "0.4.2"
+version = "0.4.3"
 description = "Preflight, explain and verify Pharos native sponsored transactions"
 keywords = ["pharos", "sponsored-transactions", "gasless", "preflight"]
 classifiers = [
@@ -16,6 +16,7 @@ classifiers = [
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Software Development :: Libraries",
 ]
 readme = "README.md"

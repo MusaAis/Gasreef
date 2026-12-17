@@ -21,12 +21,16 @@ function globalOptions(argv) {
 }
 
 export async function main(argv, io, deps = {}) {
-  if (!argv.length || argv.includes("--help") || argv.includes("-h")) {
+  if (!argv.length) {
+    io.err(`gasreef: a command is required. Commands: ${COMMANDS.join(", ")}\n`);
+    return 2;
+  }
+  if (argv.includes("--help") || argv.includes("-h")) {
     io.out(`Usage: gasreef [--rpc public|env] [--replay DIR] <command>\nCommands: ${COMMANDS.join(", ")}\nsend, verify and scan stay in Python because they need keys.\n`);
     return 0;
   }
   if (argv.includes("--version")) {
-    io.out("0.4.2\n");
+    io.out("0.4.3\n");
     return 0;
   }
   const global = globalOptions(argv);
@@ -60,7 +64,7 @@ export async function main(argv, io, deps = {}) {
   } catch (error) {
     if (error instanceof ReplayMissError) {
       io.err(`gasreef: ${error.message}\n`);
-      return command === "audit" ? 2 : 2;
+      return 2;
     }
     if (error?.name === "RpcError") {
       io.err(`gasreef: RPC error: ${error.message}\n`);

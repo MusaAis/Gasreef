@@ -310,3 +310,18 @@ export async function checkProof(proof, options = {}) {
 export function renderJson(report) {
   return toJson(report, 2) + "\n";
 }
+
+// The newest run file whose transaction hashes all appear in the record.
+export function runForRecord(files, recordDir) {
+  let record;
+  try {
+    record = fs.readFileSync(path.join(recordDir, "rpc.json"), "utf8").toLowerCase();
+  } catch {
+    return null;
+  }
+  for (const file of [...files].sort().reverse()) {
+    const hashes = [...fs.readFileSync(file, "utf8").matchAll(/"hash":\s*"(0x[0-9a-fA-F]{64})"/g)];
+    if (hashes.length && hashes.every(match => record.includes(match[1].toLowerCase()))) return file;
+  }
+  return null;
+}

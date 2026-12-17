@@ -3,7 +3,7 @@
 ## Gate a pull request
 
 Copy [`gasreef-preflight.yml`](../examples/ci/gasreef-preflight.yml) into `.github/workflows/`.
-Set `SENDER` to a public address. No key or secret is needed.
+The workflow uses the Python package. Set `SENDER` to a public address. No key or secret is needed.
 
 | Do | See |
 |---|---|

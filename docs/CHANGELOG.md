@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.3] - 2026-12-17
+
+### Fixed
+- The Python client resends the original request after a rate-limit reply.
+- A reply with no result is an error, and a receipt with no type reads as `UNKNOWN`.
+- `check-proof --replay` selects the run that the record covers.
+- The Node `explain` and `preflight` commands print the same detail as the Python commands.
+- Usage errors in the Node command line exit with code 2.
+
+### Changed
+- `audit` text output no longer prints the reserved-to-owed ratio.
+- `scan` also finds short key names, recovery phrases and URLs with a password.
+- `gasreef --version` works in Python.
+
 ## [0.4.2] - 2026-12-17
 
 ### Changed

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { checkProof, renderJson } from "../checkproof.js";
+import { checkProof, renderJson, runForRecord } from "../checkproof.js";
 
 export async function run(argv, io) {
   let replay = io.replay;
@@ -17,7 +17,8 @@ export async function run(argv, io) {
     const files = fs.existsSync("proof")
       ? fs.readdirSync("proof").filter(name => /^run-.*\.json$/.test(name)).sort()
       : [];
-    proof = files.length ? path.join("proof", files.at(-1)) : null;
+    const paths = files.map(name => path.join("proof", name));
+    proof = (replay && runForRecord(paths, replay)) || paths.at(-1) || null;
   }
   if (!proof) {
     io.err("check-proof: no proof file found\n");

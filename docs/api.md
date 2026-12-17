@@ -15,9 +15,9 @@ The global option `--rpc public|env` selects the public RPC or `GASREEF_RPC_URL`
 | `explain HASH` | `--sponsor --json` | Explain who paid and what quota was charged | 0, 1 not found |
 | `send` | preflight options, `--yes --force` | Preflight, then send one transaction | 0 success observed, 2 not a sponsored success, 3 no receipt yet, 4 not determined |
 | `verify` | `--broadcast --only --gas --max-fee --force --out --proof-md` | Run the boundary scenarios | 0 passed, 1 nothing run, 2 a check failed |
-| `check-proof` | `FILES --no-history --json` | Re-verify a recorded run | 0, 1 no file, 2 a check failed |
+| `check-proof` | `FILES --replay --no-history --json` | Re-verify a recorded run | 0, 1 no file, 2 a check failed |
 | `gas` | `--margin --no-verify` | Measured gas and recommended limit | 0, 2 a receipt differs |
-| `watch` | `--sponsor --window --gas --max-fee --account --min-calls --min-vault --gas-units --allow-empty --json` | Vault status, budgets and burn rate | 0 OK, 2 WARN, 3 BLOCKED, 4 could not read |
+| `watch` | `--sponsor --window --gas --max-fee --account --min-calls --min-vault --gas-units --allow-empty --interval --block --replay --json` | Vault status, budgets and burn rate | 0 OK, 2 WARN, 3 BLOCKED, 4 could not read |
 | `scan` | none | Secret scan of tracked files | 0, 2 hit |
 
 `--key` and `--from` exclude each other. `size` defaults `--sponsor` to `challenge`.

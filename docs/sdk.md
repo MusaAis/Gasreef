@@ -1,5 +1,7 @@
 # SDK
 
+This page covers the Python package. The Node package is on npm, and [`npm/README.md`](../npm/README.md) describes it.
+
 The package root exports `size`, `guarded_send` and a keyless `preflight`. Each section below is "do X, see Y".
 
 Terms: the fee cap is `maxFeePerGas`. The reservation is gas limit x fee cap. The sponsor reserves it from quota when it approves.

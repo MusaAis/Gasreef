@@ -6,6 +6,7 @@ export const WARN = "WARN";
 export const FAIL = "FAIL";
 export const UNKNOWN = "UNKNOWN";
 export const IDS = CHECK_IDS;
+export const SPONSORED_GAS_USED_MAX = 58_730;
 export const SPONSORED_GAS_FLOOR = 60_000;
 
 const PRE = "REJECTED_PRE_INCLUSION";
@@ -256,7 +257,7 @@ function gasSize(f) {
         notes.push(`gas limit is ${ratio.toFixed(1)}x the gas this sponsor has used in measured calls (highest ${measured}, node estimate ${f.estimated_gas ?? "None"}); up to about ${unused}% of the reservation is likely unused. A limit near ${capped} (1.2x) covers the measured use`);
       } else {
         const suggested = Math.max(Math.trunc(estimate * 1.2) + 1, SPONSORED_GAS_FLOOR);
-        notes.push(`gas limit is ${ratio.toFixed(1)}x the expected need (estimate ${f.estimated_gas}, sponsored sends have used up to ${SPONSORED_GAS_FLOOR - 1270} gas); up to about ${unused}% of the reservation is likely unused. A limit near ${suggested} would suffice`);
+        notes.push(`gas limit is ${ratio.toFixed(1)}x the expected need (estimate ${f.estimated_gas}, sponsored sends have used up to ${SPONSORED_GAS_USED_MAX} gas); up to about ${unused}% of the reservation is likely unused. A limit near ${suggested} would suffice`);
       }
     }
   }
@@ -272,7 +273,9 @@ function gasSize(f) {
   }
   if (notes.length) return check("gas-size", WARN, notes[0],
     "lower the gas limit with `gasreef size`, or send fewer calls per period", null, notes);
-  return check("gas-size", PASS, "the gas limit and the reservation are in range");
+  return check("gas-size", PASS, estimate || measured
+    ? "the gas limit and the reservation are in range"
+    : "no estimate or measured use to compare the gas limit with");
 }
 
 export function evaluate(f) {

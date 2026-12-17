@@ -9,6 +9,8 @@ gasreef watch --allow-empty C
 gasreef watch --json --gas-units 20000000000
 ```
 
+`--sponsor` takes `warmup`, `core`, `challenge` or a `0x` address, and defaults to `challenge`. For `warmup` and `core`, the paused state and the past vault balance are not read. `core` logs carry no amounts, so reserved quota is `null`. A read the verdict needs that fails gives `UNKNOWN`. `--block` pins the reads, `--replay` answers from a record, and `--interval` repeats the report.
+
 `--allow-empty` names an account that is expected to have no budget. `--account` adds an address to watch. `--window` sets how many blocks the burn rate covers.
 
 ## Status

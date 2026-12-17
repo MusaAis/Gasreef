@@ -1,6 +1,6 @@
 {
   "name": "gasreef",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Read-only tools for predicting and auditing sponsored transactions on Pharos Atlantic",
   "license": "Apache-2.0",
   "repository": {

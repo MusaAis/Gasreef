@@ -65,6 +65,9 @@ export function classify(observation, sponsor = null) {
   }
   const receipt = observation.receipt;
   if (!receipt) return {outcome: Outcome.UNKNOWN, reasons: ["no receipt yet"], quota_charge: 0n};
+  if (receipt.type === undefined || receipt.type === null) {
+    return {outcome: Outcome.UNKNOWN, reasons: ["the receipt carries no transaction type"], quota_charge: 0n};
+  }
   if (receipt.type !== "0x53") {
     return {
       outcome: Outcome.NOT_SPONSORED,

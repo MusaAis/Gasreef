@@ -41,4 +41,4 @@ The script writes `rpc.json` and `report.json` to `proof/replay`. It then replay
 
 ## Check a record
 
-`gasreef check-proof --replay DIR` runs the same checks from the record in `DIR`. See [Proofs](proofs.md) for what each check covers.
+`gasreef check-proof --replay proof/replay` runs the same checks from that record, with no network. It selects the run that the record covers. See [Proofs](proofs.md) for what each check covers.

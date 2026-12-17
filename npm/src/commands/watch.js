@@ -29,6 +29,9 @@ export async function run(argv, io) {
         throw new TypeError("--account must be LABEL=0x followed by 40 hex digits");
       }
       options.accounts[label] = address;
+    } else {
+      io.err(`watch: unknown option ${token}\n`);
+      return 2;
     }
   }
   const sponsor = SPONSORS[sponsorName] || sponsorName;

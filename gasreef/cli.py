@@ -10,9 +10,10 @@ import time
 from eth_keys import keys
 
 from . import audit_cli, watch_cli
-from . import __version__
 from .abi import ALLOWANCE_OF_SELECTOR, Call, addr_word, parse_words
 from .decide import Outcome, matches
+from . import __version__
+from .checks import pros9
 from .explain import explain, format_explanation
 from .networks import APP_RUN_SELECTOR, CHAIN_ID, PUBLIC_RPC, REFERENCE_APP, SPONSORS
 from .preflight import build_context, estimate_gas, preflight, resolve_nonce
@@ -29,7 +30,7 @@ from .verify import default_scenarios, evaluate, extended_scenarios, sizing_scen
 from . import proof as proofmod
 from .events import approval_events
 from .scan import scan
-from .checkproof import check_run, format_report, replay_rpc
+from .checkproof import check_run, format_report, replay_rpc, run_for_record
 from .replay import ReplayError
 from .decide import classify
 import datetime
@@ -111,7 +112,7 @@ def make_rpc(args, env) -> Rpc:
 
 
 def phrs(wei) -> str:
-    return "n/a" if wei is None else f"{wei / 1e18:.9f} PROS"
+    return "n/a" if wei is None else f"{pros9(wei)} PROS"
 
 
 def hexint(v):
@@ -715,7 +716,9 @@ def _cmd_verify_evidence_set(args, env, rpc):
 def cmd_check_proof(args, env):
     import glob
 
-    paths = args.files or sorted(glob.glob("proof/run-*.json"))[-1:]
+    runs = sorted(glob.glob("proof/run-*.json"))
+    covered = run_for_record(runs, args.replay) if args.replay else None
+    paths = args.files or ([covered] if covered else runs[-1:])
     if not paths:
         print("no proof file found (expected proof/run-*.json)")
         return 1
@@ -881,6 +884,7 @@ def main(argv=None):
         default="public",
         help="public RPC, or GASREEF_RPC_URL from .env",
     )
+    p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def tx_args(sp, who="key", sizing=False):

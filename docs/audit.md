@@ -66,7 +66,7 @@ Another write is possible when any of these appear in the block:
 
 ## Totals
 
-The totals cover the blocks that were read in full. They give fees owed, vault change, quota reserved and the ratio of reserved to owed. Reservations by direct calls are a separate figure.
+The totals cover the blocks that were read in full. They give fees owed, vault change, and quota reserved. The JSON output adds the ratio of reserved to owed, which follows the gas limits and fee caps that senders chose. Reservations by direct calls are a separate figure.
 
 ## Exit codes
 

@@ -43,7 +43,7 @@ async function defaultTransport(url, body, timeout) {
   try {
     const response = await fetch(url, {
       method: "POST",
-      headers: {"content-type": "application/json", "user-agent": "gasreef/0.4.2"},
+      headers: {"content-type": "application/json", "user-agent": "gasreef/0.4.3"},
       body,
       signal: controller.signal,
     });

@@ -3,8 +3,11 @@
 from .networks import EXPLORER
 
 
+from .checks import pros9
+
+
 def pros(wei):
-    return "n/a" if wei is None else f"{wei / 1e18:.9f}"
+    return pros9(wei)
 
 
 def render(ev: dict) -> str:

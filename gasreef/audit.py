@@ -8,6 +8,7 @@ the vault, and the two are equal. Everything here is read-only.
 
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
+from .checks import pros9
 from .abi import WILLPAY_SELECTOR
 from .challenge import QUOTA_RESERVED_TOPIC, vault_status
 from .events import SPONSORED_TOPIC, TARGETED_SPONSORED_TOPIC, approval_events
@@ -355,7 +356,7 @@ def audit(
 
 
 def _pros(wei: Optional[int]) -> str:
-    return "n/a" if wei is None else f"{wei / 1e18:.9f} PROS"
+    return "n/a" if wei is None else f"{pros9(wei)} PROS"
 
 
 def format_report(rep: dict) -> str:
@@ -387,13 +388,12 @@ def format_report(rep: dict) -> str:
             f"vault change outside the audited blocks: {_pros(rep['outside_audited_blocks_wei'])}"
         )
     t = rep["totals"]
-    ratio = "n/a" if t["reserved_to_owed"] is None else f"{t['reserved_to_owed']:.2f}"
     L.append(
         f"totals over {t['blocks_summed']} of {t['blocks']} blocks: owed {_pros(t['owed_wei'])}, "
         f"vault change {_pros(t['vault_change_wei'])}"
     )
     L.append(
-        f"quota reserved {_pros(t['reserved_wei'])}, reserved to owed {ratio}; "
+        f"quota reserved {_pros(t['reserved_wei'])}; "
         f"reserved by direct calls {_pros(t['direct_reserved_wei'])}"
     )
     L.append("verdicts: " + ", ".join(f"{k} {v}" for k, v in t["verdicts"].items()))

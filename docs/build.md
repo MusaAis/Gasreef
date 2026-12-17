@@ -9,6 +9,8 @@ make test
 
 The tests use real transaction fixtures from `tests/fixtures/` and an in-memory model of the ChallengeSponsor in `tests/fake_chain.py`. The test count is in the README facts table.
 
+The Node package has its own tests. Do `cd npm && npm ci && npm test`. See a summary with no failures. CI runs them in a Node job.
+
 ## Docs check
 
 `make docs-check` runs `scripts/check_docs.py` on `README.md` and `docs/`. Each check has a failing fixture and a passing fixture in `tests/test_docs_check.py`.

@@ -1,8 +1,8 @@
 # State
 
-Version: 0.4.2
+Version: 0.4.3
 Released: 2026-12-17
-Tag: v0.4.2
+Tag: v0.4.3
 Network: Pharos Atlantic Testnet (chain ID 688689)
 
 ## Shipped

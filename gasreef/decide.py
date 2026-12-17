@@ -112,6 +112,8 @@ def classify(obs: dict, sponsor: Optional[str] = None) -> Verdict:
     rc = obs.get("receipt")
     if not rc:
         return Verdict(Outcome.UNKNOWN, ["no receipt yet"])
+    if rc.get("type") is None:
+        return Verdict(Outcome.UNKNOWN, ["the receipt carries no transaction type"])
     if rc.get("type") != "0x53":
         return Verdict(Outcome.NOT_SPONSORED, ["ordinary transaction: the sender pays its own gas"])
     events = obs.get("approval_events") or []

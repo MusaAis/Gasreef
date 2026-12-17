@@ -11,11 +11,11 @@ Guard and audit Pharos sponsored transactions: before the send, after it, and ag
 [![ci](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml/badge.svg)](https://github.com/MusaAis/Gasreef/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![network](https://img.shields.io/badge/network-Pharos%20Atlantic%20Testnet-18e0f0)](https://atlantic.pharosscan.xyz)
-[![tests](https://img.shields.io/badge/tests-583%20passing-brightgreen)](docs/build.md)
+[![tests](https://img.shields.io/badge/tests-589%20passing-brightgreen)](docs/build.md)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![release](https://img.shields.io/github/v/tag/MusaAis/Gasreef?label=release)](https://github.com/MusaAis/Gasreef/tags)
 
-Gasreef is a Python library and command line tool for Pharos native sponsored transactions (type `0x53`). It predicts who pays before a send, explains what the chain recorded, and re-verifies recorded runs from chain data.
+Gasreef is a Python and Node library and command line tool for Pharos native sponsored transactions (type `0x53`). It predicts who pays before a send, explains what the chain recorded, and re-verifies recorded runs from chain data.
 
 **Web page:** [gasreef.vercel.app](https://gasreef.vercel.app/) shows who paid for a transaction, with no install and no key.
 
@@ -62,8 +62,8 @@ More in [How it works](docs/how-it-works.md).
 
 | Fact | Value |
 |---|---|
-| Version | 0.4.2 |
-| Tests | 583 |
+| Version | 0.4.3 |
+| Tests | 589 |
 | Web tests | 98 |
 | Python | >=3.10 |
 | rlp | >=4.0 |
@@ -87,7 +87,7 @@ No account and no key. Python 3.10 or newer.
 
 More in [Preflight checks](docs/preflight-checks.md), [SDK](docs/sdk.md), [MCP server](docs/mcp.md) and [Deployment](docs/deployment.md).
 
-**Node:** run `cd npm && npm ci && node bin/gasreef.mjs --help` from a checkout. The Node commands are read-only and need no key.
+**Node:** run `npx gasreef --help`. The Node commands are read-only and need no key.
 
 ## Verified results
 
@@ -95,7 +95,7 @@ More in [Preflight checks](docs/preflight-checks.md), [SDK](docs/sdk.md), [MCP s
 |---|---|---|---|---|
 | 2026-12-11 | Every prediction matched, every invariant held | Atlantic Testnet, ChallengeSponsor | 6 transactions | commit `5b40528` |
 | 2026-12-14 | Every prediction matched, every invariant held | Atlantic Testnet, ChallengeSponsor | 6 transactions | 0.3.2 |
-| 2026-12-12 | Re-verification of that run: 0 failures | Public RPC | 84 checks | commit `db125f9` |
+| 2026-12-12 | Re-verification of that run: 0 failures | Public RPC | 84 checks at that commit | commit `db125f9` |
 | 2026-12-12 | Automatic gas limit sponsored, status 1 | Atlantic Testnet | 1 transaction | commit `2c86ae8` |
 | 2026-12-12 | Measured gas receipts re-read: all match | Public RPC | 7 receipts | commit `2c86ae8` |
 | 2026-12-13 | Vault audit of the recorded run: 6 of 6 blocks matched | Public RPC | 6 transactions | 0.2.0 |

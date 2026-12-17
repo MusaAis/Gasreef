@@ -300,7 +300,7 @@ export async function handleRequest(request, rpc) {
         protocolVersion: typeof version === "string" && version
           ? version : FALLBACK_PROTOCOL_VERSION,
         capabilities: {tools: {}},
-        serverInfo: {name: "gasreef", version: "0.4.2"},
+        serverInfo: {name: "gasreef", version: "0.4.3"},
         instructions: "Read-only Gasreef tools for Pharos sponsored transactions. The server holds no key and sends nothing.",
       },
     };
