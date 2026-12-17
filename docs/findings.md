@@ -1,8 +1,15 @@
 # Findings
 
-Source: [`proof/run-20261214T214457Z.json`](../proof/run-20261214T214457Z.json). Environment: Pharos Atlantic Testnet, ChallengeSponsor, 6 transactions, version 0.3.2, 2026-12-14 (UTC).
+Results from Pharos Atlantic Testnet (chain ID 688689). Each section states its date and sample. Full tables are in [Proofs](proofs.md).
 
-The [run of 2026-12-11](proofs.md) recorded the same outcomes and gas used.
+| Finding | Sample |
+|---|---|
+| [The payer field names the sponsor on a decline](#the-payer-field-names-the-sponsor-on-a-decline) | 4 declines |
+| [A declined request is included in a block](#a-declined-request-is-included-in-a-block) | 80 declines |
+| [A reverted call uses quota](#a-reverted-call-uses-quota) | 2 approved calls |
+| [The reservation follows the gas limit](#the-reservation-follows-the-gas-limit) | 10 transactions |
+| [The outcomes repeat](#the-outcomes-repeat) | 120 transactions |
+| [The vault agrees with the receipts](#the-vault-agrees-with-the-receipts) | 3 audits |
 
 ## The payer field names the sponsor on a decline
 
@@ -17,30 +24,74 @@ All four declined receipts show the ChallengeSponsor in `payer`. Each has status
 
 So `payer` names the requested payer. It does not show who paid.
 
-## The reservation is larger than the receipt fee
+Gasreef reads the payer from other evidence:
 
-Both approved calls set a gas limit of 150,000 at 1 gwei, so each reserved 0.000150000 PROS. Each sender's balance stayed unchanged.
+- A sponsor approval log shows that the sponsor paid.
+- Without that log, the sender paid only if its balance fell by exactly the fee.
+- Any other case reads as `UNKNOWN`.
 
-| Approved call | Transaction | Reserved (PROS) | Receipt fee (PROS) | Ratio |
-|---|---|---|---|---|
-| `run(0)`, reverted | `0xcfe41bc01b68bb03e2f82c2ffd07d11eb7a396e00a8855b7cb8f5c6da851afc4` | 0.000150000 | 0.000034233 | 4.38 |
-| `run(1)`, succeeded | `0x285165724e5ac7b0fc6c96296b4c9c1a7498984ec8ad979f49389c27c51627c6` | 0.000150000 | 0.000034266 | 4.38 |
-| Both | | 0.000300000 | 0.000068499 | 4.38 |
-
-The reverted call used the same reservation as the successful call.
+Source: [`run-20261214T214457Z.json`](../proof/run-20261214T214457Z.json), 2026-12-14 (UTC), version 0.3.2.
 
 ## A declined request is included in a block
 
 The [sponsored transaction proposal](https://github.com/PharosNetwork/pharos-proposal/blob/main/proposals/sponsored_transaction.md) says a transaction that fails payer authorization is invalid. It says such a transaction must not be included, and must not charge a fee.
 
-On Atlantic, the four declines in the table above are in blocks, with status `0x0`, and each sender paid gas. A client cannot assume that a decline is free.
+On Atlantic, declined requests are in blocks with status `0x0`, and each sender pays gas. A client cannot assume that a decline is free.
 
-## The pattern holds across 20 runs
+The 20 rounds of 2026-12-15 contain 80 declines. All 80 are in blocks. Their senders paid 0.002256400 PROS of gas.
 
-On 2026-12-15 the six scenarios ran 20 more times, 120 transactions in all. All 80 declined requests were included in blocks, and the senders paid 0.002256400 PROS of gas for them. The 40 approved calls, 20 reverts and 20 controls, reserved 0.006000000 PROS of quota, 0.00015 PROS each. Every prediction matched. See [Proofs](proofs.md).
+## A reverted call uses quota
+
+Both approved calls set a gas limit of 150,000 at 1 gwei. Each reserved 0.000150000 PROS, and each sender's balance stayed unchanged.
+
+| Approved call | Transaction | Reserved (PROS) | Receipt fee (PROS) |
+|---|---|---|---|
+| `run(0)`, reverted | `0xcfe41bc01b68bb03e2f82c2ffd07d11eb7a396e00a8855b7cb8f5c6da851afc4` | 0.000150000 | 0.000034233 |
+| `run(1)`, succeeded | `0x285165724e5ac7b0fc6c96296b4c9c1a7498984ec8ad979f49389c27c51627c6` | 0.000150000 | 0.000034266 |
+
+The reverted call used the same reservation as the successful call.
+
+## The reservation follows the gas limit
+
+Quota is reserved as gas limit times fee cap, and the reservation is not refunded. The receipt fee is gas used times the effective gas price.
+
+The same `run(1)` call ran five times with each of two gas limits, from one account.
+
+| Per 5 transactions | Gas limit 150,000 | Gas limit 53,477 |
+|---|---|---|
+| Reserved quota (PROS) | 0.000750000 | 0.000267385 |
+| Receipt fees (PROS) | 0.000171330 | 0.000171330 |
+
+The fixed limit reserves 2.80 times the quota of the sized limit. Receipt fees are equal. See [reservation sizing](proofs.md#reservation-sizing).
+
+Source: [`sizing-20261217T003010Z.json`](../proof/sizing-20261217T003010Z.json), 2026-12-17 (UTC).
+
+## The outcomes repeat
+
+On 2026-12-15 the six boundary scenarios ran 20 times from 3 accounts.
+
+| Outcome | Transactions |
+|---|---|
+| `REJECTED_INCLUDED` | 80 |
+| `APP_REVERT_QUOTA_BURNED` | 20 |
+| `SPONSORED_OK` | 20 |
+
+Every outcome matched its prediction. The 40 approved calls reserved 0.006000000 PROS of quota. See [the scale run](proofs.md#scale-run).
 
 ## The vault agrees with the receipts
 
-A vault audit of the six transactions of 2026-12-11 returns `MATCHED` for all six blocks. Fees owed and vault change are both 0.000068499 PROS. Quota reserved is 0.000300000 PROS, 4.38 times the fees. The result is in [`report.json`](../proof/audit/report.json).
+Each audit compares the fees owed with the change in the sponsor's vault.
+
+| Audit of the ChallengeSponsor | Matched blocks | Owed and vault change (PROS) | Reserved quota (PROS) |
+|---|---|---|---|
+| Six transactions of 2026-12-11 | 6 of 6 | 0.000068499 | 0.000300000 |
+| 50,000 blocks | 13 of 13 | 0.000445260 | 0.009132900 |
+| 200,000 blocks | 95 of 95 | 0.003254181 | 0.079655860 |
+
+The ranges can overlap, so the rows do not add up to a total.
+
+The 200,000-block range holds 91 sponsored transactions from 67 senders. Of these, 32 reverted after approval.
+
+The `warmup` and `core` sponsors have 114 approval blocks in the same range. Their vault view is not readable, so those blocks are `UNKNOWN`.
 
 See [Vault audit](audit.md), [Fee attribution](fee-attribution.md) and the [documentation index](README.md).
