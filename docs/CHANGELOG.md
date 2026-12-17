@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1] - 2026-12-17
+
+### Added
+- `scripts/record_sizing.py` sends one call with a fixed and an automatic gas limit, and checks the record offline.
+- A recorded comparison of 10 transactions in `proof/`.
+
 ## [0.4.0] - 2026-12-16
 
 ### Added

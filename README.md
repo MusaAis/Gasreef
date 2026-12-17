@@ -62,7 +62,7 @@ More in [How it works](docs/how-it-works.md).
 
 | Fact | Value |
 |---|---|
-| Version | 0.4.0 |
+| Version | 0.4.1 |
 | Tests | 583 |
 | Web tests | 98 |
 | Python | >=3.10 |
@@ -102,6 +102,7 @@ More in [Preflight checks](docs/preflight-checks.md), [SDK](docs/sdk.md), [MCP s
 | 2026-12-15 | Vault audit of a 50,000-block range: 13 of 13 blocks matched, no unexplained vault change | Public RPC | 13 blocks | 0.3.4 |
 | 2026-12-15 | Six boundary scenarios, 20 rounds, 3 accounts: predictions matched in 120 of 120 transactions | Atlantic Testnet, ChallengeSponsor | 120 transactions | commit `d5a12f8` |
 | 2026-12-15 | Vault audit over 200,000 blocks: ChallengeSponsor 95 of 95 blocks matched | Public RPC | 95 blocks, 91 transactions | commit `d5a12f8` |
+| 2026-12-17 | Same call: the automatic gas limit reserved 2.80 times less quota than 150,000, at the same receipt fee | Atlantic Testnet, ChallengeSponsor, one app, one sender | 10 transactions, 5 pairs | commit `92bf6fe` |
 
 Transaction hashes and the ledger are in [Proofs](docs/proofs.md).
 

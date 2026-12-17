@@ -1,0 +1,297 @@
+{
+  "chain_id": 688689,
+  "complete": true,
+  "initial_budget": {
+    "block": 34819535,
+    "remaining_wei": 6496523000000000
+  },
+  "planned_reservation_wei": 1017385000000000,
+  "sample_size": 5,
+  "sender": "0xBB0e65541B385ca89021E6986842c45f82e576db",
+  "spend_ceiling_wei": 1500000000000000,
+  "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+  "stop_reason": null,
+  "transactions": [
+    {
+      "block": 34819537,
+      "budget_at_receipt": {
+        "block": 34819537,
+        "remaining_wei": 6346523000000000
+      },
+      "budget_at_submit": {
+        "block": 34819535,
+        "remaining_wei": 6496523000000000
+      },
+      "budget_before": {
+        "block": 34819536,
+        "remaining_wei": 6496523000000000
+      },
+      "effective_gas_price": 1000000000,
+      "gas_limit": 150000,
+      "gas_used": 34266,
+      "max_fee_per_gas": 1000000000,
+      "mode": "fixed",
+      "observed_outcome": "SPONSORED_OK",
+      "pair": 1,
+      "predicted_outcome": "SPONSORED_OK",
+      "receipt_fee_wei": 34266000000000,
+      "receipt_status": "0x1",
+      "requested_reservation_wei": 150000000000000,
+      "reservation_wei": 150000000000000,
+      "tx_hash": "0x624e804d7fdd4566d40a989cc05a8c87821e656d2da6f114392cea0d433d3605"
+    },
+    {
+      "block": 34819549,
+      "budget_at_receipt": {
+        "block": 34819549,
+        "remaining_wei": 6293046000000000
+      },
+      "budget_at_submit": {
+        "block": 34819540,
+        "remaining_wei": 6346523000000000
+      },
+      "budget_before": {
+        "block": 34819548,
+        "remaining_wei": 6346523000000000
+      },
+      "effective_gas_price": 1000000000,
+      "gas_limit": 53477,
+      "gas_used": 34266,
+      "max_fee_per_gas": 1000000000,
+      "mode": "sized",
+      "observed_outcome": "SPONSORED_OK",
+      "pair": 1,
+      "predicted_outcome": "SPONSORED_OK",
+      "receipt_fee_wei": 34266000000000,
+      "receipt_status": "0x1",
+      "requested_reservation_wei": 53477000000000,
+      "reservation_wei": 53477000000000,
+      "tx_hash": "0x10230ee494e429f2d18f1d11c1c208939e11f50db984c8cc2e477c83eefba1c2"
+    },
+    {
+      "block": 34819561,
+      "budget_at_receipt": {
+        "block": 34819561,
+        "remaining_wei": 6239569000000000
+      },
+      "budget_at_submit": {
+        "block": 34819552,
+        "remaining_wei": 6293046000000000
+      },
+      "budget_before": {
+        "block": 34819560,
+        "remaining_wei": 6293046000000000
+      },
+      "effective_gas_price": 1000000000,
+      "gas_limit": 53477,
+      "gas_used": 34266,
+      "max_fee_per_gas": 1000000000,
+      "mode": "sized",
+      "observed_outcome": "SPONSORED_OK",
+      "pair": 2,
+      "predicted_outcome": "SPONSORED_OK",
+      "receipt_fee_wei": 34266000000000,
+      "receipt_status": "0x1",
+      "requested_reservation_wei": 53477000000000,
+      "reservation_wei": 53477000000000,
+      "tx_hash": "0x7bddae13e7a050d347e7d889d9c61e964a375b329f7065d966786a0c69bc0417"
+    },
+    {
+      "block": 34819572,
+      "budget_at_receipt": {
+        "block": 34819572,
+        "remaining_wei": 6089569000000000
+      },
+      "budget_at_submit": {
+        "block": 34819563,
+        "remaining_wei": 6239569000000000
+      },
+      "budget_before": {
+        "block": 34819571,
+        "remaining_wei": 6239569000000000
+      },
+      "effective_gas_price": 1000000000,
+      "gas_limit": 150000,
+      "gas_used": 34266,
+      "max_fee_per_gas": 1000000000,
+      "mode": "fixed",
+      "observed_outcome": "SPONSORED_OK",
+      "pair": 2,
+      "predicted_outcome": "SPONSORED_OK",
+      "receipt_fee_wei": 34266000000000,
+      "receipt_status": "0x1",
+      "requested_reservation_wei": 150000000000000,
+      "reservation_wei": 150000000000000,
+      "tx_hash": "0xa4763e524e2ec8a581ddd770ba03e1c15450b6eaf8eff119b1495750d9000fd1"
+    },
+    {
+      "block": 34819584,
+      "budget_at_receipt": {
+        "block": 34819584,
+        "remaining_wei": 5939569000000000
+      },
+      "budget_at_submit": {
+        "block": 34819575,
+        "remaining_wei": 6089569000000000
+      },
+      "budget_before": {
+        "block": 34819583,
+        "remaining_wei": 6089569000000000
+      },
+      "effective_gas_price": 1000000000,
+      "gas_limit": 150000,
+      "gas_used": 34266,
+      "max_fee_per_gas": 1000000000,
+      "mode": "fixed",
+      "observed_outcome": "SPONSORED_OK",
+      "pair": 3,
+      "predicted_outcome": "SPONSORED_OK",
+      "receipt_fee_wei": 34266000000000,
+      "receipt_status": "0x1",
+      "requested_reservation_wei": 150000000000000,
+      "reservation_wei": 150000000000000,
+      "tx_hash": "0xfc5177740c334341bfb2b480aa9564ad9c1bf7938f03c60e4cfcbfe2b2471b7d"
+    },
+    {
+      "block": 34819595,
+      "budget_at_receipt": {
+        "block": 34819595,
+        "remaining_wei": 5886092000000000
+      },
+      "budget_at_submit": {
+        "block": 34819586,
+        "remaining_wei": 5939569000000000
+      },
+      "budget_before": {
+        "block": 34819594,
+        "remaining_wei": 5939569000000000
+      },
+      "effective_gas_price": 1000000000,
+      "gas_limit": 53477,
+      "gas_used": 34266,
+      "max_fee_per_gas": 1000000000,
+      "mode": "sized",
+      "observed_outcome": "SPONSORED_OK",
+      "pair": 3,
+      "predicted_outcome": "SPONSORED_OK",
+      "receipt_fee_wei": 34266000000000,
+      "receipt_status": "0x1",
+      "requested_reservation_wei": 53477000000000,
+      "reservation_wei": 53477000000000,
+      "tx_hash": "0x295c3e71082a3db2cd916ec4eec7b42dfef2b2d72a91917399b4b0bd78ccd5d2"
+    },
+    {
+      "block": 34819606,
+      "budget_at_receipt": {
+        "block": 34819606,
+        "remaining_wei": 5832615000000000
+      },
+      "budget_at_submit": {
+        "block": 34819598,
+        "remaining_wei": 5886092000000000
+      },
+      "budget_before": {
+        "block": 34819605,
+        "remaining_wei": 5886092000000000
+      },
+      "effective_gas_price": 1000000000,
+      "gas_limit": 53477,
+      "gas_used": 34266,
+      "max_fee_per_gas": 1000000000,
+      "mode": "sized",
+      "observed_outcome": "SPONSORED_OK",
+      "pair": 4,
+      "predicted_outcome": "SPONSORED_OK",
+      "receipt_fee_wei": 34266000000000,
+      "receipt_status": "0x1",
+      "requested_reservation_wei": 53477000000000,
+      "reservation_wei": 53477000000000,
+      "tx_hash": "0xcfe7107a3ca53fdd282b4c45ee7cffa5ac178bf6227f8bda61bf4fe99d41f61b"
+    },
+    {
+      "block": 34819617,
+      "budget_at_receipt": {
+        "block": 34819617,
+        "remaining_wei": 5682615000000000
+      },
+      "budget_at_submit": {
+        "block": 34819609,
+        "remaining_wei": 5832615000000000
+      },
+      "budget_before": {
+        "block": 34819616,
+        "remaining_wei": 5832615000000000
+      },
+      "effective_gas_price": 1000000000,
+      "gas_limit": 150000,
+      "gas_used": 34266,
+      "max_fee_per_gas": 1000000000,
+      "mode": "fixed",
+      "observed_outcome": "SPONSORED_OK",
+      "pair": 4,
+      "predicted_outcome": "SPONSORED_OK",
+      "receipt_fee_wei": 34266000000000,
+      "receipt_status": "0x1",
+      "requested_reservation_wei": 150000000000000,
+      "reservation_wei": 150000000000000,
+      "tx_hash": "0x65f2908fdc8592e992907c5536eb92686a0274c74d8b9842020e0d8946d58b1c"
+    },
+    {
+      "block": 34819629,
+      "budget_at_receipt": {
+        "block": 34819629,
+        "remaining_wei": 5532615000000000
+      },
+      "budget_at_submit": {
+        "block": 34819620,
+        "remaining_wei": 5682615000000000
+      },
+      "budget_before": {
+        "block": 34819628,
+        "remaining_wei": 5682615000000000
+      },
+      "effective_gas_price": 1000000000,
+      "gas_limit": 150000,
+      "gas_used": 34266,
+      "max_fee_per_gas": 1000000000,
+      "mode": "fixed",
+      "observed_outcome": "SPONSORED_OK",
+      "pair": 5,
+      "predicted_outcome": "SPONSORED_OK",
+      "receipt_fee_wei": 34266000000000,
+      "receipt_status": "0x1",
+      "requested_reservation_wei": 150000000000000,
+      "reservation_wei": 150000000000000,
+      "tx_hash": "0x0947795512016a5fc15be37a2a0170ae44facdbb7803eb4d559d2d4586805966"
+    },
+    {
+      "block": 34819641,
+      "budget_at_receipt": {
+        "block": 34819641,
+        "remaining_wei": 5479138000000000
+      },
+      "budget_at_submit": {
+        "block": 34819631,
+        "remaining_wei": 5532615000000000
+      },
+      "budget_before": {
+        "block": 34819640,
+        "remaining_wei": 5532615000000000
+      },
+      "effective_gas_price": 1000000000,
+      "gas_limit": 53477,
+      "gas_used": 34266,
+      "max_fee_per_gas": 1000000000,
+      "mode": "sized",
+      "observed_outcome": "SPONSORED_OK",
+      "pair": 5,
+      "predicted_outcome": "SPONSORED_OK",
+      "receipt_fee_wei": 34266000000000,
+      "receipt_status": "0x1",
+      "requested_reservation_wei": 53477000000000,
+      "reservation_wei": 53477000000000,
+      "tx_hash": "0xc25ee9f34bdb54c544880bb3728755169327329de827a8361e43e7f96f0169f4"
+    }
+  ],
+  "version": 1
+}

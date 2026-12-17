@@ -81,6 +81,40 @@ Dated table. Read with `make budget`. The first column is the snapshot at block 
 | B `0xBB0e65541B385ca89021E6986842c45f82e576db` | 0.010000000 | 0.009850000 | 0.009700000 |
 | C `0xa078CA5B2ceC8249d9f58662ed7673906a75bc4a` | 0.000000000 | 0.000000000 | 0.000000000 |
 
+## Reservation sizing
+
+The same call, `run(1)` on the reference app, runs with two gas limits from one account. The pair order alternates. Environment: Atlantic Testnet, ChallengeSponsor, 2026-12-17, commit `92bf6fe`. Sample: 10 transactions, 5 pairs.
+
+| Per 5 transactions | Gas limit 150,000 | Automatic limit 53,477 |
+|---|---|---|
+| Reserved quota, PROS | 0.000750000 | 0.000267385 |
+| Receipt fees, PROS | 0.000171330 | 0.000171330 |
+
+- Every transaction uses 34,266 gas at 1 gwei.
+- The account budget falls by the full reservation in each transaction's block.
+- The automatic limit is 1.2 times the node estimate of 44,564.
+- The result concerns reserved quota. Receipt fees are equal.
+
+| Pair | Mode | Gas limit | Reservation, PROS | Transaction |
+|---|---|---|---|---|
+| 1 | fixed | 150,000 | 0.000150000 | `0x624e804d7fdd4566d40a989cc05a8c87821e656d2da6f114392cea0d433d3605` |
+| 1 | sized | 53,477 | 0.000053477 | `0x10230ee494e429f2d18f1d11c1c208939e11f50db984c8cc2e477c83eefba1c2` |
+| 2 | sized | 53,477 | 0.000053477 | `0x7bddae13e7a050d347e7d889d9c61e964a375b329f7065d966786a0c69bc0417` |
+| 2 | fixed | 150,000 | 0.000150000 | `0xa4763e524e2ec8a581ddd770ba03e1c15450b6eaf8eff119b1495750d9000fd1` |
+| 3 | fixed | 150,000 | 0.000150000 | `0xfc5177740c334341bfb2b480aa9564ad9c1bf7938f03c60e4cfcbfe2b2471b7d` |
+| 3 | sized | 53,477 | 0.000053477 | `0x295c3e71082a3db2cd916ec4eec7b42dfef2b2d72a91917399b4b0bd78ccd5d2` |
+| 4 | sized | 53,477 | 0.000053477 | `0xcfe7107a3ca53fdd282b4c45ee7cffa5ac178bf6227f8bda61bf4fe99d41f61b` |
+| 4 | fixed | 150,000 | 0.000150000 | `0x65f2908fdc8592e992907c5536eb92686a0274c74d8b9842020e0d8946d58b1c` |
+| 5 | fixed | 150,000 | 0.000150000 | `0x0947795512016a5fc15be37a2a0170ae44facdbb7803eb4d559d2d4586805966` |
+| 5 | sized | 53,477 | 0.000053477 | `0xc25ee9f34bdb54c544880bb3728755169327329de827a8361e43e7f96f0169f4` |
+
+Offline check of the [evidence file](../proof/sizing-20261217T003010Z.json):
+
+```bash
+.venv/bin/python scripts/record_sizing.py \
+  --check proof/sizing-20261217T003010Z.json
+```
+
 ## Reproduce
 
 Run `make check-proof` for the first run and `make gas` for the receipts. Run `make demo` for the offline model, which is not the live chain.
